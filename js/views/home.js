@@ -4,8 +4,10 @@ import { PAY_CONCEPT_ID, SALARY_CONCEPT_ID } from '../data/default-concepts.js';
 import { escapeHtml, formatDate, formatLongDate, formatMoney, formatMonth } from '../format.js';
 import { calculateBudget, currentBalance } from '../logic/budget.js';
 import { monthOf, toISODate } from '../logic/dates.js';
+import { upcomingCharges } from '../logic/fixed-expenses.js';
 import { fixedIncomes, pendingIncomes } from '../logic/incomes.js';
-import { groupExpensesByConcept, sortByNewest, totalExpenses } from '../logic/summary.js';
+import { overspentDays, spendingLimit } from '../logic/spending-limit.js';
+import { groupExpensesByConcept, sortByNewest, totalAmount, totalExpenses } from '../logic/summary.js';
 import { calendarHtml } from './calendar.js';
 import { bar, emptyMessage } from './components.js';
 import { openTransactionForm } from './transaction-form.js';
@@ -25,24 +27,28 @@ const setHtml = (selector, html) => { view.querySelector(selector).innerHTML = h
 
 function renderBalance(state) {
   const balance = currentBalance(state);
-  const { goalAmount, goalDate } = state.settings;
+  const { goalAmount, goalDate, pendingMoney } = state.settings;
   setText('#home-balance', formatMoney(balance));
+  setText('#home-pending', pendingMoney.length > 0 ? `Te deben ${formatMoney(totalAmount(pendingMoney))}` : '');
   setHtml('#home-goal-bar', bar(balance, goalAmount));
   setText('#home-goal', balance >= goalAmount
     ? `Ya tienes los ${formatMoney(goalAmount)} de tu meta.`
     : `Meta: ${formatMoney(goalAmount)} el ${formatDate(goalDate)}`);
 }
 
-function budgetHtml(plan) {
+const PERIOD_TEXTS = { month: '', week: ' esta semana', day: ' hoy' };
+
+function budgetHtml(state, plan, today) {
   if (!plan) return emptyMessage('Pon una nueva fecha para tu meta en Ajustes.');
-  const isOverspent = plan.remaining < 0;
+  const { period, limit, spent, remaining } = spendingLimit(state, plan, today);
+  const isOverspent = remaining < 0;
   const status = plan.shortfall > 0
     ? `Faltarían ${formatMoney(plan.shortfall)} para la meta.`
-    : `${formatMoney(plan.spent)} de ${formatMoney(plan.budget)}`;
+    : `${formatMoney(spent)} de ${formatMoney(limit)}`;
   return `
-    <p>${isOverspent ? 'Te has pasado' : 'Te quedan'}</p>
-    <p class="medium-figure">${formatMoney(Math.abs(plan.remaining))}</p>
-    <div class="text-brand-ink">${bar(plan.spent, plan.budget)}</div>
+    <p>${isOverspent ? 'Te has pasado' : 'Te quedan'}${PERIOD_TEXTS[period]}</p>
+    <p class="medium-figure">${formatMoney(Math.abs(remaining))}</p>
+    <div class="text-brand-ink">${bar(spent, limit)}</div>
     <p class="mt-1 text-muted">${status}</p>`;
 }
 
@@ -68,7 +74,10 @@ function upcomingHtml(state, plan, today) {
   const expected = incomes.map(({ conceptId, amount, date }) => ({
     label: findConcept(conceptId).name, date, amount: `+${formatMoney(amount)}`,
   }));
-  return [...expected, ...refuels]
+  const charges = upcomingCharges(state.settings).map(({ name, amount, date }) => ({
+    label: escapeHtml(name), date, amount: `−${formatMoney(amount)}`,
+  }));
+  return [...expected, ...refuels, ...charges]
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, UPCOMING_COUNT)
     .map(({ label, date, amount }) => upcomingRow(label, date, amount))
@@ -96,11 +105,13 @@ export function renderHome() {
 
   setText('#home-date', formatLongDate(today));
   renderBalance(state);
-  setHtml('#home-budget', budgetHtml(plan));
+  setHtml('#home-budget', budgetHtml(state, plan, today));
   setHtml('#home-upcoming', upcomingHtml(state, plan, today));
   setText('#home-month', formatMonth(monthOf(today)));
   setText('#home-month-total', formatMoney(totalExpenses(monthTransactions)));
-  setHtml('#home-calendar', calendarHtml({ month: monthOf(today), transactions: monthTransactions, today }));
+  setHtml('#home-calendar', calendarHtml({
+    month: monthOf(today), transactions: monthTransactions, overspent: overspentDays(state, monthOf(today), today), today,
+  }));
   setHtml('#home-concepts', conceptsHtml(monthTransactions));
   setHtml('#home-latest', latestHtml(state.transactions));
 }

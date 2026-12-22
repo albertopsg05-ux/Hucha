@@ -1,11 +1,11 @@
 // Sumas y agrupaciones de movimientos.
 import { monthOf } from './dates.js';
 
-const sum = (transactions) => transactions.reduce((total, { amount }) => total + amount, 0);
+export const totalAmount = (items) => items.reduce((total, { amount }) => total + amount, 0);
 
-export const totalExpenses = (transactions) => sum(transactions.filter(({ type }) => type === 'expense'));
+export const totalExpenses = (transactions) => totalAmount(transactions.filter(({ type }) => type === 'expense'));
 
-export const totalIncome = (transactions) => sum(transactions.filter(({ type }) => type === 'income'));
+export const totalIncome = (transactions) => totalAmount(transactions.filter(({ type }) => type === 'income'));
 
 export const netTotal = (transactions) => totalIncome(transactions) - totalExpenses(transactions);
 
@@ -27,7 +27,7 @@ export function groupExpensesByConcept(transactions) {
   const expenses = sortByNewest(transactions).filter(({ type }) => type === 'expense');
   const groups = Map.groupBy(expenses, ({ conceptId }) => conceptId);
   return [...groups]
-    .map(([conceptId, items]) => ({ conceptId, total: sum(items), transactions: items }))
+    .map(([conceptId, items]) => ({ conceptId, total: totalAmount(items), transactions: items }))
     .sort((a, b) => b.total - a.total);
 }
 

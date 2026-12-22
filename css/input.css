@@ -214,6 +214,11 @@
     background: color-mix(in srgb, var(--color-brand-ink) 22%, transparent);
   }
 
+  /* Único rojo del calendario: días por encima del límite diario */
+  .calendar-day-overspent {
+    background: light-dark(#f7c5c0, #96291f);
+  }
+
   .calendar-day-today {
     @apply font-semibold outline-2 outline-offset-1 outline-ink;
   }
@@ -295,7 +300,7 @@
   }
 
   /* Perfil: el gasto por meses se puede ver también en Meses */
-  @container (height < 36rem) {
+  @container (height < 39rem) {
     .profile-months {
       @apply hidden;
     }
@@ -335,20 +340,26 @@
   }
 
   /* Cuenta enseña tantos movimientos como quepan. El resto está en Meses. */
-  @container (height < 31.75rem) {
+  @container (height < 34.5rem) {
     #latest-transactions > :nth-child(n + 5) {
       @apply hidden;
     }
   }
 
-  @container (height < 28.25rem) {
+  @container (height < 31rem) {
     #latest-transactions > :nth-child(n + 4) {
       @apply hidden;
     }
   }
 
-  @container (height < 24.75rem) {
+  @container (height < 27.5rem) {
     #latest-transactions > :nth-child(n + 3) {
+      @apply hidden;
+    }
+  }
+
+  @container (height < 25.5rem) {
+    #latest-transactions > :nth-child(n + 2) {
       @apply hidden;
     }
   }
@@ -364,7 +375,14 @@
 
   /* Menú */
   .nav-link {
-    @apply flex min-h-13 items-center justify-center border-t-4 border-transparent text-xs text-muted;
+    @apply flex min-h-13 flex-col items-center justify-center gap-0.5 border-t-4 border-transparent text-xs text-muted;
+  }
+
+  .nav-link svg {
+    @apply size-5.5 fill-none stroke-current;
+    stroke-width: 1.75;
+    stroke-linejoin: round;
+    stroke-linecap: round;
   }
 
   .nav-link[aria-current="page"] {

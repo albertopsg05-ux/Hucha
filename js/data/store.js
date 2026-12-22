@@ -1,7 +1,8 @@
 // Estado de la app en memoria. Cada cambio se guarda primero en la base de datos
 // y después se avisa a las pantallas para que se vuelvan a dibujar.
-import { getAll, put, remove, replaceData } from './database.js';
+import { getAll, put, putAll, remove, replaceData } from './database.js';
 import { DEFAULT_CONCEPTS } from './default-concepts.js';
+import { dueCharges } from '../logic/fixed-expenses.js';
 import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
 
 // La clave y el crédito se guardan aparte de los ajustes para que no acaben en una copia de seguridad
@@ -9,12 +10,14 @@ const SETTINGS_ID = 'main';
 const API_KEY_ID = 'claude-api-key';
 const CREDIT_ID = 'claude-credit';
 const PROFILE_ID = 'profile';
+const LAST_BACKUP_ID = 'last-backup';
 
 const EMPTY_PROFILE = { name: '', photo: null };
 
 // Valores para los ajustes guardados antes de que existieran estos campos
 const SETTINGS_DEFAULTS = {
   claudeMonthlyCost: 150, monthBudgets: {}, monthlySalary: 0, salaryDay: 1, firstSalaryMonth: '',
+  limitPeriod: 'month', fixedExpenses: [], pendingMoney: [],
 };
 
 // Cada versión solo aparta dinero para lo que enseña, aunque se restaure una copia de otra
@@ -27,7 +30,10 @@ const completeSettings = (settings) => ({
 });
 
 // credit: { balance, spent, replies }, con los importes en millonésimas de dólar
-const state = { transactions: [], concepts: DEFAULT_CONCEPTS, settings: null, profile: EMPTY_PROFILE, apiKey: null, credit: null };
+// lastBackup: fecha de la última copia, o null
+const state = {
+  transactions: [], concepts: DEFAULT_CONCEPTS, settings: null, profile: EMPTY_PROFILE, lastBackup: null, apiKey: null, credit: null,
+};
 const listeners = [];
 
 export const getState = () => state;
@@ -53,6 +59,7 @@ export async function loadState() {
   state.apiKey = records.find(({ id }) => id === API_KEY_ID)?.value ?? null;
   state.credit = records.find(({ id }) => id === CREDIT_ID) ?? null;
   state.profile = records.find(({ id }) => id === PROFILE_ID) ?? EMPTY_PROFILE;
+  state.lastBackup = records.find(({ id }) => id === LAST_BACKUP_ID)?.value ?? null;
 }
 
 export async function saveTransaction(transaction) {
@@ -92,6 +99,30 @@ export function saveMonthBudget(month, amount) {
   if (amount === null) delete monthBudgets[month];
   else monthBudgets[month] = amount;
   return saveSettings({ ...state.settings, monthBudgets });
+}
+
+export const saveLimitPeriod = (limitPeriod) => saveSettings({ ...state.settings, limitPeriod });
+
+export const saveFixedExpenses = (fixedExpenses) => saveSettings({ ...state.settings, fixedExpenses });
+
+export const savePendingMoney = (pendingMoney) => saveSettings({ ...state.settings, pendingMoney });
+
+// Apunta los gastos fijos que hayan vencido y los devuelve
+export async function recordDueCharges(today) {
+  const { transactions, fixedExpenses } = dueCharges(state.settings.fixedExpenses, today, Date.now());
+  if (transactions.length === 0) return [];
+  const settings = { ...state.settings, fixedExpenses };
+  await putAll({ transactions, settings });
+  state.settings = settings;
+  state.transactions = transactions.reduce(replaceById, state.transactions);
+  notify();
+  return transactions;
+}
+
+export async function saveLastBackup(date) {
+  await put('settings', { id: LAST_BACKUP_ID, value: date });
+  state.lastBackup = date;
+  notify();
 }
 
 // photo: imagen como texto (data:image/jpeg...), o null

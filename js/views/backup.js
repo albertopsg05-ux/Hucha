@@ -1,10 +1,12 @@
 // Botones de Ajustes para guardar y restaurar la copia de seguridad.
 import { createBackup, MAX_BACKUP_BYTES, parseBackup } from '../data/backup.js';
-import { getState, restoreData } from '../data/store.js';
+import { getState, restoreData, saveLastBackup } from '../data/store.js';
+import { DAYS_BETWEEN_BACKUPS, isBackupDue } from '../logic/backup-reminder.js';
 import { toISODate } from '../logic/dates.js';
 import { runSaving, showNotice } from './notice.js';
 
 const exportButton = document.querySelector('#export-backup');
+const reminder = document.querySelector('#backup-reminder');
 const importInput = document.querySelector('#import-backup');
 
 function download(file) {
@@ -16,6 +18,7 @@ function download(file) {
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
 }
 
+// Devuelve si se ha llegado a guardar
 async function exportBackup() {
   const content = JSON.stringify(createBackup(getState()), null, 2);
   const name = `hucha-${toISODate(new Date())}.backup.json`;
@@ -25,14 +28,21 @@ async function exportBackup() {
   const isTouch = window.matchMedia('(pointer: coarse)').matches;
   if (!isTouch || !navigator.canShare?.({ files: [file] })) {
     download(file);
-    return;
+    return true;
   }
   try {
     await navigator.share({ files: [file] });
+    return true;
   } catch (error) {
     // AbortError es que se ha cerrado el menú sin elegir nada
-    if (error.name !== 'AbortError') download(file);
+    if (error.name === 'AbortError') return false;
+    download(file);
+    return true;
   }
+}
+
+async function saveBackup() {
+  if (await exportBackup()) runSaving(() => saveLastBackup(toISODate(new Date())));
 }
 
 async function importBackup() {
@@ -57,6 +67,7 @@ async function importBackup() {
   if (getState().settings && !window.confirm(question)) return;
   runSaving(async () => {
     await restoreData(backup);
+    await saveLastBackup(toISODate(new Date()));
     showNotice('Copia restaurada.');
     location.hash = '#home';
   });
@@ -64,9 +75,16 @@ async function importBackup() {
 
 export function renderBackup() {
   exportButton.hidden = getState().settings === null;
+  reminder.hidden = !isBackupDue(getState(), toISODate(new Date()));
+}
+
+export function remindBackup() {
+  if (reminder.hidden) return;
+  showNotice(`Llevas ${DAYS_BETWEEN_BACKUPS} días o más sin guardar una copia. Toca «Guardar copia», abajo.`);
 }
 
 export function startBackup() {
-  exportButton.addEventListener('click', exportBackup);
+  exportButton.addEventListener('click', saveBackup);
+  reminder.addEventListener('click', saveBackup);
   importInput.addEventListener('change', importBackup);
 }

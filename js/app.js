@@ -5,14 +5,16 @@ import { startOffline } from './offline.js';
 import { showCurrentView, startRouter } from './router.js';
 import { isEmbedded } from './security.js';
 import { renderAccount } from './views/account.js';
-import { renderBackup, startBackup } from './views/backup.js';
+import { remindBackup, renderBackup, startBackup } from './views/backup.js';
 import { renderBudget, startBudget } from './views/budget.js';
 import { renderCustomConcepts, startConceptForm } from './views/concept-form.js';
 import { renderConcepts, startConcepts } from './views/concepts.js';
+import { recordFixedExpenses, renderFixedExpenses, startFixedForm } from './views/fixed-form.js';
 import { renderHome, startHome } from './views/home.js';
 import { renderMonths, startMonths } from './views/months.js';
 import { startMonthBudgetForm } from './views/month-budget-form.js';
 import { showNotice } from './views/notice.js';
+import { renderPendingMoney, startPendingForm } from './views/pending-form.js';
 import { renderProfile, startProfile } from './views/profile.js';
 import { renderSettings, startSettings } from './views/settings.js';
 import { startTransactionForm } from './views/transaction-form.js';
@@ -33,6 +35,8 @@ function render() {
   renderBudget();
   renderConcepts();
   renderCustomConcepts();
+  renderFixedExpenses();
+  renderPendingMoney();
   claudeViews.forEach((view) => view.render());
 }
 
@@ -50,9 +54,11 @@ async function start() {
     startBudget();
     startConceptForm();
     startConcepts();
+    startFixedForm();
     startHome();
     startMonthBudgetForm();
     startMonths();
+    startPendingForm();
     startProfile();
     startSettings();
     startTransactionForm();
@@ -60,10 +66,13 @@ async function start() {
     onChange(() => {
       showCurrentView();
       render();
+      // Un gasto fijo nuevo o una copia restaurada pueden traer pagos ya vencidos
+      recordFixedExpenses();
     });
     startRouter(renderLists);
     render();
     window.addEventListener('resize', renderLists);
+    if (await recordFixedExpenses() === 0) remindBackup();
   } catch (error) {
     console.error(error);
     showNotice('No se han podido cargar tus datos. Cierra la app y vuelve a abrirla.');
@@ -77,5 +86,7 @@ else start();
 // Al volver a la app puede haber cambiado el día o el mes
 document.addEventListener('visibilitychange', () => {
   const isEditingSettings = location.hash === '#settings';
-  if (!document.hidden && !isEditingSettings) render();
+  if (document.hidden || isEditingSettings) return;
+  render();
+  recordFixedExpenses();
 });

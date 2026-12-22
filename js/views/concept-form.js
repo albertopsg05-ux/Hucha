@@ -12,9 +12,9 @@ const error = form.querySelector('[role="alert"]');
 const showError = (text) => { error.textContent = text; };
 
 export function renderCustomConcepts() {
-  const { concepts, transactions } = getState();
+  const { concepts, transactions, settings } = getState();
   customList.innerHTML = concepts.slice(DEFAULT_CONCEPTS.length).map(({ id, name }) => {
-    const isUsed = transactions.some(({ conceptId }) => conceptId === id);
+    const isUsed = [...transactions, ...settings.fixedExpenses].some(({ conceptId }) => conceptId === id);
     const action = isUsed
       ? '<span class="text-sm text-muted">En uso</span>'
       : `<button type="button" class="text-button" data-delete-concept="${id}">Borrar</button>`;

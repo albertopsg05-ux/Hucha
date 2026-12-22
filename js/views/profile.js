@@ -1,5 +1,5 @@
 // Perfil: nombre, foto, resumen desde que se usa la app y aspecto.
-import { findConcept, getState, saveProfile } from '../data/store.js';
+import { findConcept, getState, saveLimitPeriod, saveProfile } from '../data/store.js';
 import { formatMoney, formatMonth } from '../format.js';
 import { currentBalance } from '../logic/budget.js';
 import { monthOf, toISODate } from '../logic/dates.js';
@@ -13,6 +13,7 @@ const RECENT_MONTHS = 3;
 
 const view = document.querySelector('[data-view="profile"]');
 const themeOptions = view.querySelector('#theme-options');
+const limitOptions = view.querySelector('#limit-options');
 const dialog = document.querySelector('#profile-dialog');
 const form = dialog.querySelector('form');
 const photoInput = form.querySelector('#profile-photo');
@@ -73,6 +74,7 @@ export function renderProfile() {
   view.querySelector('#profile-goal-bar').innerHTML = bar(currentBalance(state), settings.goalAmount);
   view.querySelector('#profile-months').innerHTML = monthsHtml(recentMonths(state, today, RECENT_MONTHS));
   themeOptions.elements.theme.value = currentTheme();
+  limitOptions.elements.limit.value = settings.limitPeriod;
 }
 
 function paintDraft() {
@@ -118,6 +120,7 @@ function submit(event) {
 export function startProfile() {
   view.querySelector('#edit-profile').addEventListener('click', openForm);
   themeOptions.addEventListener('change', ({ target }) => setTheme(target.value));
+  limitOptions.addEventListener('change', ({ target }) => runSaving(() => saveLimitPeriod(target.value)));
   form.addEventListener('submit', submit);
   form.elements.name.addEventListener('input', paintDraft);
   photoInput.addEventListener('change', choosePhoto);

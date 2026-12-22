@@ -79,3 +79,20 @@ test('descarta los campos que no conoce', () => {
   assert.equal(settings.value, undefined);
   assert.equal(transactions[0].extra, undefined);
 });
+
+test('comprueba los gastos fijos y el dinero pendiente', () => {
+  const fixed = { id: 'f1', name: 'Música', amount: 1000, conceptId: 'subscriptions', day: 5, nextMonth: '2030-02' };
+  const pending = { id: 'p1', name: 'Ana', amount: 500 };
+  const withLists = (fixedExpenses, pendingMoney = []) => change(({ settings }) => (
+    Object.assign(settings, { fixedExpenses, pendingMoney, limitPeriod: 'week' })
+  ));
+  assert.deepEqual(parseBackup(withLists([{ ...fixed, x: 1 }], [pending])).settings.fixedExpenses, [fixed]);
+  [
+    withLists([{ ...fixed, conceptId: 'no-existe' }]),
+    withLists([{ ...fixed, nextMonth: '2001-01' }]),
+    withLists([{ ...fixed, day: 40 }]),
+    withLists([], [{ ...pending, amount: '5' }]),
+    withLists('x'),
+    change(({ settings }) => { settings.limitPeriod = 'año'; }),
+  ].forEach((text) => assert.throws(() => parseBackup(text)));
+});

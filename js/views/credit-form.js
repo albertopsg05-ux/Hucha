@@ -8,7 +8,6 @@ import { runSaving, showNotice } from './notice.js';
 
 const status = document.querySelector('#credit-status');
 const section = document.querySelector('#credit');
-const rechargeLink = document.querySelector('#recharge-link');
 const openButton = document.querySelector('#edit-credit');
 const dialog = document.querySelector('#credit-dialog');
 const form = dialog.querySelector('form');
@@ -21,7 +20,6 @@ export function render() {
   const { apiKey, credit } = getState();
   // Sin clave no se usa el chat, así que no hay crédito que enseñar ni recargar
   section.hidden = apiKey === null;
-  rechargeLink.hidden = apiKey === null;
 
   openButton.textContent = credit ? 'Actualizar' : 'Escribir mi saldo';
   status.classList.toggle('text-danger', credit !== null && isCreditLow(credit));

@@ -3,9 +3,13 @@ import { getState } from '../data/store.js';
 import { formatLongDate, formatMoney, formatMonth } from '../format.js';
 import { addMonths, monthOf, toISODate } from '../logic/dates.js';
 import { sortByNewest, totalExpenses, totalIncome } from '../logic/summary.js';
+import { overspentDays } from '../logic/spending-limit.js';
 import { calendarHtml } from './calendar.js';
 import { emptyMessage, TRANSACTION_ROW_HEIGHT, transactionRow } from './components.js';
 import { onPageChange, renderPage } from './pager.js';
+
+// Meses anteriores al actual que se pueden ver. Los datos más antiguos se conservan.
+const PREVIOUS_MONTHS = 3;
 
 const view = document.querySelector('[data-view="months"]');
 const calendar = view.querySelector('#month-calendar');
@@ -41,9 +45,11 @@ export function renderMonths() {
   view.querySelector('#month-title').textContent = formatMonth(month);
   view.querySelector('#month-spent').textContent = formatMoney(totalExpenses(monthTransactions));
   view.querySelector('#month-received').textContent = formatMoney(totalIncome(monthTransactions));
-  previousButton.disabled = month <= monthOf(settings.startDate);
+  previousButton.disabled = month <= monthOf(settings.startDate) || month <= addMonths(currentMonth, -PREVIOUS_MONTHS);
   nextButton.disabled = month >= currentMonth;
-  calendar.innerHTML = calendarHtml({ month, transactions: monthTransactions, today, selectedDate, isInteractive: true });
+  calendar.innerHTML = calendarHtml({
+    month, transactions: monthTransactions, overspent: overspentDays(getState(), month, today), today, selectedDate, isInteractive: true,
+  });
   renderList(monthTransactions);
 }
 

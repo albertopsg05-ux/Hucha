@@ -21,6 +21,13 @@ export function lastDayOf(month) {
   return `${month}-${new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()}`;
 }
 
+// Ese día del mes o, si el mes no lo tiene, el último
+export function dateInMonth(month, day) {
+  const date = `${month}-${pad(day)}`;
+  const lastDay = lastDayOf(month);
+  return date < lastDay ? date : lastDay;
+}
+
 // "2026-01" con -1 -> "2025-12"
 export function addMonths(month, step) {
   const [year, monthNumber] = month.split('-').map(Number);

@@ -1,6 +1,7 @@
 // Copia de seguridad: los datos en un archivo JSON. No incluye la clave de API ni el crédito,
 // que son de cada dispositivo.
 import { DEFAULT_CONCEPTS } from './default-concepts.js';
+import { LIMIT_PERIODS } from '../logic/spending-limit.js';
 import { addDays, FIRST_DATE, LAST_DATE } from '../logic/dates.js';
 
 // Primer nombre de la app. Se mantiene para que sirvan las copias antiguas.
@@ -30,11 +31,14 @@ const pick = (source, names) => Object.fromEntries(
 const SETTINGS_FIELDS = [
   'id', 'startBalance', 'startDate', 'goalAmount', 'goalDate', 'monthlyPay', 'payDay', 'firstPayMonth',
   'monthlySalary', 'salaryDay', 'firstSalaryMonth', 'refuelCost', 'refuelEveryDays', 'lastRefuelDate',
-  'claudeMonthlyCost', 'monthBudgets',
+  'claudeMonthlyCost', 'monthBudgets', 'limitPeriod', 'fixedExpenses', 'pendingMoney',
 ];
 const PROFILE_FIELDS = ['name', 'photo'];
 const CONCEPT_FIELDS = ['id', 'name', 'type'];
-const TRANSACTION_FIELDS = ['id', 'type', 'amount', 'conceptId', 'date', 'note', 'createdAt'];
+const TRANSACTION_FIELDS = ['id', 'type', 'amount', 'conceptId', 'date', 'note', 'createdAt', 'fixedId'];
+const FIXED_FIELDS = ['id', 'name', 'amount', 'conceptId', 'day', 'nextMonth'];
+const PENDING_FIELDS = ['id', 'name', 'amount'];
+const MAX_LIST = 100;
 
 // La foto se enseña como imagen: solo se admite un JPEG incluido en la propia copia
 const MAX_PHOTO = 200_000;
@@ -59,6 +63,29 @@ function isSalaryValid({ monthlySalary = 0, salaryDay = 1, firstSalaryMonth = ''
     && (monthlySalary === 0 || isMonth(firstSalaryMonth));
 }
 
+const isFixedExpenseValid = ({ id, name, amount, conceptId, day, nextMonth }, concepts, startDate) => (
+  isId(id) && isText(name, MAX_NAME) && isAmount(amount) && isWholeBetween(day, 1, 31)
+  && isMonth(nextMonth) && nextMonth >= startDate.slice(0, 7)
+  && concepts.some((concept) => concept.id === conceptId && concept.type === 'expense')
+);
+
+const isPendingValid = ({ id, name, amount }) => isId(id) && isText(name, MAX_NAME) && isAmount(amount);
+
+// Las copias anteriores a la 0.12.0 no tienen nada de esto
+function areListsValid({ startDate, limitPeriod = 'month', fixedExpenses = [], pendingMoney = [] }, concepts) {
+  return LIMIT_PERIODS.includes(limitPeriod)
+    && [fixedExpenses, pendingMoney].every((list) => Array.isArray(list) && list.length <= MAX_LIST)
+    && fixedExpenses.every((expense) => isFixedExpenseValid(expense, concepts, startDate))
+    && pendingMoney.every(isPendingValid);
+}
+
+function pickSettings(settings) {
+  const picked = pick(settings, SETTINGS_FIELDS);
+  if (picked.fixedExpenses) picked.fixedExpenses = picked.fixedExpenses.map((expense) => pick(expense, FIXED_FIELDS));
+  if (picked.pendingMoney) picked.pendingMoney = picked.pendingMoney.map((item) => pick(item, PENDING_FIELDS));
+  return picked;
+}
+
 function areSettingsValid(settings) {
   return isWholeBetween(settings.startBalance, -MAX_CENTS, MAX_CENTS)
     && [settings.goalAmount, settings.monthlyPay, settings.refuelCost, settings.claudeMonthlyCost].every(isAmount)
@@ -72,9 +99,10 @@ function areSettingsValid(settings) {
 
 const isConceptValid = ({ id, name, type }) => isId(id) && isText(name, MAX_NAME) && type === 'expense';
 
-function isTransactionValid({ id, type, amount, conceptId, date, note, createdAt }, concepts) {
+function isTransactionValid({ id, type, amount, conceptId, date, note, createdAt, fixedId }, concepts) {
   const concept = concepts.find((item) => item.id === conceptId);
   return isId(id) && isAmount(amount) && isDate(date) && isText(note, MAX_NOTE)
+    && (fixedId === undefined || isId(fixedId))
     && Number.isFinite(createdAt) && concept?.type === type;
 }
 
@@ -86,12 +114,13 @@ export function parseBackup(text) {
 
   const allConcepts = [...DEFAULT_CONCEPTS, ...concepts];
   const isValid = areSettingsValid(settings)
+    && areListsValid(settings, allConcepts)
     && (profile === null || isProfileValid(profile))
     && concepts.every(isConceptValid)
     && transactions.every((transaction) => isTransactionValid(transaction, allConcepts));
   if (!isValid) throw new Error('La copia tiene datos incorrectos');
   return {
-    settings: pick(settings, SETTINGS_FIELDS),
+    settings: pickSettings(settings),
     concepts: concepts.map((concept) => pick(concept, CONCEPT_FIELDS)),
     transactions: transactions.map((transaction) => pick(transaction, TRANSACTION_FIELDS)),
     profile: profile && pick(profile, PROFILE_FIELDS),

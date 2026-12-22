@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { calculateBudget } from '../js/logic/budget.js';
-import { firstSalaryMonth, incomeDate, pendingIncomes } from '../js/logic/incomes.js';
+import { dateInMonth } from '../js/logic/dates.js';
+import { firstSalaryMonth, pendingIncomes } from '../js/logic/incomes.js';
 
 const TODAY = '2030-01-10';
 
@@ -10,7 +11,7 @@ const settings = {
   startBalance: 100000, startDate: '2030-01-01', goalAmount: 100000, goalDate: '2030-03-15',
   monthlyPay: 0, payDay: 1, firstPayMonth: '2030-02',
   monthlySalary: 50000, salaryDay: 31, firstSalaryMonth: '2030-01',
-  refuelCost: 0, refuelEveryDays: 45, lastRefuelDate: '', claudeMonthlyCost: 0, monthBudgets: {},
+  refuelCost: 0, refuelEveryDays: 45, lastRefuelDate: '', claudeMonthlyCost: 0, monthBudgets: {}, fixedExpenses: [],
 };
 
 const pending = (changes = {}, transactions = []) => (
@@ -19,8 +20,8 @@ const pending = (changes = {}, transactions = []) => (
 );
 
 test('el sueldo del día 31 llega el último día de los meses cortos', () => {
-  assert.equal(incomeDate('2030-02', 31), '2030-02-28');
-  assert.equal(incomeDate('2030-02', 5), '2030-02-05');
+  assert.equal(dateInMonth('2030-02', 31), '2030-02-28');
+  assert.equal(dateInMonth('2030-02', 5), '2030-02-05');
 });
 
 test('solo cuenta lo que llega antes de la meta', () => {

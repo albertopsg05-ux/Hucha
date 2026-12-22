@@ -1,7 +1,7 @@
 // Formulario para añadir, editar y borrar movimientos.
 import { deleteTransaction, getState, saveTransaction } from '../data/store.js';
 import { escapeHtml, formatDate } from '../format.js';
-import { availableConcepts } from '../logic/concepts.js';
+import { availableConcepts, sortByUse } from '../logic/concepts.js';
 import { toISODate } from '../logic/dates.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { runSaving, showNotice } from './notice.js';
@@ -12,22 +12,37 @@ const fields = form.elements;
 const error = form.querySelector('[role="alert"]');
 const deleteButton = form.querySelector('#delete-transaction');
 
+// Conceptos que se ven sin tocar «Ver más»
+const FREQUENT_COUNT = 5;
+
 let editing = null;
+let showsAllConcepts = false;
+let afterSaving = null;
 
 const showError = (text) => { error.textContent = text; };
 
 function renderConceptOptions(selectedId) {
-  const options = availableConcepts(getState().concepts, selectedId)
+  const { concepts, transactions } = getState();
+  const available = sortByUse(availableConcepts(concepts, selectedId), transactions)
     .filter(({ type }) => type === fields.type.value);
+  // «Ver más» no compensa si solo escondería uno
+  const showsAll = showsAllConcepts || available.length <= FREQUENT_COUNT + 1;
+  const options = showsAll
+    ? available
+    : available.filter(({ id }, index) => index < FREQUENT_COUNT || id === selectedId);
   form.querySelector('#concept-options').innerHTML = options.map(({ id, name }) => `
-    <label class="chip chip-small"><input type="radio" name="concept" value="${id}" class="sr-only">${escapeHtml(name)}</label>`).join('');
+    <label class="chip chip-small"><input type="radio" name="concept" value="${id}" class="sr-only">${escapeHtml(name)}</label>`).join('')
+    + (showsAll ? '' : '<button type="button" class="chip chip-small" id="more-concepts">Ver más</button>');
   fields.concept.value = options.some(({ id }) => id === selectedId) ? selectedId : options[0].id;
 }
 
-// Recibe un movimiento guardado para editarlo, o valores iniciales sin id para uno nuevo
-export function openTransactionForm(initial = {}) {
+// Recibe un movimiento guardado para editarlo, o valores iniciales sin id para uno nuevo.
+// onSaved se llama después de guardarlo.
+export function openTransactionForm(initial = {}, onSaved = null) {
   const today = toISODate(new Date());
   editing = initial.id ? initial : null;
+  afterSaving = onSaved;
+  showsAllConcepts = false;
 
   form.reset();
   showError('');
@@ -61,6 +76,7 @@ function submit(event) {
   if (problem) return;
 
   const transaction = {
+    ...editing,
     id: editing?.id ?? crypto.randomUUID(),
     type: fields.type.value,
     amount,
@@ -71,6 +87,7 @@ function submit(event) {
   };
   runSaving(async () => {
     await saveTransaction(transaction);
+    await afterSaving?.();
     dialog.close();
     showNotice('Movimiento guardado.');
   }, showError);
@@ -89,6 +106,11 @@ export function startTransactionForm() {
   form.addEventListener('submit', submit);
   form.addEventListener('change', ({ target }) => {
     if (target.name === 'type') renderConceptOptions();
+  });
+  form.querySelector('#concept-options').addEventListener('click', ({ target }) => {
+    if (target.id !== 'more-concepts') return;
+    showsAllConcepts = true;
+    renderConceptOptions(fields.concept.value);
   });
   deleteButton.addEventListener('click', confirmDelete);
   form.querySelector('#cancel-transaction').addEventListener('click', () => dialog.close());

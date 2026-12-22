@@ -2,15 +2,21 @@
 import { getState } from '../data/store.js';
 import { calculateBudget, currentBalance } from '../logic/budget.js';
 import { availableConcepts } from '../logic/concepts.js';
+import { upcomingCharges } from '../logic/fixed-expenses.js';
 import { fixedIncomes, pendingIncomes } from '../logic/incomes.js';
+import { spendingLimit } from '../logic/spending-limit.js';
 import { groupByMonth, groupExpensesByConcept, sortByNewest } from '../logic/summary.js';
 
 const RECENT_TRANSACTIONS = 30;
+const UPCOMING_CHARGES = 5;
 
 export const SYSTEM_PROMPT = `Eres Claude, integrado en «Hucha», la app personal de finanzas de quien te escribe. Le ayudas a llegar a su meta de ahorro apuntando lo que gasta o ingresa y ajustando su plan mensual.
 
 Cómo funciona la app:
-- El presupuesto de un mes es lo que puede gastar sin contar combustible ni Claude, que tienen dinero apartado.
+- El presupuesto de un mes es lo que puede gastar sin contar gastos fijos, combustible ni Claude, que tienen dinero apartado.
+- Los gastos fijos se apuntan solos el día que toca. No los apuntes tú.
+- El límite de gasto puede ser por mes, semana o día. Si es por semana o día, sale de repartir lo que queda del mes.
+- El dinero que le deben no está en el saldo ni en el presupuesto.
 - La app reparte lo disponible entre los meses y lo recalcula tras cada movimiento. Los meses fijados mantienen su importe y los demás se adaptan.
 - Cada mensaje trae los datos actuales de la app en <datos>. Los últimos son los que valen.
 
@@ -21,7 +27,7 @@ Reglas:
 - No apuntes dinero que todavía no ha recibido o gastado.
 - Si pide ajustar un mes o anuncia uno especial, usa set_month_budget solo en los meses necesarios. Si entonces falta dinero para la meta, dilo y propón cómo compensarlo.
 - Si pregunta si puede permitirse algo, di primero sí o no, y después cómo quedaría el mes.
-- No puedes editar ni borrar movimientos ni cambiar los ajustes. Para eso, dile que toque el movimiento o que abra Ajustes desde Cuenta.
+- No puedes editar ni borrar movimientos ni cambiar los ajustes, los gastos fijos o el dinero que le deben. Para eso, dile que toque el movimiento, que abra Ajustes o el dinero que le deben desde Cuenta, o los gastos fijos desde Presupuesto.
 - Di que has cambiado algo solo si la herramienta ha respondido bien.
 - Sé sincero sin regañar. No des consejos de inversión.`;
 
@@ -34,6 +40,9 @@ export function buildSnapshot(today) {
   const pending = pendingIncomes(state, today);
   const nameOf = (id) => concepts.find((concept) => concept.id === id).name;
 
+  const limit = plan && spendingLimit(state, plan, today);
+  const periodNames = { month: 'mes', week: 'semana', day: 'día' };
+
   return JSON.stringify({
     hoy: today,
     primera_fecha_permitida: settings.startDate,
@@ -45,10 +54,15 @@ export function buildSnapshot(today) {
       dia: day,
       fechas_pendientes: pending.filter((income) => income.conceptId === conceptId).map(({ date }) => date),
     })),
+    gastos_fijos: settings.fixedExpenses.map(({ name, amount, day }) => ({ nombre: name, importe: euros(amount), dia: day })),
+    proximos_gastos_fijos: upcomingCharges(settings).slice(0, UPCOMING_CHARGES).map(({ name, date }) => ({ nombre: name, fecha: date })),
+    le_deben: settings.pendingMoney.map(({ name, amount }) => ({ quien: name, importe: euros(amount) })),
+    limite: limit && { por: periodNames[limit.period], importe: euros(limit.limit), gastado: euros(limit.spent), queda: euros(limit.remaining) },
     plan: plan && {
       mes_actual: { mes: plan.month, presupuesto: euros(plan.budget), gastado: euros(plan.spent), queda: euros(plan.remaining), fijado: plan.isFixed },
       proximos_meses: plan.upcomingMonths.map(({ month, amount, isFixed }) => ({ mes: month, presupuesto: euros(amount), fijado: isFixed })),
       falta_para_la_meta: euros(plan.shortfall),
+      apartado_gastos_fijos: euros(plan.fixedReserve),
       apartado_combustible: euros(plan.fuelReserve),
       proximo_repostaje: plan.refuels[0] ?? null,
       apartado_claude: euros(plan.claudeReserve),

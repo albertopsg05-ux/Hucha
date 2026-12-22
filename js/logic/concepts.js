@@ -18,3 +18,10 @@ export function availableConcepts(concepts, selectedId) {
     return id === selectedId || !(UNUSED_IDS.includes(id) || isRepeated);
   });
 }
+
+// Los más usados primero. Con los mismos usos se respeta el orden de la lista.
+export function sortByUse(concepts, transactions) {
+  const uses = Map.groupBy(transactions, ({ conceptId }) => conceptId);
+  const countOf = ({ id }) => uses.get(id)?.length ?? 0;
+  return concepts.toSorted((a, b) => countOf(b) - countOf(a));
+}

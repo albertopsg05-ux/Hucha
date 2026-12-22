@@ -51,6 +51,19 @@ export async function replaceData({ transactions, concepts, settings }) {
   });
 }
 
+// Guarda varios registros de una vez: o todos o ninguno
+export async function putAll({ transactions, settings }) {
+  connection ??= openDatabase();
+  const database = await connection;
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(['transactions', 'settings'], 'readwrite');
+    transactions.forEach((item) => transaction.objectStore('transactions').put(item));
+    transaction.objectStore('settings').put(settings);
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
+  });
+}
+
 export const getAll = (storeName) => run(storeName, 'readonly', (store) => store.getAll());
 export const put = (storeName, item) => run(storeName, 'readwrite', (store) => store.put(item));
 export const remove = (storeName, id) => run(storeName, 'readwrite', (store) => store.delete(id));

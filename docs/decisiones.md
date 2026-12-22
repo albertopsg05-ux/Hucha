@@ -34,3 +34,9 @@
 | 22/12/2026 | Perfil con nombre, foto y resumen propio | Lo pidió Alberto. Se abre desde la foto de Inicio, donde estaba Ajustes. No hay cuentas ni lista de usuarios: cada persona ve solo lo suyo, en su dispositivo. |
 | 22/12/2026 | La foto se guarda reducida a 256 píxeles | Ocupa poco, cabe en la copia de seguridad y pierde los datos ocultos de la original, como el lugar. |
 | 22/12/2026 | Aspecto automático, claro u oscuro | Lo pidió Alberto. Los dos valores de cada color están juntos en `css/input.css`, con `light-dark()`. Necesita iOS 17.5 o posterior. |
+| 22/12/2026 | Los gastos fijos se apuntan solos al abrir la app | Alberto dejó libre cómo organizarlos. Sin servidor nada puede ejecutarse con la app cerrada, así que al abrirla se apuntan todos los vencidos, cada uno con su fecha. Su dinero se aparta hasta la meta y no cuenta en el límite de gasto. |
+| 22/12/2026 | El dinero pendiente no suma al saldo ni al presupuesto | Lo que te deben puede tardar o no llegar. Al pulsar «Ha llegado» se apunta como ingreso. |
+| 22/12/2026 | Límite mensual, semanal o diario | Lo pidió Alberto. Los tres salen del presupuesto del mes: lo que queda se reparte entre los días que faltan. La semana va de lunes a domingo y se corta con el mes. |
+| 22/12/2026 | Días en rojo solo con el límite diario | Lo decidió Alberto, y es la excepción a usar un solo color. El límite de cada día se recalcula sin los movimientos posteriores, con los ajustes actuales. |
+| 22/12/2026 | En Meses se ven el mes actual y los 3 anteriores | Lo pidió Alberto. Los datos más antiguos no se borran, porque el saldo sale de sumar todos los movimientos. |
+| 22/12/2026 | Aviso para guardar copia cada 15 días | Los datos solo están en el dispositivo. La fecha de la última copia no va dentro de la copia. |

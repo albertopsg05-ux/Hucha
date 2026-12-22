@@ -22,6 +22,7 @@ const settings = {
   lastRefuelDate: '',
   claudeMonthlyCost: 0,
   monthBudgets: {},
+  fixedExpenses: [],
 };
 
 const transaction = (changes) => ({
