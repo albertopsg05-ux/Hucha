@@ -360,6 +360,10 @@
     @apply flex min-h-11 cursor-pointer items-center rounded-full border border-muted px-4;
   }
 
+  .chip-small {
+    @apply min-h-9 px-3 text-sm;
+  }
+
   .chip:has(:checked) {
     @apply border-transparent bg-brand text-on-brand;
   }

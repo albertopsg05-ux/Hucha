@@ -1,6 +1,7 @@
 // Lo que Claude necesita saber: cómo comportarse y cómo están las cuentas.
 import { getState } from '../data/store.js';
 import { calculateBudget, currentBalance, pendingPayMonths } from '../logic/budget.js';
+import { availableConcepts } from '../logic/concepts.js';
 import { groupByMonth, groupExpensesByConcept, sortByNewest } from '../logic/summary.js';
 
 const RECENT_TRANSACTIONS = 30;
@@ -45,7 +46,7 @@ export function buildSnapshot(today) {
       proximo_repostaje: plan.refuels[0] ?? null,
       apartado_claude: euros(plan.claudeReserve),
     },
-    conceptos: concepts.map(({ id, name, type }) => ({ id, nombre: name, tipo: type })),
+    conceptos: availableConcepts(concepts).map(({ id, name, type }) => ({ id, nombre: name, tipo: type })),
     gastos_por_mes: groupByMonth(transactions).map(({ month, transactions: items }) => ({
       mes: month,
       conceptos: Object.fromEntries(groupExpensesByConcept(items).map(({ conceptId, total }) => [nameOf(conceptId), euros(total)])),

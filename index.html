@@ -250,23 +250,27 @@
   </nav>
 
   <dialog id="transaction-dialog" class="sheet" aria-labelledby="transaction-title">
-    <form class="grid gap-4" novalidate>
-      <h2 id="transaction-title" class="text-xl font-semibold"></h2>
-      <fieldset class="flex gap-2">
-        <legend class="sr-only">Tipo</legend>
-        <label class="chip"><input type="radio" name="type" value="expense" class="sr-only">Gasto</label>
-        <label class="chip"><input type="radio" name="type" value="income" class="sr-only">Ingreso</label>
-      </fieldset>
+    <form class="grid gap-3" novalidate>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="transaction-title" class="text-lg font-semibold"></h2>
+        <fieldset class="flex gap-1.5">
+          <legend class="sr-only">Tipo</legend>
+          <label class="chip chip-small"><input type="radio" name="type" value="expense" class="sr-only">Gasto</label>
+          <label class="chip chip-small"><input type="radio" name="type" value="income" class="sr-only">Ingreso</label>
+        </fieldset>
+      </div>
       <label class="field">Importe (€)
-        <input name="amount" class="input h-16 text-3xl" inputmode="decimal" autocomplete="off" placeholder="0,00">
+        <input name="amount" class="input h-14 text-3xl" inputmode="decimal" autocomplete="off" placeholder="0,00">
       </label>
       <fieldset>
         <legend class="mb-2">Concepto</legend>
-        <div id="concept-options" class="flex flex-wrap gap-2"></div>
+        <div id="concept-options" class="flex flex-wrap gap-1.5"></div>
       </fieldset>
-      <label class="field">Fecha<input name="date" class="input" type="date"></label>
-      <label class="field">Nota (opcional)<input name="note" class="input" maxlength="80" autocomplete="off"></label>
-      <p role="alert" class="text-danger"></p>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="field">Fecha<input name="date" class="input" type="date"></label>
+        <label class="field">Nota (opcional)<input name="note" class="input" maxlength="80" autocomplete="off"></label>
+      </div>
+      <p role="alert" class="text-danger empty:hidden"></p>
       <div class="flex items-center gap-3">
         <button type="button" id="delete-transaction" class="text-button mr-auto">Borrar</button>
         <button type="button" id="cancel-transaction" class="button ml-auto">Cancelar</button>
