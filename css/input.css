@@ -220,7 +220,7 @@
 
     .home .page-head { grid-area: head; }
     .area-account { grid-area: account; }
-    .area-upcoming { grid-area: upcoming; }
+    .area-upcoming { grid-area: upcoming; align-content: center; }
     .area-budget { grid-area: budget; }
     .area-months { grid-area: months; }
     .area-concepts { grid-area: concepts; }
@@ -414,7 +414,7 @@
   }
 
   .period-select {
-    @apply min-h-11 max-w-48 rounded-full bg-white/15 px-4 font-semibold text-white;
+    @apply min-h-11 max-w-48 min-w-0 rounded-full bg-white/15 px-4 font-semibold text-white;
     font-size: max(0.875rem, 16px);
   }
 
