@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <title>Hucha: ahorro que crece</title>
+  <!-- Sin esquinas redondeadas: las recorta el móvil -->
+  <rect width="120" height="120" fill="#1f5fae"/>
+  <g fill="#fff">
+    <rect x="22" y="88" width="22" height="10" rx="5"/>
+    <rect x="49" y="88" width="22" height="10" rx="5"/>
+    <rect x="49" y="75" width="22" height="10" rx="5"/>
+    <rect x="49" y="62" width="22" height="10" rx="5"/>
+    <rect x="76" y="88" width="22" height="10" rx="5"/>
+    <rect x="76" y="75" width="22" height="10" rx="5"/>
+    <rect x="76" y="62" width="22" height="10" rx="5"/>
+    <rect x="76" y="49" width="22" height="10" rx="5"/>
+  </g>
+  <rect x="76" y="36" width="22" height="10" rx="5" fill="#dab04b"/>
+</svg>

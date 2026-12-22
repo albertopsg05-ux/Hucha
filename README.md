@@ -53,7 +53,7 @@ Nunca se suben copias de seguridad ni la clave de API.
 - `manifest.webmanifest`: nombre e iconos al instalarla. `sw.js`: uso sin conexión, con la lista de `precache.js` (se genera).
 - `js/edition.js`: qué versión se está usando. `build/editions.js`: en qué se diferencian.
 - `js/offline.js`: activa `sw.js`, solo en la web publicada (https), no con Live Server.
-- `assets/icons/`: iconos de la app.
+- `assets/icons/`: iconos de la app. El dibujo original está en `build/icon.svg`. El «maskable» lleva más margen, para los móviles que lo recortan en círculo.
 - `assets/fonts/`: tipografía Archivo, con su licencia (OFL 1.1).
 - `tests/`: pruebas de los cálculos, con cifras inventadas.
 - `docs/`: decisiones e ideas.

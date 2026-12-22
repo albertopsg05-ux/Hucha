@@ -1,13 +1,14 @@
 // Generado con «npm run build». No se edita a mano.
 self.PRECACHE = {
   "cachePrefix": "sin-coche-hucha-",
-  "version": "7ed31b44889d",
+  "version": "f4d60cf50565",
   "files": [
     "./",
     "../assets/fonts/archivo.woff2",
     "../assets/icons/icon-180.png",
     "../assets/icons/icon-192.png",
     "../assets/icons/icon-512.png",
+    "../assets/icons/icon-maskable-512.png",
     "../css/styles.css",
     "../js/app.js",
     "../js/data/backup.js",
