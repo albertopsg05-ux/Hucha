@@ -40,13 +40,6 @@ function render() {
   claudeViews.forEach((view) => view.render());
 }
 
-// Estas dos pantallas enseñan tantas filas como quepan, así que dependen del tamaño
-function renderLists() {
-  if (!getState().settings) return;
-  renderMonths();
-  renderConcepts();
-}
-
 async function start() {
   try {
     await loadState();
@@ -70,9 +63,8 @@ async function start() {
       // Un gasto fijo nuevo o una copia restaurada pueden traer pagos ya vencidos
       recordFixedExpenses();
     });
-    startRouter(renderLists);
+    startRouter();
     render();
-    window.addEventListener('resize', renderLists);
     if (await recordFixedExpenses() === 0) remindBackup();
   } catch (error) {
     console.error(error);

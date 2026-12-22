@@ -3,12 +3,9 @@ import { findConcept, getState } from '../data/store.js';
 import { escapeHtml, formatMoney, formatMonth } from '../format.js';
 import { monthOf, toISODate } from '../logic/dates.js';
 import { groupByMonth, groupExpensesByConcept, totalExpenses } from '../logic/summary.js';
-import { bar, emptyMessage, TRANSACTION_ROW_HEIGHT, transactionRow } from './components.js';
-import { onPageChange, renderPage } from './pager.js';
+import { bar, emptyMessage, transactionList } from './components.js';
 
 const ALL_MONTHS = 'all';
-// Coincide con la altura de .concept-row en el CSS
-const CONCEPT_ROW_HEIGHT = 52;
 
 const view = document.querySelector('[data-view="concepts"]');
 const periodSelect = view.querySelector('#concepts-period');
@@ -18,7 +15,6 @@ const backButton = view.querySelector('#concepts-back');
 
 // Concepto abierto, o null si se ve la lista de todos
 let openConceptId = null;
-let page = 0;
 
 function renderPeriodOptions(transactions) {
   const currentMonth = monthOf(toISODate(new Date()));
@@ -58,19 +54,17 @@ export function renderConcepts() {
   title.textContent = openGroup ? findConcept(openConceptId).name : 'Todos los conceptos';
   backButton.hidden = !openGroup;
 
-  if (groups.length === 0) {
-    list.innerHTML = emptyMessage('No hay gastos en este periodo.');
-    return;
-  }
-  page = renderPage(list, openGroup
-    ? { items: openGroup.transactions, rowHeight: TRANSACTION_ROW_HEIGHT, page, rowHtml: transactionRow }
-    : { items: groups, rowHeight: CONCEPT_ROW_HEIGHT, page, rowHtml: (group) => conceptRow(group, total) });
+  const rows = openGroup
+    ? transactionList(openGroup.transactions)
+    : groups.map((group) => conceptRow(group, total)).join('');
+  list.innerHTML = rows || emptyMessage('No hay gastos en este periodo.');
 }
 
 function openConcept(conceptId) {
   openConceptId = conceptId;
-  page = 0;
   renderConcepts();
+  // La lista nueva se ve desde el principio
+  view.querySelector('.view-body').scrollTop = 0;
 }
 
 export function startConcepts() {
@@ -79,9 +73,5 @@ export function startConcepts() {
   list.addEventListener('click', ({ target }) => {
     const conceptId = target.closest('[data-concept-id]')?.dataset.conceptId;
     if (conceptId) openConcept(conceptId);
-  });
-  onPageChange(list, (newPage) => {
-    page = newPage;
-    renderConcepts();
   });
 }

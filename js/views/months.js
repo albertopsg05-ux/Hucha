@@ -5,8 +5,7 @@ import { addMonths, monthOf, toISODate } from '../logic/dates.js';
 import { sortByNewest, totalExpenses, totalIncome } from '../logic/summary.js';
 import { overspentDays } from '../logic/spending-limit.js';
 import { calendarHtml } from './calendar.js';
-import { emptyMessage, TRANSACTION_ROW_HEIGHT, transactionRow } from './components.js';
-import { onPageChange, renderPage } from './pager.js';
+import { emptyMessage, transactionList } from './components.js';
 
 // Meses anteriores al actual que se pueden ver. Los datos más antiguos se conservan.
 const PREVIOUS_MONTHS = 3;
@@ -20,19 +19,13 @@ const nextButton = view.querySelector('#next-month');
 // Lo que se está mirando. Sin mes elegido se enseña el actual.
 let selectedMonth = null;
 let selectedDate = null;
-let page = 0;
 
 function renderList(monthTransactions) {
   const items = selectedDate ? monthTransactions.filter(({ date }) => date === selectedDate) : monthTransactions;
   view.querySelector('#month-list-title').textContent = selectedDate ? formatLongDate(selectedDate) : 'Todo el mes';
   view.querySelector('#clear-date').hidden = selectedDate === null;
-  if (items.length === 0) {
-    list.innerHTML = emptyMessage(selectedDate ? 'Ese día no hay movimientos.' : 'Este mes no hay movimientos.');
-    return;
-  }
-  page = renderPage(list, {
-    items: sortByNewest(items), rowHeight: TRANSACTION_ROW_HEIGHT, page, rowHtml: transactionRow,
-  });
+  list.innerHTML = transactionList(sortByNewest(items))
+    || emptyMessage(selectedDate ? 'Ese día no hay movimientos.' : 'Este mes no hay movimientos.');
 }
 
 export function renderMonths() {
@@ -56,14 +49,12 @@ export function renderMonths() {
 function changeMonth(step) {
   selectedMonth = addMonths(selectedMonth ?? monthOf(toISODate(new Date())), step);
   selectedDate = null;
-  page = 0;
   renderMonths();
 }
 
 function selectDate(date) {
   // Tocar otra vez el mismo día vuelve a enseñar todo el mes
   selectedDate = date === selectedDate ? null : date;
-  page = 0;
   renderMonths();
 }
 
@@ -74,9 +65,5 @@ export function startMonths() {
   calendar.addEventListener('click', ({ target }) => {
     const date = target.closest('[data-date]')?.dataset.date;
     if (date) selectDate(date);
-  });
-  onPageChange(list, (newPage) => {
-    page = newPage;
-    renderMonths();
   });
 }

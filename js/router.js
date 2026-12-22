@@ -35,11 +35,11 @@ export function showCurrentView() {
   document.querySelector('#action-bar').hidden = isFirstTime || current === CHAT_VIEW;
 }
 
-// onShow se llama al cambiar de pantalla, cuando ya es visible y se puede medir
-export function startRouter(onShow) {
+export function startRouter() {
   window.addEventListener('hashchange', () => {
     showCurrentView();
-    onShow();
+    // Cada pantalla se abre desde arriba, aunque antes se hubiera bajado
+    document.querySelector('.view:not([hidden]) .view-body')?.scrollTo(0, 0);
   });
   showCurrentView();
 }

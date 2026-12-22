@@ -4,9 +4,6 @@ import { escapeHtml, formatDate, formatMoney } from '../format.js';
 
 export const emptyMessage = (text) => `<p class="text-muted">${text}</p>`;
 
-// Coincide con la altura de .list-row en el CSS
-export const TRANSACTION_ROW_HEIGHT = 56;
-
 export function transactionRow({ id, type, amount, conceptId, date, note }) {
   const conceptName = findConcept(conceptId).name;
   const sign = type === 'expense' ? '−' : '+';

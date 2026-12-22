@@ -19,7 +19,7 @@
 | 22/12/2026 | La app se sirve desde el dispositivo y se actualiza al cerrarla y volver a abrirla | Funciona sin conexión y nunca mezcla archivos de dos versiones. |
 | 22/12/2026 | La lista de archivos sin conexión se genera con `npm run build` | Así no se olvida ningún archivo ni cambiar la versión. Una prueba lo comprueba. |
 | 22/12/2026 | La app se llama Hucha | Corto y ligado a la meta de ahorro. Por dentro, la base de datos conserva el nombre `mis-cuentas` para no perder datos. |
-| 22/12/2026 | Cada apartado cabe en una pantalla, sin arrastrarla | Lo pidió Alberto. Las listas largas van por páginas y el tamaño se ajusta al alto libre. Solo se desplazan por dentro Presupuesto, si el móvil es pequeño, y la conversación con Claude. |
+| 22/12/2026 | Cada apartado cabe en una pantalla, sin arrastrarla | Lo pidió Alberto. El tamaño se ajusta al alto libre. Las listas iban por páginas hasta la 0.13.1. Solo se desplazan por dentro Presupuesto, si el móvil es pequeño, y la conversación con Claude. |
 | 22/12/2026 | El rebote de la pantalla se quita con CSS, sin `preventDefault` | `preventDefault` también bloquearía el chat y Presupuesto, y escondería lo que no cupiera. |
 | 22/12/2026 | «Añadir» tiene su propia barra encima del menú | Así no tapa nada. |
 | 22/12/2026 | Calendario en Meses | Lo pidió Alberto. Al tocar un día se ven sus movimientos. |
@@ -42,3 +42,5 @@
 | 22/12/2026 | Aviso para guardar copia cada 15 días | Los datos solo están en el dispositivo. La fecha de la última copia no va dentro de la copia. |
 | 22/12/2026 | Icono: tres pilas de monedas que crecen, con la última dorada | Lo eligió Alberto entre seis opciones. Usa los colores de la app y es el mismo en las tres versiones. |
 | 22/12/2026 | Versión de demostración con datos inventados | La pidió Alberto para probar funciones y colores sin tocar datos reales. Tiene su propia base de datos y su propio aspecto. El chat es de ejemplo: no se conecta ni gasta crédito. |
+| 22/12/2026 | Las listas de Meses y Conceptos salen enteras y se bajan con el dedo | Al probarla en el iPhone, Alberto prefirió bajar antes que pasar de página. El menú y «Añadir» siguen fijos abajo. |
+| 22/12/2026 | La letra y los elementos se adaptan siempre al tamaño de la pantalla | Lo pidió Alberto. El tamaño base se calcula en `html` (`css/input.css`) y el resto va en rem, así que no se usan medidas en px. Los campos no bajan de 16px, porque el iPhone haría zoom al escribir. |

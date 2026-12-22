@@ -56,6 +56,19 @@
 }
 
 @layer base {
+  /* Letra y elementos crecen o encogen con la pantalla: todas las medidas de la app van en rem,
+     que dependen de este tamaño. En un móvil de 390px de ancho son 16px. */
+  html {
+    font-size: clamp(14px, 4.1026vw, 20px);
+  }
+
+  /* Tabletas y ordenadores: también cuenta el alto, para que Inicio siga cabiendo entero */
+  @media (width >= 40rem) {
+    html {
+      font-size: clamp(16px, min(2vw, 2.1vh), 24px);
+    }
+  }
+
   /* Evita el rebote de la pantalla al arrastrar. No hace falta JavaScript. */
   html,
   body {
@@ -69,7 +82,7 @@
     @apply flex h-full flex-col;
   }
 
-  /* La pantalla está fija. Solo se desplaza esta zona, y solo si una lista no cabe. */
+  /* La pantalla está fija. Solo se desplaza esta zona, cuando su contenido no cabe. */
   .view-body {
     @apply mx-auto min-h-0 w-full max-w-xl flex-1 overflow-y-auto overscroll-contain px-5 pt-3 pb-2;
   }
@@ -135,7 +148,7 @@
   .area-concepts { grid-area: concepts; }
   .area-latest { grid-area: latest; }
 
-  @media (width >= 64rem) {
+  @media (width >= 64rem) and (orientation: landscape) {
     .home {
       @apply px-4 pb-4;
     }
@@ -422,7 +435,8 @@
   }
 
   .input {
-    @apply min-h-11 w-full min-w-0 rounded border border-muted bg-surface px-3 text-base;
+    @apply min-h-11 w-full min-w-0 rounded border border-muted bg-surface px-3;
+    font-size: max(1rem, 16px);
   }
 
   /* El iPhone da a las fechas un estilo propio que se sale de la columna */
