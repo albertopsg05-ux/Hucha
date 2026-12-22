@@ -1,4 +1,4 @@
-// Crédito de la API: lo que queda y formulario para escribir el saldo que marca Anthropic.
+// Crédito de la API en Cuenta: lo que queda y formulario para escribir el saldo que marca Anthropic.
 import { MICROS_PER_DOLLAR } from '../claude/pricing.js';
 import { getState, setCreditBalance } from '../data/store.js';
 import { formatDollars } from '../format.js';
@@ -7,7 +7,8 @@ import { parseAmount } from '../logic/money.js';
 import { runSaving, showNotice } from './notice.js';
 
 const status = document.querySelector('#credit-status');
-const footerStatus = document.querySelector('#footer-credit');
+const section = document.querySelector('#credit');
+const rechargeLink = document.querySelector('#recharge-link');
 const openButton = document.querySelector('#edit-credit');
 const dialog = document.querySelector('#credit-dialog');
 const form = dialog.querySelector('form');
@@ -17,19 +18,20 @@ const error = form.querySelector('[role="alert"]');
 const showError = (text) => { error.textContent = text; };
 
 export function renderCredit() {
-  const { credit } = getState();
+  const { apiKey, credit } = getState();
+  // Sin clave no se usa el chat, así que no hay crédito que enseñar ni recargar
+  section.hidden = apiKey === null;
+  rechargeLink.hidden = apiKey === null;
+
   openButton.textContent = credit ? 'Actualizar' : 'Escribir mi saldo';
+  status.classList.toggle('text-danger', credit !== null && isCreditLow(credit));
   if (!credit) {
-    status.textContent = 'Aún no sé cuánto crédito tienes.';
-    footerStatus.textContent = 'Crédito de Claude';
+    status.textContent = 'Aún no sé cuánto tienes.';
     return;
   }
   const remaining = formatDollars(remainingCredit(credit));
   const replies = estimatedReplies(credit);
-  footerStatus.textContent = `Crédito de Claude: ${remaining}`;
-  footerStatus.classList.toggle('text-danger', isCreditLow(credit));
-  status.textContent = `Te quedan unos ${remaining}`
-    + (replies === null ? '.' : `, para unos ${replies} mensajes.`);
+  status.textContent = replies === null ? remaining : `${remaining}, para unos ${replies} mensajes`;
 }
 
 function submit(event) {

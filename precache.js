@@ -1,6 +1,6 @@
 // Generado con «npm run build». No se edita a mano.
 self.PRECACHE = {
-  "version": "af4251bd32c9",
+  "version": "437922d5d8a3",
   "files": [
     "./",
     "assets/fonts/archivo.woff2",

@@ -279,14 +279,20 @@
   }
 
   /* Cuenta enseña tantos movimientos como quepan. El resto está en Meses. */
-  @container (height < 28rem) {
+  @container (height < 31.75rem) {
     #latest-transactions > :nth-child(n + 5) {
       @apply hidden;
     }
   }
 
-  @container (height < 24.5rem) {
+  @container (height < 28.25rem) {
     #latest-transactions > :nth-child(n + 4) {
+      @apply hidden;
+    }
+  }
+
+  @container (height < 24.75rem) {
+    #latest-transactions > :nth-child(n + 3) {
       @apply hidden;
     }
   }

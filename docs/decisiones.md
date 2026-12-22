@@ -23,3 +23,4 @@
 | 22/12/2026 | El rebote de la pantalla se quita con CSS, sin `preventDefault` | `preventDefault` también bloquearía el chat y Presupuesto, y escondería lo que no cupiera. |
 | 22/12/2026 | «Añadir» tiene su propia barra encima del menú | Así no tapa nada. |
 | 22/12/2026 | Calendario en Meses | Lo pidió Alberto. Al tocar un día se ven sus movimientos. |
+| 22/12/2026 | El crédito de Claude que queda se ve solo en Cuenta | Lo pidió Alberto. El enlace para recargar sigue en la barra de abajo. Sin clave de API no se enseña ninguno de los dos. |
