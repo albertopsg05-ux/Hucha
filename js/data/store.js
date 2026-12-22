@@ -161,6 +161,14 @@ export async function addCreditUse(cost) {
   await saveCredit({ balance, spent: spent + cost, replies: replies + 1 });
 }
 
+// Deja la app como la primera vez que se abre. Conserva la clave y el crédito.
+export async function clearData() {
+  await replaceData({ settings: [], concepts: [], transactions: [] });
+  await remove('settings', SETTINGS_ID);
+  Object.assign(state, { settings: null, concepts: DEFAULT_CONCEPTS, transactions: [] });
+  notify();
+}
+
 // Las copias antiguas no tienen perfil: se queda el que hubiera
 export async function restoreData({ settings, concepts, transactions, profile }) {
   const savedSettings = completeSettings(settings);

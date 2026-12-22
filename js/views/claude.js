@@ -1,9 +1,12 @@
 // Módulo Claude: guardar la clave de API y chatear.
-import { resetConversation, sendMessage } from '../claude/conversation.js';
 import { deleteApiKey, getState, saveApiKey } from '../data/store.js';
+import { IS_DEMO } from '../edition.js';
 import { escapeHtml } from '../format.js';
 import { transactionList } from './components.js';
 import { runSaving } from './notice.js';
+
+// La demostración responde sola, sin conectarse
+const { resetConversation, sendMessage } = await import(IS_DEMO ? '../demo/chat.js' : '../claude/conversation.js');
 
 const KEY_PREFIX = 'sk-ant-';
 const GREETING = 'Cuéntame qué has gastado o ingresado, aunque sean varias cosas a la vez, o avísame si viene un mes especial.';

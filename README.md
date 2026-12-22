@@ -13,9 +13,10 @@ Las tres salen del mismo código y se publican juntas. Cada una guarda sus propi
 | Completa | https://albertopsg05-ux.github.io/Hucha/ | Chat con Claude y combustible |
 | Manual | https://albertopsg05-ux.github.io/Hucha/manual/ | Sin Claude |
 | Sin coche | https://albertopsg05-ux.github.io/Hucha/sin-coche/ | Sin Claude ni repostajes |
+| Demo | https://albertopsg05-ux.github.io/Hucha/demo/ | Datos inventados para probarlo todo. El chat es de ejemplo |
 
 En `index.html`, lo que va entre `<!-- solo-claude -->` o `<!-- solo-coche -->` se quita en las versiones que no lo usan.
-En JavaScript se pregunta a `js/edition.js`. `manual/` y `sin-coche/` se generan: no se tocan a mano.
+En JavaScript se pregunta a `js/edition.js`. `manual/`, `sin-coche/` y `demo/` se generan: no se tocan a mano.
 
 ## Tecnologías
 
@@ -34,7 +35,7 @@ HTML, Tailwind CSS (compilado con su CLI) y JavaScript sin frameworks.
 
 La app está en GitHub Pages, que publica la rama `main`.
 
-1. `npm install` la primera vez y `npm run build` siempre: compila los estilos, genera `manual/` y `sin-coche/` y actualiza los `precache.js`.
+1. `npm install` la primera vez y `npm run build` siempre: compila los estilos, genera `manual/`, `sin-coche/` y `demo/` y actualiza los `precache.js`.
 2. `npm test`: avisa si falta el paso anterior.
 3. Commit y push. En el iPhone, abre la app, ciérrala del todo y vuelve a abrirla para ver la versión nueva.
 

@@ -1,4 +1,4 @@
-// Genera las carpetas de las versiones sin Claude a partir de los archivos de la raíz:
+// Genera las carpetas de las otras versiones a partir de los archivos de la raíz:
 // quita de index.html los bloques marcados, por ejemplo entre «solo-claude» y «/solo-claude»,
 // y ajusta las rutas a su carpeta.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,20 +13,23 @@ function removeBlock(html, mark) {
   return html.replace(block, '');
 }
 
-// Las versiones sin chat no se conectan con nadie
+// Las otras versiones no usan la API, así que no se conectan con nadie
 const removeClaudeAccess = (html) => html.replace(" https://api.anthropic.com;", ';');
 
-function buildPage({ name, removedBlocks }) {
+function buildPage({ name, title = 'Hucha', removedBlocks }) {
   return removeClaudeAccess(removedBlocks.reduce(removeBlock, read('index.html')))
     .replace(/[ \t]*<!-- \/?solo-[a-z]+ -->\n?/g, '')
     .replace('<html lang="es">', `<!-- Generado con «npm run build». No se edita a mano. -->\n<html lang="es" data-edition="${name}">`)
+    .replace('<title>Hucha</title>', `<title>${title}</title>`)
     .replace(/(href|src)="(assets|css|js)\//g, '$1="../$2/');
 }
 
-function buildManifest({ name }) {
+function buildManifest({ name, title = 'Hucha' }) {
   const manifest = JSON.parse(read('manifest.webmanifest'));
   // El navegador distingue las apps instaladas por su id
   manifest.id = `hucha-${name}`;
+  manifest.name = title;
+  manifest.short_name = title;
   manifest.icons = manifest.icons.map((icon) => ({ ...icon, src: `../${icon.src}` }));
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }

@@ -14,6 +14,10 @@ test('las páginas de las otras versiones están al día', () => {
   Object.entries(buildPages()).forEach(([path, content]) => assert.equal(readPage(path), content, HINT));
 });
 
+test('la demostración no llega a las demás versiones', () => {
+  EDITIONS.forEach((edition) => assert.equal(readPrecache(edition).includes('js/demo/'), edition.name === 'demo', edition.name));
+});
+
 test('cada versión enseña solo lo suyo', () => {
   assert.doesNotMatch(readPage('manual/index.html'), /claude|anthropic|\bAPI\b/i);
   assert.match(readPage('manual/index.html'), /repostar/i);

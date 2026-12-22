@@ -41,3 +41,4 @@
 | 22/12/2026 | En Meses se ven el mes actual y los 3 anteriores | Lo pidió Alberto. Los datos más antiguos no se borran, porque el saldo sale de sumar todos los movimientos. |
 | 22/12/2026 | Aviso para guardar copia cada 15 días | Los datos solo están en el dispositivo. La fecha de la última copia no va dentro de la copia. |
 | 22/12/2026 | Icono: tres pilas de monedas que crecen, con la última dorada | Lo eligió Alberto entre seis opciones. Usa los colores de la app y es el mismo en las tres versiones. |
+| 22/12/2026 | Versión de demostración con datos inventados | La pidió Alberto para probar funciones y colores sin tocar datos reales. Tiene su propia base de datos y su propio aspecto. El chat es de ejemplo: no se conecta ni gasta crédito. |

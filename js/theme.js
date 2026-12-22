@@ -1,7 +1,7 @@
 // Aspecto de la app: automático (el del dispositivo), claro u oscuro.
 // Se guarda en localStorage, y no con el resto de datos, para poder leerlo antes de pintar la página.
 // Si cambia STORAGE_KEY, hay que cambiarlo también en theme-start.js.
-const STORAGE_KEY = 'hucha-theme';
+const STORAGE_KEY = document.documentElement.dataset.edition === 'demo' ? 'hucha-demo-theme' : 'hucha-theme';
 const AUTOMATIC = 'auto';
 
 const root = document.documentElement;

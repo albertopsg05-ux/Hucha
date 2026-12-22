@@ -1,6 +1,6 @@
 // Punto de entrada: carga los datos, conecta las pantallas y las dibuja.
 import { getState, loadState, onChange } from './data/store.js';
-import { HAS_CLAUDE } from './edition.js';
+import { HAS_CLAUDE, IS_DEMO } from './edition.js';
 import { startOffline } from './offline.js';
 import { showCurrentView, startRouter } from './router.js';
 import { isEmbedded } from './security.js';
@@ -50,6 +50,7 @@ function renderLists() {
 async function start() {
   try {
     await loadState();
+    if (IS_DEMO) await (await import('./demo/start.js')).startDemo();
     startBackup();
     startBudget();
     startConceptForm();

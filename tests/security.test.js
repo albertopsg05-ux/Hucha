@@ -10,7 +10,7 @@ const htmlPages = Object.entries(pages).filter(([path]) => path.endsWith('.html'
 const policyOf = (html) => html.match(/Content-Security-Policy" content="([^"]+)"/)?.[1] ?? '';
 
 test('todas las páginas bloquean el código ajeno', () => {
-  assert.equal(htmlPages.length, 3);
+  assert.equal(htmlPages.length, 4);
   htmlPages.forEach(([path, html]) => {
     assert.match(policyOf(html), /default-src 'none'; script-src 'self';/, path);
     assert.doesNotMatch(policyOf(html), /unsafe|\*/, path);
