@@ -67,9 +67,10 @@ const sent = new Set();
 function renderExamples(isWaiting = false) {
   const available = EXAMPLES.filter(({ text }) => !sent.has(text));
   const help = available.length > 0
-    ? 'Toca un ejemplo para mandarlo. En la versión de verdad escribes lo que quieras.'
+    ? 'Aquí solo puedes mandar estos ejemplos: toca uno.'
     : 'Ya has probado todos los ejemplos. Toca «Empezar de nuevo» para repetirlos.';
-  panel.innerHTML = `<p class="text-sm text-muted">${help}</p>${available.map(({ text }) => `
+  panel.innerHTML = `
+    <p class="text-sm"><strong class="font-semibold">En la app con Claude integrado, los mensajes se escriben libremente.</strong> ${help}</p>${available.map(({ text }) => `
     <button type="button" class="chip chip-small text-left" data-example="${text}" ${isWaiting ? 'disabled' : ''}>${text}</button>`).join('')}`;
 }
 
