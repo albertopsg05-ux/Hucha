@@ -34,7 +34,7 @@ async function run(storeName, mode, operation) {
   });
 }
 
-// Sustituye todos los datos de una vez: si algo falla, se queda lo que había
+// Sustituye los datos de una vez, sin tocar la clave ni el crédito: si algo falla, se queda lo que había
 export async function replaceData({ transactions, concepts, settings }) {
   connection ??= openDatabase();
   const database = await connection;
@@ -45,7 +45,7 @@ export async function replaceData({ transactions, concepts, settings }) {
       store.clear();
       items.forEach((item) => store.put(item));
     });
-    transaction.objectStore('settings').put(settings);
+    settings.forEach((record) => transaction.objectStore('settings').put(record));
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error);
   });

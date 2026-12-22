@@ -31,3 +31,6 @@
 | 22/12/2026 | Política de seguridad (CSP) en `index.html` | Lo pidió Alberto. Aunque alguien colara código, el navegador no lo ejecuta ni deja enviar datos fuera, salvo a la API de Claude en la versión completa. Por eso no se pueden usar `style="…"` ni scripts dentro del HTML, y Live Server no recarga la página solo. |
 | 22/12/2026 | Las copias de seguridad se comprueban campo a campo | Una copia puede venir de otra persona. Se rechazan las que tengan datos imposibles o que bloquearían la app, y se descarta lo que no se conoce. |
 | 22/12/2026 | La app no arranca dentro del marco de otra web | Evita que una página falsa la use por detrás para que se pulsen sus botones. |
+| 22/12/2026 | Perfil con nombre, foto y resumen propio | Lo pidió Alberto. Se abre desde la foto de Inicio, donde estaba Ajustes. No hay cuentas ni lista de usuarios: cada persona ve solo lo suyo, en su dispositivo. |
+| 22/12/2026 | La foto se guarda reducida a 256 píxeles | Ocupa poco, cabe en la copia de seguridad y pierde los datos ocultos de la original, como el lugar. |
+| 22/12/2026 | Aspecto automático, claro u oscuro | Lo pidió Alberto. Los dos valores de cada color están juntos en `css/input.css`, con `light-dark()`. Necesita iOS 17.5 o posterior. |

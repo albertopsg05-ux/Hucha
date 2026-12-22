@@ -13,6 +13,7 @@ const state = {
   },
   concepts: [...DEFAULT_CONCEPTS, gym],
   transactions: [{ id: 'a-1', type: 'expense', amount: 2000, conceptId: 'gym-1', date: '2030-01-05', note: 'Mes', createdAt: 1 }],
+  profile: { id: 'profile', name: 'Marta', photo: 'data:image/jpeg;base64,AAAA' },
   apiKey: 'secreta',
   credit: { balance: 1, spent: 0, replies: 0 },
 };
@@ -35,6 +36,14 @@ test('admite copias anteriores al sueldo y rechaza un sueldo mal guardado', () =
   const withSalary = { monthlySalary: 90000, salaryDay: 28, firstSalaryMonth: '2030-01' };
   assert.ok(parseBackup(change(({ settings }) => Object.assign(settings, withSalary))));
   assert.throws(() => parseBackup(change(({ settings }) => Object.assign(settings, withSalary, { salaryDay: 'x' }))));
+});
+
+test('la copia lleva el perfil, y las antiguas sin él siguen valiendo', () => {
+  assert.deepEqual(parseBackup(change(() => {})).profile, { name: 'Marta', photo: 'data:image/jpeg;base64,AAAA' });
+  assert.equal(parseBackup(change((backup) => { delete backup.profile; })).profile, null);
+  ['https://otra.web/x.jpg', 'data:image/svg+xml;base64,AAAA', 'data:image/jpeg;base64,"><b>', 7].forEach((photo) => {
+    assert.throws(() => parseBackup(change((backup) => { backup.profile.photo = photo; })));
+  });
 });
 
 test('la copia no incluye la clave de API ni el crédito', () => {

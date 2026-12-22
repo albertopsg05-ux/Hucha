@@ -14,36 +14,36 @@
   font-display: swap;
 }
 
-/* Colores de la app: cada uno genera sus clases (bg-surface, text-ink...) */
+/* Colores de la app: cada uno genera sus clases (bg-surface, text-ink...).
+   En light-dark() va primero el del modo claro y después el del oscuro. */
 @theme {
   --font-sans: "Archivo", system-ui, sans-serif;
-  --color-surface: #ffffff;
-  --color-band: #e6e9ed;
-  --color-ink: #15181c;
-  --color-muted: #565d66;
-  --color-line: #d3d8de;
-  --color-danger: #b3261e;
-  /* Azul: el color de la app. Dorado: solo para los botones de acción. */
+  --color-surface: light-dark(#ffffff, #1a1d21);
+  --color-band: light-dark(#e6e9ed, #30353b);
+  --color-ink: light-dark(#15181c, #f1f3f5);
+  --color-muted: light-dark(#565d66, #adb4bc);
+  --color-line: light-dark(#d3d8de, #3b4148);
+  --color-danger: light-dark(#b3261e, #ff9a8f);
+  /* Azul: el color de la app. Dorado: solo para los botones de acción.
+     El azul de fondo no cambia; el de textos y barras se aclara en oscuro para que se lea. */
   --color-brand: #1f5fae;
   --color-on-brand: #ffffff;
-  --color-brand-ink: #1f5fae;
-  --color-action: #d4a72c;
+  --color-brand-ink: light-dark(#1f5fae, #7db3f2);
+  --color-action: light-dark(#d4a72c, #d9b04a);
   --color-on-action: #15181c;
 }
 
-/* En modo oscuro cambian los valores, no las clases del HTML */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-surface: #1a1d21;
-    --color-band: #30353b;
-    --color-ink: #f1f3f5;
-    --color-muted: #adb4bc;
-    --color-line: #3b4148;
-    --color-danger: #ff9a8f;
-    /* El azul de fondo no cambia; el de textos y barras se aclara para que se lea */
-    --color-brand-ink: #7db3f2;
-    --color-action: #d9b04a;
-  }
+/* Aspecto: el del dispositivo, salvo que se elija otro en Perfil (js/theme.js) */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 /* Zonas seguras del iPhone */
@@ -169,6 +169,37 @@
     @apply flex justify-between gap-2 py-0.5 lg:py-1.5;
   }
 
+  /* Foto o inicial de la persona */
+  .avatar {
+    @apply flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-brand font-semibold text-on-brand;
+  }
+
+  .avatar img {
+    @apply size-full object-cover;
+  }
+
+  .avatar svg {
+    @apply size-3/5;
+  }
+
+  .avatar span:empty,
+  .avatar [hidden] {
+    @apply hidden;
+  }
+
+  /* Cifra suelta de Perfil */
+  .stat {
+    @apply min-w-0 rounded-lg border border-line px-3 py-2;
+  }
+
+  .stat dt {
+    @apply truncate text-sm text-muted;
+  }
+
+  .stat dd {
+    @apply truncate text-lg font-semibold tabular-nums;
+  }
+
   /* Calendario de gastos */
   .calendar {
     @apply grid grid-cols-7 gap-1;
@@ -260,6 +291,13 @@
 
     .calendar-large .calendar-day {
       @apply min-h-7;
+    }
+  }
+
+  /* Perfil: el gasto por meses se puede ver también en Meses */
+  @container (height < 36rem) {
+    .profile-months {
+      @apply hidden;
     }
   }
 

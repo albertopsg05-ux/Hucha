@@ -1,6 +1,6 @@
 {
   "name": "hucha",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "description": "PWA personal para llevar mis gastos",
   "type": "module",

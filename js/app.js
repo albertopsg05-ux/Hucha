@@ -13,6 +13,7 @@ import { renderHome, startHome } from './views/home.js';
 import { renderMonths, startMonths } from './views/months.js';
 import { startMonthBudgetForm } from './views/month-budget-form.js';
 import { showNotice } from './views/notice.js';
+import { renderProfile, startProfile } from './views/profile.js';
 import { renderSettings, startSettings } from './views/settings.js';
 import { startTransactionForm } from './views/transaction-form.js';
 
@@ -26,6 +27,7 @@ function render() {
   renderBackup();
   if (!getState().settings) return;
   renderHome();
+  renderProfile();
   renderAccount();
   renderMonths();
   renderBudget();
@@ -51,6 +53,7 @@ async function start() {
     startHome();
     startMonthBudgetForm();
     startMonths();
+    startProfile();
     startSettings();
     startTransactionForm();
     claudeViews.forEach((view) => view.start());

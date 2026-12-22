@@ -32,16 +32,24 @@ const SETTINGS_FIELDS = [
   'monthlySalary', 'salaryDay', 'firstSalaryMonth', 'refuelCost', 'refuelEveryDays', 'lastRefuelDate',
   'claudeMonthlyCost', 'monthBudgets',
 ];
+const PROFILE_FIELDS = ['name', 'photo'];
 const CONCEPT_FIELDS = ['id', 'name', 'type'];
 const TRANSACTION_FIELDS = ['id', 'type', 'amount', 'conceptId', 'date', 'note', 'createdAt'];
 
-export function createBackup({ settings, concepts, transactions }) {
+// La foto se enseña como imagen: solo se admite un JPEG incluido en la propia copia
+const MAX_PHOTO = 200_000;
+const isPhoto = (value) => isText(value, MAX_PHOTO) && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value);
+
+const isProfileValid = ({ name, photo }) => isText(name, MAX_NAME) && (photo === null || isPhoto(photo));
+
+export function createBackup({ settings, concepts, transactions, profile }) {
   return {
     app: APP_ID,
     version: BACKUP_VERSION,
     settings,
     concepts: concepts.slice(DEFAULT_CONCEPTS.length),
     transactions,
+    profile: { name: profile.name, photo: profile.photo },
   };
 }
 
@@ -72,11 +80,13 @@ function isTransactionValid({ id, type, amount, conceptId, date, note, createdAt
 
 // Comprueba el archivo entero antes de tocar nada. Lanza un error si no es una copia válida.
 export function parseBackup(text) {
-  const { app, version, settings, concepts, transactions } = JSON.parse(text);
+  // Las copias anteriores a la 0.11.0 no tienen perfil
+  const { app, version, settings, concepts, transactions, profile = null } = JSON.parse(text);
   if (app !== APP_ID || version !== BACKUP_VERSION) throw new Error('No es una copia de esta app');
 
   const allConcepts = [...DEFAULT_CONCEPTS, ...concepts];
   const isValid = areSettingsValid(settings)
+    && (profile === null || isProfileValid(profile))
     && concepts.every(isConceptValid)
     && transactions.every((transaction) => isTransactionValid(transaction, allConcepts));
   if (!isValid) throw new Error('La copia tiene datos incorrectos');
@@ -84,5 +94,6 @@ export function parseBackup(text) {
     settings: pick(settings, SETTINGS_FIELDS),
     concepts: concepts.map((concept) => pick(concept, CONCEPT_FIELDS)),
     transactions: transactions.map((transaction) => pick(transaction, TRANSACTION_FIELDS)),
+    profile: profile && pick(profile, PROFILE_FIELDS),
   };
 }

@@ -8,6 +8,9 @@ import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
 const SETTINGS_ID = 'main';
 const API_KEY_ID = 'claude-api-key';
 const CREDIT_ID = 'claude-credit';
+const PROFILE_ID = 'profile';
+
+const EMPTY_PROFILE = { name: '', photo: null };
 
 // Valores para los ajustes guardados antes de que existieran estos campos
 const SETTINGS_DEFAULTS = {
@@ -24,7 +27,7 @@ const completeSettings = (settings) => ({
 });
 
 // credit: { balance, spent, replies }, con los importes en millonésimas de dólar
-const state = { transactions: [], concepts: DEFAULT_CONCEPTS, settings: null, apiKey: null, credit: null };
+const state = { transactions: [], concepts: DEFAULT_CONCEPTS, settings: null, profile: EMPTY_PROFILE, apiKey: null, credit: null };
 const listeners = [];
 
 export const getState = () => state;
@@ -49,6 +52,7 @@ export async function loadState() {
   state.settings = settings ? completeSettings(settings) : null;
   state.apiKey = records.find(({ id }) => id === API_KEY_ID)?.value ?? null;
   state.credit = records.find(({ id }) => id === CREDIT_ID) ?? null;
+  state.profile = records.find(({ id }) => id === PROFILE_ID) ?? EMPTY_PROFILE;
 }
 
 export async function saveTransaction(transaction) {
@@ -90,6 +94,14 @@ export function saveMonthBudget(month, amount) {
   return saveSettings({ ...state.settings, monthBudgets });
 }
 
+// photo: imagen como texto (data:image/jpeg...), o null
+export async function saveProfile({ name, photo }) {
+  const saved = { id: PROFILE_ID, name, photo };
+  await put('settings', saved);
+  state.profile = saved;
+  notify();
+}
+
 export async function saveApiKey(value) {
   await put('settings', { id: API_KEY_ID, value });
   state.apiKey = value;
@@ -118,9 +130,14 @@ export async function addCreditUse(cost) {
   await saveCredit({ balance, spent: spent + cost, replies: replies + 1 });
 }
 
-export async function restoreData({ settings, concepts, transactions }) {
+// Las copias antiguas no tienen perfil: se queda el que hubiera
+export async function restoreData({ settings, concepts, transactions, profile }) {
   const savedSettings = completeSettings(settings);
-  await replaceData({ settings: savedSettings, concepts, transactions });
-  Object.assign(state, { settings: savedSettings, concepts: [...DEFAULT_CONCEPTS, ...concepts], transactions });
+  const savedProfile = profile ? { ...profile, id: PROFILE_ID } : state.profile;
+  const records = profile ? [savedSettings, savedProfile] : [savedSettings];
+  await replaceData({ settings: records, concepts, transactions });
+  Object.assign(state, {
+    settings: savedSettings, concepts: [...DEFAULT_CONCEPTS, ...concepts], transactions, profile: savedProfile,
+  });
   notify();
 }
