@@ -1,7 +1,8 @@
 // Lo que Claude necesita saber: cómo comportarse y cómo están las cuentas.
 import { getState } from '../data/store.js';
-import { calculateBudget, currentBalance, pendingPayMonths } from '../logic/budget.js';
+import { calculateBudget, currentBalance } from '../logic/budget.js';
 import { availableConcepts } from '../logic/concepts.js';
+import { fixedIncomes, pendingIncomes } from '../logic/incomes.js';
 import { groupByMonth, groupExpensesByConcept, sortByNewest } from '../logic/summary.js';
 
 const RECENT_TRANSACTIONS = 30;
@@ -30,6 +31,7 @@ export function buildSnapshot(today) {
   const state = getState();
   const { settings, transactions, concepts } = state;
   const plan = calculateBudget(state, today);
+  const pending = pendingIncomes(state, today);
   const nameOf = (id) => concepts.find((concept) => concept.id === id).name;
 
   return JSON.stringify({
@@ -37,7 +39,12 @@ export function buildSnapshot(today) {
     primera_fecha_permitida: settings.startDate,
     saldo: euros(currentBalance(state)),
     meta: { importe: euros(settings.goalAmount), fecha: settings.goalDate },
-    paga: { importe: euros(settings.monthlyPay), dia: settings.payDay, meses_pendientes: pendingPayMonths(state, today) },
+    ingresos_fijos: fixedIncomes(settings).map(({ conceptId, amount, day }) => ({
+      concepto: nameOf(conceptId),
+      importe: euros(amount),
+      dia: day,
+      fechas_pendientes: pending.filter((income) => income.conceptId === conceptId).map(({ date }) => date),
+    })),
     plan: plan && {
       mes_actual: { mes: plan.month, presupuesto: euros(plan.budget), gastado: euros(plan.spent), queda: euros(plan.remaining), fijado: plan.isFixed },
       proximos_meses: plan.upcomingMonths.map(({ month, amount, isFixed }) => ({ mes: month, presupuesto: euros(amount), fijado: isFixed })),

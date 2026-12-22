@@ -263,18 +263,36 @@
     }
   }
 
-  @container (height < 35rem) {
-    #home-goal,
-    #backup-help {
-      @apply hidden;
-    }
-
-    #settings-form {
-      @apply gap-1;
+  /* Ajustes tiene muchos campos: se juntan antes que el resto de apartados */
+  @container (height < 43rem) {
+    #settings-form,
+    #settings-form .grid {
+      @apply gap-y-1;
     }
 
     #settings-form .input {
       @apply min-h-9;
+    }
+  }
+
+  @container (height < 40rem) {
+    #backup-help {
+      @apply hidden;
+    }
+  }
+
+  @container (height < 35rem) {
+    #home-goal {
+      @apply hidden;
+    }
+
+    /* Los botones ya dicen que son para la copia */
+    #backup-title {
+      @apply sr-only;
+    }
+
+    #settings-form .field {
+      @apply gap-0.5 leading-4;
     }
   }
 

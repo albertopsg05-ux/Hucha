@@ -2,6 +2,7 @@
 export const FUEL_CONCEPT_ID = 'fuel';
 export const CLAUDE_CONCEPT_ID = 'claude';
 export const PAY_CONCEPT_ID = 'pay';
+export const SALARY_CONCEPT_ID = 'job';
 
 // Tienen su propia reserva, así que no cuentan en el presupuesto de cada mes
 export const RESERVED_CONCEPT_IDS = [FUEL_CONCEPT_ID, CLAUDE_CONCEPT_ID];
@@ -24,7 +25,7 @@ export const DEFAULT_CONCEPTS = [
   { id: CLAUDE_CONCEPT_ID, name: 'Claude', type: 'expense' },
   { id: 'other', name: 'Otros', type: 'expense' },
   { id: PAY_CONCEPT_ID, name: 'Paga', type: 'income' },
-  { id: 'job', name: 'Trabajo', type: 'income' },
+  { id: SALARY_CONCEPT_ID, name: 'Sueldo', type: 'income' },
   { id: 'gifts-received', name: 'Dinero regalado', type: 'income' },
   { id: 'other-income', name: 'Otros ingresos', type: 'income' },
 ];

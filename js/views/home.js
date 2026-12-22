@@ -1,9 +1,10 @@
 // Inicio: un resumen de cada apartado en una sola pantalla. Cada panel lleva a su apartado.
 import { getState, findConcept } from '../data/store.js';
-import { PAY_CONCEPT_ID } from '../data/default-concepts.js';
+import { PAY_CONCEPT_ID, SALARY_CONCEPT_ID } from '../data/default-concepts.js';
 import { escapeHtml, formatDate, formatLongDate, formatMoney, formatMonth } from '../format.js';
-import { calculateBudget, currentBalance, pendingPayMonths } from '../logic/budget.js';
+import { calculateBudget, currentBalance } from '../logic/budget.js';
 import { monthOf, toISODate } from '../logic/dates.js';
+import { fixedIncomes, pendingIncomes } from '../logic/incomes.js';
 import { groupExpensesByConcept, sortByNewest, totalExpenses } from '../logic/summary.js';
 import { calendarHtml } from './calendar.js';
 import { bar, emptyMessage } from './components.js';
@@ -11,6 +12,11 @@ import { openTransactionForm } from './transaction-form.js';
 
 const LATEST_COUNT = 3;
 const TOP_CONCEPTS = 3;
+const UPCOMING_COUNT = 2;
+const INCOME_QUESTIONS = {
+  [PAY_CONCEPT_ID]: '¿Te ha llegado la paga?',
+  [SALARY_CONCEPT_ID]: '¿Has cobrado el sueldo?',
+};
 
 const view = document.querySelector('[data-view="home"]');
 
@@ -49,18 +55,24 @@ const upcomingRow = (label, date, amount) => `
   ${panelRow(label, amount)}<p class="mb-1 text-muted tabular-nums">${formatDate(date)}</p>`;
 
 function upcomingHtml(state, plan, today) {
-  const { payDay, monthlyPay, refuelCost } = state.settings;
-  const [nextPayMonth] = pendingPayMonths(state, today);
-  const payDate = nextPayMonth && `${nextPayMonth}-${String(payDay).padStart(2, '0')}`;
-  if (payDate && payDate <= today) {
-    return `<p>¿Te ha llegado la paga?</p>
-      <button type="button" class="button-primary mt-2 w-full" id="record-pay">Apuntarla</button>`;
+  const incomes = pendingIncomes(state, today);
+  if (incomes[0]?.date <= today) {
+    const { conceptId } = incomes[0];
+    return `<p>${INCOME_QUESTIONS[conceptId]}</p>
+      <button type="button" class="button-primary mt-2 w-full" data-record-income="${conceptId}">Apuntar</button>`;
   }
 
-  const rows = [];
-  if (payDate) rows.push(upcomingRow('Paga', payDate, `+${formatMoney(monthlyPay)}`));
-  if (plan?.refuels.length > 0) rows.push(upcomingRow('Repostar', plan.refuels[0], `−${formatMoney(refuelCost)}`));
-  return rows.join('') || emptyMessage('No hay nada previsto.');
+  const refuels = (plan?.refuels ?? []).map((date) => ({
+    label: 'Repostar', date, amount: `−${formatMoney(state.settings.refuelCost)}`,
+  }));
+  const expected = incomes.map(({ conceptId, amount, date }) => ({
+    label: findConcept(conceptId).name, date, amount: `+${formatMoney(amount)}`,
+  }));
+  return [...expected, ...refuels]
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .slice(0, UPCOMING_COUNT)
+    .map(({ label, date, amount }) => upcomingRow(label, date, amount))
+    .join('') || emptyMessage('No hay nada previsto.');
 }
 
 function conceptsHtml(monthTransactions) {
@@ -95,7 +107,9 @@ export function renderHome() {
 
 export function startHome() {
   view.querySelector('#home-upcoming').addEventListener('click', ({ target }) => {
-    if (target.id !== 'record-pay') return;
-    openTransactionForm({ type: 'income', conceptId: PAY_CONCEPT_ID, amount: getState().settings.monthlyPay });
+    const conceptId = target.dataset.recordIncome;
+    if (!conceptId) return;
+    const { amount } = fixedIncomes(getState().settings).find((income) => income.conceptId === conceptId);
+    openTransactionForm({ type: 'income', conceptId, amount });
   });
 }

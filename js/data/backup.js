@@ -24,12 +24,19 @@ export function createBackup({ settings, concepts, transactions }) {
   };
 }
 
+// Las copias anteriores a la 0.9.0 no tienen sueldo
+function isSalaryValid({ monthlySalary = 0, salaryDay = 1, firstSalaryMonth = '' }) {
+  return isAmount(monthlySalary) && isPositiveInteger(salaryDay)
+    && (monthlySalary === 0 || isMonth(firstSalaryMonth));
+}
+
 function areSettingsValid(settings) {
   return Number.isInteger(settings.startBalance)
     && [settings.goalAmount, settings.monthlyPay, settings.refuelCost, settings.claudeMonthlyCost].every(isAmount)
     && [settings.payDay, settings.refuelEveryDays].every(isPositiveInteger)
     && [settings.startDate, settings.goalDate].every(isDate)
     && isMonth(settings.firstPayMonth)
+    && isSalaryValid(settings)
     && (settings.lastRefuelDate === '' || isDate(settings.lastRefuelDate))
     && Object.entries(settings.monthBudgets).every(([month, amount]) => isMonth(month) && isAmount(amount));
 }

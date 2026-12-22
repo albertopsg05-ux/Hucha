@@ -30,6 +30,13 @@ test('restaura lo mismo que se guardó', () => {
   assert.deepEqual(transactions, state.transactions);
 });
 
+test('admite copias anteriores al sueldo y rechaza un sueldo mal guardado', () => {
+  assert.equal(parseBackup(JSON.stringify(createBackup(state))).settings.monthlySalary, undefined);
+  const withSalary = { monthlySalary: 90000, salaryDay: 28, firstSalaryMonth: '2030-01' };
+  assert.ok(parseBackup(change(({ settings }) => Object.assign(settings, withSalary))));
+  assert.throws(() => parseBackup(change(({ settings }) => Object.assign(settings, withSalary, { salaryDay: 'x' }))));
+});
+
 test('la copia no incluye la clave de API ni el crédito', () => {
   const backup = createBackup(state);
   assert.ok(!JSON.stringify(backup).includes('secreta'));

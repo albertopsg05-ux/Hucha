@@ -199,6 +199,8 @@
             <label class="field">Fecha de la meta<input name="goalDate" class="input" type="date"></label>
             <label class="field">Paga mensual (€)<input name="monthlyPay" class="input" inputmode="decimal" autocomplete="off"></label>
             <label class="field">Día de la paga<input name="payDay" class="input" inputmode="numeric" autocomplete="off" value="1"></label>
+            <label class="field">Sueldo (€), opcional<input name="monthlySalary" class="input" inputmode="decimal" autocomplete="off"></label>
+            <label class="field">Día de cobro<input name="salaryDay" class="input" inputmode="numeric" autocomplete="off"></label>
             <!-- solo-coche -->
             <label class="field">Coste de repostar (€)<input name="refuelCost" class="input" inputmode="decimal" autocomplete="off"></label>
             <label class="field">Días entre repostajes<input name="refuelEveryDays" class="input" inputmode="numeric" autocomplete="off" value="45"></label>
@@ -212,7 +214,7 @@
           <button class="button-primary">Guardar</button>
         </form>
 
-        <h2 class="section-title mt-4">Copia de seguridad</h2>
+        <h2 id="backup-title" class="section-title mt-4">Copia de seguridad</h2>
         <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud.<!-- solo-claude --> No incluye la clave de API.<!-- /solo-claude --></p>
         <div class="mt-2 grid grid-cols-2 gap-3">
           <button type="button" id="export-backup" class="button">Guardar copia</button>

@@ -1,22 +1,14 @@
 // Plan mensual: reparte entre los meses lo que se puede gastar sin perder la meta de ahorro.
 import { addDays, daysBetween, firstDayOf, lastDayOf, monthOf, monthsBetween, nextMonth } from './dates.js';
+import { pendingIncomes } from './incomes.js';
 import { netTotal, totalExpenses } from './summary.js';
-import { CLAUDE_CONCEPT_ID, FUEL_CONCEPT_ID, PAY_CONCEPT_ID, RESERVED_CONCEPT_IDS } from '../data/default-concepts.js';
+import { CLAUDE_CONCEPT_ID, FUEL_CONCEPT_ID, RESERVED_CONCEPT_IDS } from '../data/default-concepts.js';
 
 const later = (a, b) => (a > b ? a : b);
 const earlier = (a, b) => (a < b ? a : b);
 const roundDownToEuro = (cents) => Math.max(0, Math.floor(cents / 100) * 100);
 
 export const currentBalance = ({ settings, transactions }) => settings.startBalance + netTotal(transactions);
-
-// Meses hasta la meta en los que todavía falta por cobrar la paga
-export function pendingPayMonths({ settings, transactions }, today) {
-  const paidMonths = new Set(
-    transactions.filter(({ conceptId }) => conceptId === PAY_CONCEPT_ID).map(({ date }) => monthOf(date)),
-  );
-  const first = later(settings.firstPayMonth, monthOf(today));
-  return monthsBetween(first, monthOf(settings.goalDate)).filter((month) => !paidMonths.has(month));
-}
 
 // Fechas previstas de repostaje desde hoy hasta la meta
 export function upcomingRefuels({ settings, transactions }, today) {
@@ -71,13 +63,13 @@ export function calculateBudget(state, today) {
   const currentMonth = monthOf(today);
   const refuels = upcomingRefuels(state, today);
   const fuelReserve = refuels.length * settings.refuelCost;
-  const pendingPay = pendingPayMonths(state, today).length * settings.monthlyPay;
+  const pendingIncome = pendingIncomes(state, today).reduce((total, { amount }) => total + amount, 0);
   const spent = totalExpenses(transactions.filter(
     ({ conceptId, date }) => !RESERVED_CONCEPT_IDS.includes(conceptId) && monthOf(date) === currentMonth,
   ));
 
   // Se suma lo ya gastado este mes para que su presupuesto no baje con cada gasto
-  const available = currentBalance(state) + pendingPay + spent
+  const available = currentBalance(state) + pendingIncome + spent
     - settings.goalAmount - fuelReserve - claudeReserve(state);
 
   const months = plannedMonths(settings, currentMonth);

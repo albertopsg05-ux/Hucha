@@ -1,7 +1,8 @@
 // Pruebas de los cálculos, con cifras inventadas.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calculateBudget, claudeReserve, currentBalance, pendingPayMonths, upcomingRefuels } from '../js/logic/budget.js';
+import { calculateBudget, claudeReserve, currentBalance, upcomingRefuels } from '../js/logic/budget.js';
+import { pendingIncomes } from '../js/logic/incomes.js';
 
 const TODAY = '2030-01-10';
 
@@ -13,6 +14,9 @@ const settings = {
   monthlyPay: 10000,
   payDay: 1,
   firstPayMonth: '2030-02',
+  monthlySalary: 0,
+  salaryDay: 1,
+  firstSalaryMonth: '',
   refuelCost: 0,
   refuelEveryDays: 30,
   lastRefuelDate: '',
@@ -60,7 +64,10 @@ test('avisa de lo que falta si no se llega a la meta', () => {
 
 test('una paga cobrada deja de estar pendiente y no cambia lo disponible', () => {
   const pay = transaction({ type: 'income', conceptId: 'pay', amount: 10000, date: '2030-02-01' });
-  assert.deepEqual(pendingPayMonths({ settings, transactions: [pay] }, '2030-02-02'), ['2030-03', '2030-04']);
+  assert.deepEqual(
+    pendingIncomes({ settings, transactions: [pay] }, '2030-02-02').map(({ date }) => date),
+    ['2030-03-01', '2030-04-01'],
+  );
   assert.equal(plan([pay], {}, '2030-02-02').budget, plan([], {}, '2030-02-02').budget);
 });
 

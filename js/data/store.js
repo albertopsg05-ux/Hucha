@@ -10,7 +10,9 @@ const API_KEY_ID = 'claude-api-key';
 const CREDIT_ID = 'claude-credit';
 
 // Valores para los ajustes guardados antes de que existieran estos campos
-const SETTINGS_DEFAULTS = { claudeMonthlyCost: 150, monthBudgets: {} };
+const SETTINGS_DEFAULTS = {
+  claudeMonthlyCost: 150, monthBudgets: {}, monthlySalary: 0, salaryDay: 1, firstSalaryMonth: '',
+};
 
 // Cada versión solo aparta dinero para lo que enseña, aunque se restaure una copia de otra
 const completeSettings = (settings) => ({
