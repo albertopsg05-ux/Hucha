@@ -52,7 +52,7 @@ function budgetHtml(state, plan, today) {
       <span class="medium-figure">${formatMoney(Math.abs(remaining))}</span></span>
       <span class="text-right text-sm text-muted tabular-nums">${status}</span>
     </span>
-    <span class="text-brand-ink">${bar(spent, limit)}</span>`;
+    <span class="text-progress">${bar(spent, limit)}</span>`;
 }
 
 const upcomingRow = ({ conceptId, label, date, amount }) => `

@@ -22,7 +22,7 @@ function rowHtml({ id, type, amount, conceptId, note }, details) {
         <span class="block truncate font-medium">${escapeHtml(note || findConcept(conceptId).name)}</span>
         <span class="block truncate text-sm text-muted">${escapeHtml(details)}</span>
       </span>
-      <span class="font-semibold whitespace-nowrap tabular-nums">${sign}${formatMoney(amount)}</span>
+      <span class="font-semibold whitespace-nowrap tabular-nums ${type === 'income' ? 'text-accent' : ''}">${sign}${formatMoney(amount)}</span>
     </button>`;
 }
 
@@ -51,7 +51,7 @@ export function bar(value, max) {
 const STACKS = 7;
 const COINS = (STACKS * (STACKS + 1)) / 2;
 
-// La meta dibujada como el logo: pilas de monedas que se llenan al ahorrar. La última es dorada.
+// La meta dibujada como el logo: pilas de monedas que se llenan al ahorrar. Son doradas y la última es blanca.
 export function coins(value, max) {
   const filled = max > 0 ? Math.round(COINS * Math.min(1, Math.max(0, value / max))) : COINS;
   const heights = Array.from({ length: STACKS }, (_, stack) => stack + 1);

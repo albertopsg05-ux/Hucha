@@ -60,7 +60,7 @@ function limitHtml({ period, limit, spent, remaining }, plan) {
   return `
     <section class="card"><p class="text-muted">${remaining < 0 ? 'Te has pasado' : 'Te quedan'} ${isMonthly ? `en ${monthName}` : PERIOD_NAMES[period]}</p>
     <p class="big-figure">${formatMoney(Math.abs(remaining))}</p>
-    <div class="text-brand-ink">${bar(spent, limit)}</div>
+    <div class="text-progress">${bar(spent, limit)}</div>
     <p class="mt-3 text-sm text-muted">Has gastado ${formatMoney(spent)} de ${formatMoney(limit)}, ${EXCEPTION_TEXT}.${isMonthly ? '' : ` ${monthText}`}</p>`;
 }
 
@@ -79,7 +79,7 @@ export function renderBudget() {
 
     ${reservesHtml(plan, state.settings)}
 
-    ${plan.upcomingMonths.length > 0 ? `<section class="card"><h2 class="card-title">Próximos meses</h2><p class="-mt-2 mb-3 text-sm text-muted">Toca un mes para fijarlo. Los fijados tienen el borde azul.</p>${upcomingMonthsGrid(plan.upcomingMonths)}</section>` : ''}`;
+    ${plan.upcomingMonths.length > 0 ? `<section class="card"><h2 class="card-title">Próximos meses</h2><p class="-mt-2 mb-3 text-sm text-muted">Toca un mes para fijarlo. Los fijados tienen el borde dorado.</p>${upcomingMonthsGrid(plan.upcomingMonths)}</section>` : ''}`;
 }
 
 export function startBudget() {
