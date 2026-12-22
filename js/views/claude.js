@@ -33,7 +33,7 @@ function scrollToEnd() {
   log.scrollTop = log.scrollHeight;
 }
 
-export function renderClaude() {
+export function render() {
   const hasKey = getState().apiKey !== null;
   setup.hidden = hasKey;
   chat.hidden = !hasKey;
@@ -46,7 +46,7 @@ export function renderClaude() {
 
 function addEntry(entry) {
   entries.push(entry);
-  renderClaude();
+  render();
   scrollToEnd();
 }
 
@@ -89,10 +89,10 @@ function startOver() {
   if (isWaiting) return;
   entries = [];
   resetConversation();
-  renderClaude();
+  render();
 }
 
-export function startClaude() {
+export function start() {
   keyForm.addEventListener('submit', submitKey);
   chatForm.addEventListener('submit', submitMessage);
   // Intro envía y Mayúsculas + Intro hace un salto de línea

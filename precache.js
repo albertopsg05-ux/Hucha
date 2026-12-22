@@ -1,6 +1,7 @@
 // Generado con «npm run build». No se edita a mano.
 self.PRECACHE = {
-  "version": "437922d5d8a3",
+  "cachePrefix": "hucha-",
+  "version": "38dcaaf58271",
   "files": [
     "./",
     "assets/fonts/archivo.woff2",
@@ -18,6 +19,7 @@ self.PRECACHE = {
     "js/data/database.js",
     "js/data/default-concepts.js",
     "js/data/store.js",
+    "js/edition.js",
     "js/format.js",
     "js/logic/budget.js",
     "js/logic/credit.js",

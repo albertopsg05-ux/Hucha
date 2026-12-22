@@ -1,5 +1,7 @@
 // Formulario para añadir, editar y borrar movimientos.
+import { CLAUDE_CONCEPT_ID, FUEL_CONCEPT_ID } from '../data/default-concepts.js';
 import { deleteTransaction, getState, saveTransaction } from '../data/store.js';
+import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
 import { escapeHtml, formatDate } from '../format.js';
 import { toISODate } from '../logic/dates.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
@@ -15,8 +17,16 @@ let editing = null;
 
 const showError = (text) => { error.textContent = text; };
 
+// Conceptos que no usa esta versión. Solo salen al editar un gasto que ya los tenía.
+const UNUSED_CONCEPT_IDS = [
+  ...(HAS_CLAUDE ? [] : [CLAUDE_CONCEPT_ID]),
+  ...(HAS_VEHICLE ? [] : [FUEL_CONCEPT_ID]),
+];
+const isAvailable = (id, selectedId) => id === selectedId || !UNUSED_CONCEPT_IDS.includes(id);
+
 function renderConceptOptions(selectedId) {
-  const options = getState().concepts.filter(({ type }) => type === fields.type.value);
+  const options = getState().concepts
+    .filter(({ id, type }) => type === fields.type.value && isAvailable(id, selectedId));
   form.querySelector('#concept-options').innerHTML = options.map(({ id, name }) => `
     <label class="chip"><input type="radio" name="concept" value="${id}" class="sr-only">${escapeHtml(name)}</label>`).join('');
   fields.concept.value = options.some(({ id }) => id === selectedId) ? selectedId : options[0].id;

@@ -1,5 +1,6 @@
 // Módulo Presupuesto: lo que se puede gastar este mes y el plan de los siguientes.
 import { getState } from '../data/store.js';
+import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
 import { formatDate, formatMoney, formatMonth, formatShortMonth } from '../format.js';
 import { calculateBudget } from '../logic/budget.js';
 import { toISODate } from '../logic/dates.js';
@@ -18,6 +19,18 @@ function fuelText({ refuels, fuelReserve }) {
   if (refuels.length === 0) return 'No hay repostajes previstos antes de la meta.';
   const count = refuels.length === 1 ? '1 repostaje' : `${refuels.length} repostajes`;
   return `Combustible: ${formatMoney(fuelReserve)} para ${count}. El próximo, hacia el ${formatDate(refuels[0])}.`;
+}
+
+// Lo que tiene su propia reserva y no cuenta en el presupuesto del mes
+const RESERVED_NAMES = [HAS_VEHICLE && 'combustible', HAS_CLAUDE && 'Claude'].filter(Boolean);
+const EXCEPTION_TEXT = RESERVED_NAMES.length > 0 ? `, sin contar ${RESERVED_NAMES.join(' ni ')}` : '';
+
+function reservesHtml(plan) {
+  if (RESERVED_NAMES.length === 0) return '';
+  const lines = [];
+  if (HAS_VEHICLE) lines.push(fuelText(plan));
+  if (HAS_CLAUDE) lines.push(`Claude: ${formatMoney(plan.claudeReserve)} hasta la meta.`);
+  return `<h2 class="section-title mt-1">Dinero apartado</h2>${lines.map((line) => `<p class="text-sm text-muted">${line}</p>`).join('')}`;
 }
 
 function upcomingMonthsGrid(months) {
@@ -43,13 +56,11 @@ export function renderBudget() {
     <p>${isOverspent ? 'Te has pasado' : 'Te quedan'} en ${formatMonth(plan.month).toLowerCase()}</p>
     <p class="big-figure">${formatMoney(Math.abs(plan.remaining))}</p>
     <div class="text-brand-ink">${bar(plan.spent, plan.budget)}</div>
-    <p class="mt-2 text-sm text-muted">Has gastado ${formatMoney(plan.spent)} de ${formatMoney(plan.budget)}, sin contar combustible ni Claude.</p>
+    <p class="mt-2 text-sm text-muted">Has gastado ${formatMoney(plan.spent)} de ${formatMoney(plan.budget)}${EXCEPTION_TEXT}.</p>
     <p class="mt-2">${statusText(plan, state.settings)}</p>
     <button type="button" class="text-button" data-month="${plan.month}">${plan.isFixed ? 'Cambiar el presupuesto fijado' : 'Fijar el presupuesto de este mes'}</button>
 
-    <h2 class="section-title mt-1">Dinero apartado</h2>
-    <p class="text-sm text-muted">${fuelText(plan)}</p>
-    <p class="mt-1 text-sm text-muted">Claude: ${formatMoney(plan.claudeReserve)} hasta la meta.</p>
+    ${reservesHtml(plan)}
 
     ${plan.upcomingMonths.length > 0 ? `<h2 class="section-title mt-3">Próximos meses</h2><p class="text-sm text-muted">Toca un mes para fijarlo. Los fijados tienen el borde azul.</p>${upcomingMonthsGrid(plan.upcomingMonths)}` : ''}`;
 }

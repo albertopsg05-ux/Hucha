@@ -1,6 +1,6 @@
 {
   "name": "hucha",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "description": "PWA personal para llevar mis gastos",
   "type": "module",
@@ -9,7 +9,7 @@
     "css:watch": "tailwindcss -i css/input.css -o css/styles.css --watch",
     "vendor": "esbuild build/anthropic.js --bundle --format=esm --platform=browser --minify --outfile=js/vendor/anthropic.js",
     "test": "node --test",
-    "build": "npm run css && node build/precache.js"
+    "build": "npm run css && node build/pages.js && node build/precache.js"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^1.24.0",

@@ -87,6 +87,7 @@
           <div><dt class="text-sm text-muted">Gastos</dt><dd id="month-expenses" class="text-xl font-medium tabular-nums"></dd></div>
           <div><dt class="text-sm text-muted">Ingresos</dt><dd id="month-income" class="text-xl font-medium tabular-nums"></dd></div>
         </dl>
+        <!-- solo-claude -->
         <div id="credit" class="mt-3 flex items-center justify-between gap-3">
           <div>
             <h2 class="text-sm text-muted">Crédito de Claude</h2>
@@ -94,6 +95,7 @@
           </div>
           <button type="button" class="text-button whitespace-nowrap" id="edit-credit"></button>
         </div>
+        <!-- /solo-claude -->
         <div class="mt-3 flex items-center justify-between gap-3">
           <h2 class="section-title">Últimos movimientos</h2>
           <a href="#months" class="text-button">Ver todos</a>
@@ -150,6 +152,7 @@
       </div>
     </section>
 
+    <!-- solo-claude -->
     <!-- Módulo Claude -->
     <section data-view="claude" class="view" hidden>
       <header class="bg-brand pt-safe text-on-brand"><h1 class="page-heading">Claude</h1></header>
@@ -180,6 +183,7 @@
         </form>
       </div>
     </section>
+    <!-- /solo-claude -->
 
     <!-- Ajustes -->
     <section data-view="settings" class="view pt-safe" hidden>
@@ -195,19 +199,21 @@
             <label class="field">Fecha de la meta<input name="goalDate" class="input" type="date"></label>
             <label class="field">Paga mensual (€)<input name="monthlyPay" class="input" inputmode="decimal" autocomplete="off"></label>
             <label class="field">Día de la paga<input name="payDay" class="input" inputmode="numeric" autocomplete="off" value="1"></label>
+            <!-- solo-coche -->
             <label class="field">Coste de repostar (€)<input name="refuelCost" class="input" inputmode="decimal" autocomplete="off"></label>
             <label class="field">Días entre repostajes<input name="refuelEveryDays" class="input" inputmode="numeric" autocomplete="off" value="45"></label>
-          </div>
-          <div class="grid grid-cols-2 gap-x-3 gap-y-2">
             <label class="field">Último repostaje<input name="lastRefuelDate" class="input" type="date"></label>
+            <!-- /solo-coche -->
+            <!-- solo-claude -->
             <label class="field">Claude, al mes (€)<input name="claudeMonthlyCost" class="input" inputmode="decimal" autocomplete="off" value="1,50"></label>
+            <!-- /solo-claude -->
           </div>
           <p role="alert" class="text-danger empty:hidden"></p>
           <button class="button-primary">Guardar</button>
         </form>
 
         <h2 class="section-title mt-4">Copia de seguridad</h2>
-        <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud. No incluye la clave de API.</p>
+        <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud.<!-- solo-claude --> No incluye la clave de API.<!-- /solo-claude --></p>
         <div class="mt-2 grid grid-cols-2 gap-3">
           <button type="button" id="export-backup" class="button">Guardar copia</button>
           <label class="button flex cursor-pointer items-center justify-center">Restaurar copia<input type="file" id="import-backup" class="sr-only" accept=".json,application/json"></label>
@@ -219,23 +225,27 @@
 
   <p id="notice" role="status" class="notice" hidden></p>
 
-  <!-- Pie: crédito de la API y botón «Añadir». Va fuera de las pantallas para no tapar nada. -->
+  <!-- Pie con el botón «Añadir». Va fuera de las pantallas para no tapar nada. -->
   <footer id="action-bar" class="border-t border-line" hidden>
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5">
+      <!-- solo-claude -->
       <a id="recharge-link" href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener" class="text-button text-sm">Recargar crédito</a>
+      <!-- /solo-claude -->
       <button type="button" id="add-transaction" class="button-primary ml-auto px-8">Añadir</button>
     </div>
   </footer>
 
   <nav class="border-t border-line bg-surface pb-safe md:order-first md:border-t-0 md:border-b" aria-label="Principal" hidden>
-    <div class="mx-auto grid max-w-3xl grid-cols-5 md:grid-cols-6">
+    <div class="mx-auto grid max-w-3xl auto-cols-fr grid-flow-col">
       <a href="#home" class="nav-link" data-nav>Inicio</a>
-      <!-- En el móvil no caben seis: a Cuenta se entra desde Inicio -->
+      <!-- En el móvil no caben todos: a Cuenta se entra desde Inicio -->
       <a href="#account" class="nav-link max-md:hidden" data-nav>Cuenta</a>
       <a href="#months" class="nav-link" data-nav>Meses</a>
       <a href="#budget" class="nav-link" data-nav>Presupuesto</a>
       <a href="#concepts" class="nav-link" data-nav>Conceptos</a>
+      <!-- solo-claude -->
       <a href="#claude" class="nav-link" data-nav>Claude</a>
+      <!-- /solo-claude -->
     </div>
   </nav>
 
@@ -293,6 +303,7 @@
     </form>
   </dialog>
 
+  <!-- solo-claude -->
   <dialog id="credit-dialog" class="sheet" aria-labelledby="credit-title">
     <form class="grid gap-4" novalidate>
       <h2 id="credit-title" class="text-xl font-semibold">Crédito de la API</h2>
@@ -307,6 +318,7 @@
       </div>
     </form>
   </dialog>
+  <!-- /solo-claude -->
 
 </body>
 </html>

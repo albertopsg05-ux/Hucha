@@ -1,6 +1,6 @@
 // Acceso a IndexedDB: convierte su API de eventos en promesas.
-// Primer nombre de la app. Si se cambia, los datos ya guardados dejan de verse.
-const DATABASE_NAME = 'mis-cuentas';
+import { DATABASE_NAME } from '../edition.js';
+
 const DATABASE_VERSION = 1;
 const STORES = ['transactions', 'concepts', 'settings'];
 

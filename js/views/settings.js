@@ -1,5 +1,6 @@
 // Ajustes: saldo, meta, paga y combustible. También es la primera pantalla al estrenar la app.
 import { getState, saveSettings } from '../data/store.js';
+import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
 import { currentBalance, defaultFirstPayMonth } from '../logic/budget.js';
 import { toISODate } from '../logic/dates.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
@@ -21,11 +22,21 @@ export function renderSettings() {
   fields.goalDate.value = settings.goalDate;
   fields.monthlyPay.value = toInputValue(settings.monthlyPay);
   fields.payDay.value = settings.payDay;
-  fields.refuelCost.value = toInputValue(settings.refuelCost);
-  fields.refuelEveryDays.value = settings.refuelEveryDays;
-  fields.lastRefuelDate.value = settings.lastRefuelDate;
-  fields.claudeMonthlyCost.value = toInputValue(settings.claudeMonthlyCost);
+  if (HAS_VEHICLE) {
+    fields.refuelCost.value = toInputValue(settings.refuelCost);
+    fields.refuelEveryDays.value = settings.refuelEveryDays;
+    fields.lastRefuelDate.value = settings.lastRefuelDate;
+  }
+  if (HAS_CLAUDE) fields.claudeMonthlyCost.value = toInputValue(settings.claudeMonthlyCost);
 }
+
+const NO_REFUELS = { refuelCost: 0, refuelEveryDays: 45, lastRefuelDate: '' };
+
+const readRefuels = () => ({
+  refuelCost: parseAmount(fields.refuelCost.value),
+  refuelEveryDays: Number(fields.refuelEveryDays.value),
+  lastRefuelDate: fields.lastRefuelDate.value,
+});
 
 function readForm() {
   return {
@@ -34,10 +45,8 @@ function readForm() {
     goalDate: fields.goalDate.value,
     monthlyPay: parseAmount(fields.monthlyPay.value),
     payDay: Number(fields.payDay.value),
-    refuelCost: parseAmount(fields.refuelCost.value),
-    refuelEveryDays: Number(fields.refuelEveryDays.value),
-    lastRefuelDate: fields.lastRefuelDate.value,
-    claudeMonthlyCost: parseAmount(fields.claudeMonthlyCost.value),
+    ...(HAS_VEHICLE ? readRefuels() : NO_REFUELS),
+    claudeMonthlyCost: HAS_CLAUDE ? parseAmount(fields.claudeMonthlyCost.value) : 0,
   };
 }
 
@@ -49,7 +58,7 @@ function findError(values, today) {
   } = values;
   if (balance === null) return 'Escribe el saldo de tu cuenta, por ejemplo 1.200 o 350,75.';
   if ([goalAmount, monthlyPay, refuelCost, claudeMonthlyCost].some((amount) => amount === null || amount < 0)) {
-    return 'Revisa la meta, la paga, el repostaje y Claude: tienen que ser importes de 0 o más.';
+    return 'Revisa los importes: todos tienen que ser de 0 o más.';
   }
   if (!goalDate || goalDate <= today) return 'La fecha de la meta tiene que ser posterior a hoy.';
   if (!isWholeBetween(payDay, 1, 28)) return 'El día de la paga va del 1 al 28.';

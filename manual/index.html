@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!-- Generado con «npm run build». No se edita a mano. -->
+<html lang="es" data-edition="manual">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover permite usar las zonas seguras del iPhone (notch y barra inferior) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1d21" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Gastos, ingresos y presupuesto del mes">
+  <title>Hucha</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="../assets/icons/icon-192.png">
+  <!-- Icono de la pantalla de inicio del iPhone -->
+  <link rel="apple-touch-icon" href="../assets/icons/icon-180.png">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script type="module" src="../js/app.js"></script>
+</head>
+<body class="fixed inset-0 flex flex-col overflow-hidden bg-surface text-ink">
+
+  <main class="min-h-0 flex-1">
+
+    <!-- Inicio: resumen de todos los apartados en una sola pantalla -->
+    <section data-view="home" class="view pt-safe" hidden>
+      <div class="home">
+        <div class="home-content">
+          <div class="flex items-center justify-between gap-3">
+            <h1 id="home-date" class="font-semibold"></h1>
+            <a href="#settings" class="text-button">Ajustes</a>
+          </div>
+          <div class="home-grid">
+
+            <a href="#account" class="panel panel-solid area-account">
+              <h2>Tienes en la cuenta</h2>
+              <p id="home-balance" class="big-figure"></p>
+              <div id="home-goal-bar"></div>
+              <p id="home-goal" class="mt-1"></p>
+            </a>
+
+            <a href="#budget" class="panel area-budget">
+              <h2 class="panel-title">Presupuesto</h2>
+              <div id="home-budget"></div>
+            </a>
+
+            <article class="panel area-upcoming">
+              <h2 class="panel-title">Próximamente</h2>
+              <div id="home-upcoming"></div>
+            </article>
+
+            <a href="#months" class="panel area-months flex flex-col">
+              <h2 class="panel-title"><span id="home-month"></span><span id="home-month-total" class="tabular-nums"></span></h2>
+              <div id="home-calendar" class="flex flex-1 flex-col"></div>
+            </a>
+
+            <a href="#concepts" class="panel area-concepts">
+              <h2 class="panel-title">Conceptos</h2>
+              <div id="home-concepts"></div>
+            </a>
+
+            <a href="#account" class="panel area-latest">
+              <h2 class="panel-title">Últimos movimientos</h2>
+              <div id="home-latest"></div>
+            </a>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Módulo Cuenta -->
+    <section data-view="account" class="view" hidden>
+      <header class="bg-brand pt-safe text-on-brand">
+        <div class="mx-auto max-w-xl px-5 pt-1 pb-4">
+          <div class="flex items-center justify-between">
+            <h1 class="page-title">Cuenta</h1>
+            <a href="#settings" class="text-button">Ajustes</a>
+          </div>
+          <p class="mt-1">Tienes en la cuenta</p>
+          <p id="balance" class="big-figure"></p>
+          <div id="goal-bar"></div>
+          <p id="goal-status" class="mt-2"></p>
+        </div>
+      </header>
+      <div class="view-body">
+        <h2 id="month-name" class="section-title"></h2>
+        <dl class="mt-1 grid grid-cols-2 gap-4">
+          <div><dt class="text-sm text-muted">Gastos</dt><dd id="month-expenses" class="text-xl font-medium tabular-nums"></dd></div>
+          <div><dt class="text-sm text-muted">Ingresos</dt><dd id="month-income" class="text-xl font-medium tabular-nums"></dd></div>
+        </dl>
+        <div class="mt-3 flex items-center justify-between gap-3">
+          <h2 class="section-title">Últimos movimientos</h2>
+          <a href="#months" class="text-button">Ver todos</a>
+        </div>
+        <div id="latest-transactions"></div>
+      </div>
+    </section>
+
+    <!-- Módulo Meses -->
+    <section data-view="months" class="view" hidden>
+      <header class="bg-brand pt-safe text-on-brand"><h1 class="page-heading">Gastos por meses</h1></header>
+      <div class="view-body flex flex-col">
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" id="previous-month" class="text-button">Anterior</button>
+          <h2 id="month-title" class="section-title"></h2>
+          <button type="button" id="next-month" class="text-button">Siguiente</button>
+        </div>
+        <p class="flex justify-between gap-3 pb-2">
+          <span><span class="text-muted">Gastos</span> <span id="month-spent" class="font-medium tabular-nums"></span></span>
+          <span><span class="text-muted">Ingresos</span> <span id="month-received" class="font-medium tabular-nums"></span></span>
+        </p>
+        <div id="month-calendar" class="calendar-large"></div>
+        <div class="flex min-h-11 items-center justify-between gap-3">
+          <h3 id="month-list-title" class="font-semibold"></h3>
+          <button type="button" id="clear-date" class="text-button" hidden>Ver todo el mes</button>
+        </div>
+        <div id="month-transactions" class="min-h-0 flex-1"></div>
+      </div>
+    </section>
+
+    <!-- Módulo Presupuesto -->
+    <section data-view="budget" class="view" hidden>
+      <header class="bg-brand pt-safe text-on-brand"><h1 class="page-heading">Presupuesto</h1></header>
+      <div class="view-body"><div id="budget-content" class="budget-content"></div></div>
+    </section>
+
+    <!-- Módulo Conceptos -->
+    <section data-view="concepts" class="view" hidden>
+      <header class="bg-brand pt-safe text-on-brand"><h1 class="page-heading">Gastos por concepto</h1></header>
+      <div class="view-body flex flex-col">
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <p>Has gastado</p>
+            <p id="concepts-total" class="medium-figure"></p>
+          </div>
+          <select id="concepts-period" class="input w-auto" aria-label="Periodo"></select>
+        </div>
+        <div class="flex min-h-11 items-center justify-between gap-3">
+          <h2 id="concepts-title" class="min-w-0 truncate font-semibold"></h2>
+          <button type="button" id="concepts-back" class="text-button" hidden>Ver todos</button>
+        </div>
+        <div id="concepts-list" class="min-h-0 flex-1"></div>
+        <button type="button" id="edit-concepts" class="text-button">Crear o borrar conceptos</button>
+      </div>
+    </section>
+
+
+    <!-- Ajustes -->
+    <section data-view="settings" class="view pt-safe" hidden>
+      <div class="view-body">
+        <h1 class="page-title">Ajustes</h1>
+        <p id="settings-intro" class="text-sm">Tus datos se guardan solo en este dispositivo.</p>
+        <form id="settings-form" class="mt-1 grid gap-2 text-sm" novalidate>
+          <label class="field">Saldo actual de la cuenta (€)
+            <input name="balance" class="input" inputmode="text" autocomplete="off">
+          </label>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-2">
+            <label class="field">Meta de ahorro (€)<input name="goalAmount" class="input" inputmode="decimal" autocomplete="off"></label>
+            <label class="field">Fecha de la meta<input name="goalDate" class="input" type="date"></label>
+            <label class="field">Paga mensual (€)<input name="monthlyPay" class="input" inputmode="decimal" autocomplete="off"></label>
+            <label class="field">Día de la paga<input name="payDay" class="input" inputmode="numeric" autocomplete="off" value="1"></label>
+            <label class="field">Coste de repostar (€)<input name="refuelCost" class="input" inputmode="decimal" autocomplete="off"></label>
+            <label class="field">Días entre repostajes<input name="refuelEveryDays" class="input" inputmode="numeric" autocomplete="off" value="45"></label>
+            <label class="field">Último repostaje<input name="lastRefuelDate" class="input" type="date"></label>
+          </div>
+          <p role="alert" class="text-danger empty:hidden"></p>
+          <button class="button-primary">Guardar</button>
+        </form>
+
+        <h2 class="section-title mt-4">Copia de seguridad</h2>
+        <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud.</p>
+        <div class="mt-2 grid grid-cols-2 gap-3">
+          <button type="button" id="export-backup" class="button">Guardar copia</button>
+          <label class="button flex cursor-pointer items-center justify-center">Restaurar copia<input type="file" id="import-backup" class="sr-only" accept=".json,application/json"></label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <p id="notice" role="status" class="notice" hidden></p>
+
+  <!-- Pie con el botón «Añadir». Va fuera de las pantallas para no tapar nada. -->
+  <footer id="action-bar" class="border-t border-line" hidden>
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1.5">
+      <button type="button" id="add-transaction" class="button-primary ml-auto px-8">Añadir</button>
+    </div>
+  </footer>
+
+  <nav class="border-t border-line bg-surface pb-safe md:order-first md:border-t-0 md:border-b" aria-label="Principal" hidden>
+    <div class="mx-auto grid max-w-3xl auto-cols-fr grid-flow-col">
+      <a href="#home" class="nav-link" data-nav>Inicio</a>
+      <!-- En el móvil no caben todos: a Cuenta se entra desde Inicio -->
+      <a href="#account" class="nav-link max-md:hidden" data-nav>Cuenta</a>
+      <a href="#months" class="nav-link" data-nav>Meses</a>
+      <a href="#budget" class="nav-link" data-nav>Presupuesto</a>
+      <a href="#concepts" class="nav-link" data-nav>Conceptos</a>
+    </div>
+  </nav>
+
+  <dialog id="transaction-dialog" class="sheet" aria-labelledby="transaction-title">
+    <form class="grid gap-4" novalidate>
+      <h2 id="transaction-title" class="text-xl font-semibold"></h2>
+      <fieldset class="flex gap-2">
+        <legend class="sr-only">Tipo</legend>
+        <label class="chip"><input type="radio" name="type" value="expense" class="sr-only">Gasto</label>
+        <label class="chip"><input type="radio" name="type" value="income" class="sr-only">Ingreso</label>
+      </fieldset>
+      <label class="field">Importe (€)
+        <input name="amount" class="input h-16 text-3xl" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </label>
+      <fieldset>
+        <legend class="mb-2">Concepto</legend>
+        <div id="concept-options" class="flex flex-wrap gap-2"></div>
+      </fieldset>
+      <label class="field">Fecha<input name="date" class="input" type="date"></label>
+      <label class="field">Nota (opcional)<input name="note" class="input" maxlength="80" autocomplete="off"></label>
+      <p role="alert" class="text-danger"></p>
+      <div class="flex items-center gap-3">
+        <button type="button" id="delete-transaction" class="text-button mr-auto">Borrar</button>
+        <button type="button" id="cancel-transaction" class="button ml-auto">Cancelar</button>
+        <button class="button-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="month-budget-dialog" class="sheet" aria-labelledby="month-budget-title">
+    <form class="grid gap-4" novalidate>
+      <h2 id="month-budget-title" class="text-xl font-semibold"></h2>
+      <label class="field">Para gastar ese mes (€)
+        <input name="amount" class="input h-16 text-3xl" inputmode="decimal" autocomplete="off" placeholder="Automático">
+      </label>
+      <p class="text-muted">Los demás meses se reajustan solos. Déjalo vacío para que lo calcule la app.</p>
+      <p role="alert" class="text-danger"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="cancel-month-budget" class="button">Cancelar</button>
+        <button class="button-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="concept-dialog" class="sheet" aria-labelledby="concept-dialog-title">
+    <form class="grid gap-4" novalidate>
+      <h2 id="concept-dialog-title" class="text-xl font-semibold">Tus conceptos</h2>
+      <ul id="custom-concepts"></ul>
+      <div class="flex items-end gap-3">
+        <label class="field flex-1">Nuevo concepto<input name="name" class="input" maxlength="30" autocomplete="off"></label>
+        <button class="button-primary">Crear</button>
+      </div>
+      <p role="alert" class="text-danger empty:hidden"></p>
+      <button type="button" id="close-concepts" class="button">Cerrar</button>
+    </form>
+  </dialog>
+
+
+</body>
+</html>

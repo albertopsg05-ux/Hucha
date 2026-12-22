@@ -17,7 +17,7 @@ const error = form.querySelector('[role="alert"]');
 
 const showError = (text) => { error.textContent = text; };
 
-export function renderCredit() {
+export function render() {
   const { apiKey, credit } = getState();
   // Sin clave no se usa el chat, así que no hay crédito que enseñar ni recargar
   section.hidden = apiKey === null;
@@ -48,7 +48,7 @@ function submit(event) {
   }, showError);
 }
 
-export function startCreditForm() {
+export function start() {
   openButton.addEventListener('click', () => {
     form.reset();
     showError('');

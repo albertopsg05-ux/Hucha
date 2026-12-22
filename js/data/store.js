@@ -2,6 +2,7 @@
 // y después se avisa a las pantallas para que se vuelvan a dibujar.
 import { getAll, put, remove, replaceData } from './database.js';
 import { DEFAULT_CONCEPTS } from './default-concepts.js';
+import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
 
 // La clave y el crédito se guardan aparte de los ajustes para que no acaben en una copia de seguridad
 const SETTINGS_ID = 'main';
@@ -10,6 +11,15 @@ const CREDIT_ID = 'claude-credit';
 
 // Valores para los ajustes guardados antes de que existieran estos campos
 const SETTINGS_DEFAULTS = { claudeMonthlyCost: 150, monthBudgets: {} };
+
+// Cada versión solo aparta dinero para lo que enseña, aunque se restaure una copia de otra
+const completeSettings = (settings) => ({
+  ...SETTINGS_DEFAULTS,
+  ...settings,
+  ...(HAS_CLAUDE ? {} : { claudeMonthlyCost: 0 }),
+  ...(HAS_VEHICLE ? {} : { refuelCost: 0 }),
+  id: SETTINGS_ID,
+});
 
 // credit: { balance, spent, replies }, con los importes en millonésimas de dólar
 const state = { transactions: [], concepts: DEFAULT_CONCEPTS, settings: null, apiKey: null, credit: null };
@@ -34,7 +44,7 @@ export async function loadState() {
   state.transactions = transactions;
   state.concepts = [...DEFAULT_CONCEPTS, ...customConcepts];
   const settings = records.find(({ id }) => id === SETTINGS_ID);
-  state.settings = settings ? { ...SETTINGS_DEFAULTS, ...settings } : null;
+  state.settings = settings ? completeSettings(settings) : null;
   state.apiKey = records.find(({ id }) => id === API_KEY_ID)?.value ?? null;
   state.credit = records.find(({ id }) => id === CREDIT_ID) ?? null;
 }
@@ -64,7 +74,7 @@ export async function deleteConcept(id) {
 }
 
 export async function saveSettings(settings) {
-  const saved = { ...SETTINGS_DEFAULTS, ...settings, id: SETTINGS_ID };
+  const saved = completeSettings(settings);
   await put('settings', saved);
   state.settings = saved;
   notify();
@@ -107,7 +117,7 @@ export async function addCreditUse(cost) {
 }
 
 export async function restoreData({ settings, concepts, transactions }) {
-  const savedSettings = { ...settings, id: SETTINGS_ID };
+  const savedSettings = completeSettings(settings);
   await replaceData({ settings: savedSettings, concepts, transactions });
   Object.assign(state, { settings: savedSettings, concepts: [...DEFAULT_CONCEPTS, ...concepts], transactions });
   notify();

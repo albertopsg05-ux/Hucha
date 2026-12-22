@@ -2,19 +2,19 @@
 // precache.js trae la lista de archivos y su versión. Se genera con «npm run build».
 importScripts('precache.js');
 
-const CACHE_PREFIX = 'hucha-';
-const CACHE_NAME = CACHE_PREFIX + self.PRECACHE.version;
+const { cachePrefix, version, files } = self.PRECACHE;
+const CACHE_NAME = cachePrefix + version;
 
 // Se descargan todos los archivos o ninguno, así nunca se mezclan dos versiones
 async function saveApp() {
   const cache = await caches.open(CACHE_NAME);
-  await cache.addAll(self.PRECACHE.files.map((file) => new Request(file, { cache: 'reload' })));
+  await cache.addAll(files.map((file) => new Request(file, { cache: 'reload' })));
 }
 
-// El dominio de GitHub Pages es común a todos mis proyectos: solo se borran cachés de esta app
+// El dominio de GitHub Pages es común a todos mis proyectos y a las dos versiones: solo se borran cachés de esta
 async function deleteOldVersions() {
   const names = await caches.keys();
-  const oldNames = names.filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME);
+  const oldNames = names.filter((name) => name.startsWith(cachePrefix) && name !== CACHE_NAME);
   await Promise.all(oldNames.map((name) => caches.delete(name)));
 }
 

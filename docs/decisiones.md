@@ -24,3 +24,5 @@
 | 22/12/2026 | «Añadir» tiene su propia barra encima del menú | Así no tapa nada. |
 | 22/12/2026 | Calendario en Meses | Lo pidió Alberto. Al tocar un día se ven sus movimientos. |
 | 22/12/2026 | El crédito de Claude que queda se ve solo en Cuenta | Lo pidió Alberto. El enlace para recargar sigue en la barra de abajo. Sin clave de API no se enseña ninguno de los dos. |
+| 22/12/2026 | Tres versiones: completa, manual y sin coche | Lo pidió Alberto para sus amigos. Mismo repositorio y mismo código, así cada mejora llega a todas. Cada una tiene su dirección, sus datos y su caché. |
+| 22/12/2026 | Una copia de seguridad sirve en cualquier versión | Al restaurarla, cada versión deja de apartar dinero para lo que no enseña. |

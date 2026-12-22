@@ -1,20 +1,24 @@
 // Punto de entrada: carga los datos, conecta las pantallas y las dibuja.
 import { getState, loadState, onChange } from './data/store.js';
+import { HAS_CLAUDE } from './edition.js';
 import { startOffline } from './offline.js';
 import { showCurrentView, startRouter } from './router.js';
 import { renderAccount } from './views/account.js';
 import { renderBackup, startBackup } from './views/backup.js';
 import { renderBudget, startBudget } from './views/budget.js';
-import { renderClaude, startClaude } from './views/claude.js';
 import { renderCustomConcepts, startConceptForm } from './views/concept-form.js';
 import { renderConcepts, startConcepts } from './views/concepts.js';
-import { renderCredit, startCreditForm } from './views/credit-form.js';
 import { renderHome, startHome } from './views/home.js';
 import { renderMonths, startMonths } from './views/months.js';
 import { startMonthBudgetForm } from './views/month-budget-form.js';
 import { showNotice } from './views/notice.js';
 import { renderSettings, startSettings } from './views/settings.js';
 import { startTransactionForm } from './views/transaction-form.js';
+
+// El chat y su crédito solo se cargan en la versión completa
+const claudeViews = HAS_CLAUDE
+  ? await Promise.all([import('./views/claude.js'), import('./views/credit-form.js')])
+  : [];
 
 function render() {
   renderSettings();
@@ -26,8 +30,7 @@ function render() {
   renderBudget();
   renderConcepts();
   renderCustomConcepts();
-  renderClaude();
-  renderCredit();
+  claudeViews.forEach((view) => view.render());
 }
 
 // Estas dos pantallas enseñan tantas filas como quepan, así que dependen del tamaño
@@ -41,15 +44,14 @@ try {
   await loadState();
   startBackup();
   startBudget();
-  startClaude();
   startConceptForm();
   startConcepts();
-  startCreditForm();
   startHome();
   startMonthBudgetForm();
   startMonths();
   startSettings();
   startTransactionForm();
+  claudeViews.forEach((view) => view.start());
   onChange(() => {
     showCurrentView();
     render();

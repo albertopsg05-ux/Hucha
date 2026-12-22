@@ -4,6 +4,19 @@ PWA personal para llevar mis gastos desde el iPhone. Los datos se guardan solo e
 Incluye un chat con Claude que apunta gastos y ajusta el plan: necesita internet y una clave de API propia.
 Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes. La copia no lleva la clave.
 
+## Versiones
+
+Las tres salen del mismo código y se publican juntas. Cada una guarda sus propios datos.
+
+| Versión | Dirección | Diferencias |
+|---|---|---|
+| Completa | https://albertopsg05-ux.github.io/Hucha/ | Chat con Claude y combustible |
+| Manual | https://albertopsg05-ux.github.io/Hucha/manual/ | Sin Claude |
+| Sin coche | https://albertopsg05-ux.github.io/Hucha/sin-coche/ | Sin Claude ni repostajes |
+
+En `index.html`, lo que va entre `<!-- solo-claude -->` o `<!-- solo-coche -->` se quita en las versiones que no lo usan.
+En JavaScript se pregunta a `js/edition.js`. `manual/` y `sin-coche/` se generan: no se tocan a mano.
+
 ## Tecnologías
 
 HTML, Tailwind CSS (compilado con su CLI) y JavaScript sin frameworks.
@@ -20,7 +33,7 @@ HTML, Tailwind CSS (compilado con su CLI) y JavaScript sin frameworks.
 
 La app está en GitHub Pages, que publica la rama `main`.
 
-1. `npm install` la primera vez y `npm run build` siempre: compila los estilos y actualiza `precache.js`.
+1. `npm install` la primera vez y `npm run build` siempre: compila los estilos, genera `manual/` y `sin-coche/` y actualiza los `precache.js`.
 2. `npm test`: avisa si falta el paso anterior.
 3. Commit y push. En el iPhone, abre la app, ciérrala del todo y vuelve a abrirla para ver la versión nueva.
 
@@ -37,6 +50,7 @@ Nunca se suben copias de seguridad ni la clave de API.
 - `js/views/`: un archivo por pantalla, más los formularios y las piezas comunes: calendario (`calendar.js`) y listas por páginas (`pager.js`).
 - `js/app.js` arranca la app, `js/router.js` cambia de pantalla y `js/format.js` da formato a los textos.
 - `manifest.webmanifest`: nombre e iconos al instalarla. `sw.js`: uso sin conexión, con la lista de `precache.js` (se genera).
+- `js/edition.js`: qué versión se está usando. `build/editions.js`: en qué se diferencian.
 - `js/offline.js`: activa `sw.js`, solo en la web publicada (https), no con Live Server.
 - `assets/icons/`: iconos de la app.
 - `assets/fonts/`: tipografía Archivo, con su licencia (OFL 1.1).

@@ -5,3 +5,6 @@ node_modules/
 
 # Notas personales del proyecto: solo en local
 CLAUDE.md
+
+# PDF y vídeo de presentación: solo en local, para no cargar el repositorio
+presentacion/
