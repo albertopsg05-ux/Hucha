@@ -1,6 +1,7 @@
 // Dinero pendiente: lo que te deben. No suma al saldo hasta que llega y se apunta como ingreso.
 import { getState, savePendingMoney } from '../data/store.js';
 import { escapeHtml, formatMoney } from '../format.js';
+import { isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount } from '../logic/money.js';
 import { totalAmount } from '../logic/summary.js';
 import { runSaving } from './notice.js';
@@ -34,7 +35,7 @@ function submit(event) {
   const amount = parseAmount(form.elements.amount.value);
   showError('');
   if (!name) showError('Escribe quién te lo debe o por qué.');
-  else if (amount === null || amount <= 0) showError('Escribe un importe mayor que cero, por ejemplo 20.');
+  else if (!isPositiveAmount(amount)) showError(`Escribe un importe mayor que cero y de ${formatMoney(MAX_AMOUNT)} como máximo.`);
   if (error.textContent) return;
 
   runSaving(async () => {

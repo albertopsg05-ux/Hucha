@@ -1,9 +1,13 @@
 // Ajustes: saldo, meta, paga, sueldo y combustible. También es la primera pantalla al estrenar la app.
 import { getState, saveSettings } from '../data/store.js';
 import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
+import { formatDate, formatMoney } from '../format.js';
 import { currentBalance, defaultFirstPayMonth } from '../logic/budget.js';
-import { LAST_DATE, toISODate } from '../logic/dates.js';
+import { toISODate } from '../logic/dates.js';
 import { firstSalaryMonth } from '../logic/incomes.js';
+import {
+  bestPossibleBalance, isAmountInRange, isBalanceInRange, lastGoalDate, MAX_AMOUNT, MAX_GOAL_YEARS, oldestRefuelDate,
+} from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { netTotal } from '../logic/summary.js';
 import { runSaving, showNotice } from './notice.js';
@@ -16,6 +20,7 @@ export function renderSettings() {
   const state = getState();
   const { settings } = state;
   document.querySelector('#settings-intro').hidden = settings !== null;
+  fields.goalDate.max = lastGoalDate(toISODate(new Date()));
   if (!settings) return;
 
   fields.balance.value = toInputValue(currentBalance(state));
@@ -68,16 +73,30 @@ function findError(values, today) {
     refuelCost, refuelEveryDays, lastRefuelDate, claudeMonthlyCost,
   } = values;
   if (balance === null) return 'Escribe el saldo de tu cuenta, por ejemplo 1.200 o 350,75.';
-  if ([goalAmount, monthlyPay, monthlySalary, refuelCost, claudeMonthlyCost].some((amount) => amount === null || amount < 0)) {
-    return 'Revisa los importes: todos tienen que ser de 0 o más.';
+  if (!isBalanceInRange(balance)) return `El saldo puede ser de ${formatMoney(MAX_AMOUNT)} como máximo.`;
+  if (![goalAmount, monthlyPay, monthlySalary, refuelCost, claudeMonthlyCost].every(isAmountInRange)) {
+    return `Revisa los importes: tienen que ir de 0 a ${formatMoney(MAX_AMOUNT)}.`;
   }
-  if (goalDate > LAST_DATE) return 'La fecha de la meta es demasiado lejana.';
+  if (goalDate > lastGoalDate(today)) return `La fecha de la meta puede ser de aquí a ${MAX_GOAL_YEARS} años como máximo.`;
   if (!goalDate || goalDate <= today) return 'La fecha de la meta tiene que ser posterior a hoy.';
   if (!isWholeBetween(payDay, 1, 31)) return 'El día de la paga va del 1 al 31.';
   if (!isWholeBetween(salaryDay, 1, 31)) return 'Escribe el día en que cobras el sueldo, del 1 al 31.';
   if (!isWholeBetween(refuelEveryDays, 1, 365)) return 'Los días entre repostajes van de 1 a 365.';
   if (lastRefuelDate > today) return 'El último repostaje no puede ser una fecha futura.';
+  if (lastRefuelDate && lastRefuelDate < oldestRefuelDate(today)) {
+    return 'El último repostaje es de hace más de un año. Revísalo o déjalo vacío.';
+  }
   return '';
+}
+
+// Solo se mira al cambiar la meta: si después se gasta de más, los otros ajustes se pueden guardar
+function findGoalError(state, previous, today) {
+  const { goalAmount, goalDate } = state.settings;
+  if (goalAmount === previous?.goalAmount && goalDate === previous?.goalDate) return '';
+  const best = bestPossibleBalance(state, today);
+  return best !== null && best < goalAmount
+    ? `Aunque no gastaras nada, el ${formatDate(goalDate)} tendrías ${formatMoney(best)}. Baja la meta o alarga la fecha.`
+    : '';
 }
 
 function submit(event) {
@@ -90,16 +109,20 @@ function submit(event) {
 
   const isFirstTime = settings === null;
   const hadSalary = settings?.monthlySalary > 0;
+  const newSettings = {
+    ...settings,
+    startDate: settings?.startDate ?? today,
+    firstPayMonth: settings?.firstPayMonth ?? defaultFirstPayMonth(today),
+    firstSalaryMonth: hadSalary ? settings.firstSalaryMonth : firstSalaryMonth(values.salaryDay, today),
+    ...values,
+    // Se corrige el saldo inicial para que, con los movimientos, dé el saldo escrito
+    startBalance: balance - netTotal(transactions),
+  };
+  error.textContent = findGoalError({ settings: newSettings, transactions }, settings, today);
+  if (error.textContent) return;
+
   runSaving(async () => {
-    await saveSettings({
-      ...settings,
-      startDate: settings?.startDate ?? today,
-      firstPayMonth: settings?.firstPayMonth ?? defaultFirstPayMonth(today),
-      firstSalaryMonth: hadSalary ? settings.firstSalaryMonth : firstSalaryMonth(values.salaryDay, today),
-      ...values,
-      // Se corrige el saldo inicial para que, con los movimientos, dé el saldo escrito
-      startBalance: balance - netTotal(transactions),
-    });
+    await saveSettings(newSettings);
     showNotice('Ajustes guardados.');
     if (isFirstTime) location.hash = '#home';
   });

@@ -5,6 +5,7 @@ import { escapeHtml, formatMoney } from '../format.js';
 import { availableConcepts } from '../logic/concepts.js';
 import { toISODate } from '../logic/dates.js';
 import { firstChargeMonth } from '../logic/fixed-expenses.js';
+import { isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { runSaving, showNotice } from './notice.js';
 
@@ -53,7 +54,7 @@ export function openFixedForm() {
 
 function findError({ name, amount, day }) {
   if (!name) return 'Escribe qué pagas, por ejemplo Spotify.';
-  if (amount === null || amount <= 0) return 'Escribe un importe mayor que cero, por ejemplo 10,99.';
+  if (!isPositiveAmount(amount)) return `Escribe un importe mayor que cero y de ${formatMoney(MAX_AMOUNT)} como máximo.`;
   if (!Number.isInteger(day) || day < 1 || day > 31) return 'El día del cobro va del 1 al 31.';
   return '';
 }

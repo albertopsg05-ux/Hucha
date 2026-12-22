@@ -1,8 +1,9 @@
 // Formulario para añadir, editar y borrar movimientos.
 import { deleteTransaction, getState, saveTransaction } from '../data/store.js';
-import { escapeHtml, formatDate } from '../format.js';
+import { escapeHtml, formatDate, formatMoney } from '../format.js';
 import { availableConcepts, sortByUse } from '../logic/concepts.js';
 import { toISODate } from '../logic/dates.js';
+import { exceedsMaxBalance, isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { runSaving, showNotice } from './notice.js';
 
@@ -60,9 +61,12 @@ export function openTransactionForm(initial = {}, onSaved = null) {
 }
 
 function findError(amount, date) {
-  if (amount === null || amount <= 0) return 'Escribe un importe mayor que cero, por ejemplo 12,50.';
+  if (!isPositiveAmount(amount)) return `Escribe un importe mayor que cero y de ${formatMoney(MAX_AMOUNT)} como máximo.`;
   if (!date || date < fields.date.min || date > fields.date.max) {
     return `La fecha tiene que estar entre el ${formatDate(fields.date.min)} y hoy.`;
+  }
+  if (exceedsMaxBalance(getState(), { type: fields.type.value, amount }, editing)) {
+    return `Con ese ingreso, el saldo pasaría de ${formatMoney(MAX_AMOUNT)}, que es el máximo.`;
   }
   return '';
 }

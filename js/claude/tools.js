@@ -2,17 +2,18 @@
 import { getState, saveMonthBudget, saveTransaction } from '../data/store.js';
 import { formatMoney, formatMonth } from '../format.js';
 import { addDays, monthOf, monthsBetween, toISODate } from '../logic/dates.js';
+import { exceedsMaxBalance, MAX_AMOUNT } from '../logic/limits.js';
+import { netTotal } from '../logic/summary.js';
 import { buildSnapshot } from './prompt.js';
 
-const MAX_EUROS = 1000000;
 const MAX_TRANSACTIONS = 30;
 
 const today = () => toISODate(new Date());
 
 function toCents(euros, { allowZero }) {
   const cents = Math.round(euros * 100);
-  const isValid = typeof euros === 'number' && euros <= MAX_EUROS && (allowZero ? cents >= 0 : cents > 0);
-  if (!isValid) throw new Error(`Importe no válido: ${euros}`);
+  const isValid = typeof euros === 'number' && cents <= MAX_AMOUNT && (allowZero ? cents >= 0 : cents > 0);
+  if (!isValid) throw new Error(`Importe no válido: ${euros}. El máximo es ${formatMoney(MAX_AMOUNT)}`);
   return cents;
 }
 
@@ -73,6 +74,9 @@ export function buildTools(betaTool, { onTransactions, onPlanChange }) {
         }
         // Se comprueban todos antes de guardar el primero
         const transactions = items.map(toTransaction);
+        if (exceedsMaxBalance(getState(), { type: 'income', amount: netTotal(transactions) })) {
+          throw new Error(`El saldo pasaría de ${formatMoney(MAX_AMOUNT)}, que es el máximo`);
+        }
         for (const transaction of transactions) await saveTransaction(transaction);
         onTransactions(transactions.map(({ id }) => id));
         return buildSnapshot(today());

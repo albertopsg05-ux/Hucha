@@ -1,6 +1,7 @@
 // Formulario para fijar a mano el presupuesto de un mes.
 import { getState, saveMonthBudget } from '../data/store.js';
-import { formatMonth } from '../format.js';
+import { formatMoney, formatMonth } from '../format.js';
+import { isAmountInRange, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { runSaving, showNotice } from './notice.js';
 
@@ -26,8 +27,8 @@ function submit(event) {
   event.preventDefault();
   const isAutomatic = field.value.trim() === '';
   const amount = isAutomatic ? null : parseAmount(field.value);
-  if (!isAutomatic && (amount === null || amount < 0)) {
-    showError('Escribe un importe de 0 o más, o deja el campo vacío.');
+  if (!isAutomatic && !isAmountInRange(amount)) {
+    showError(`Escribe un importe de 0 a ${formatMoney(MAX_AMOUNT)}, o deja el campo vacío.`);
     return;
   }
   runSaving(async () => {
