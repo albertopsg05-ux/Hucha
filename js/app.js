@@ -3,6 +3,7 @@ import { getState, loadState, onChange } from './data/store.js';
 import { HAS_CLAUDE } from './edition.js';
 import { startOffline } from './offline.js';
 import { showCurrentView, startRouter } from './router.js';
+import { isEmbedded } from './security.js';
 import { renderAccount } from './views/account.js';
 import { renderBackup, startBackup } from './views/backup.js';
 import { renderBudget, startBudget } from './views/budget.js';
@@ -40,31 +41,35 @@ function renderLists() {
   renderConcepts();
 }
 
-try {
-  await loadState();
-  startBackup();
-  startBudget();
-  startConceptForm();
-  startConcepts();
-  startHome();
-  startMonthBudgetForm();
-  startMonths();
-  startSettings();
-  startTransactionForm();
-  claudeViews.forEach((view) => view.start());
-  onChange(() => {
-    showCurrentView();
+async function start() {
+  try {
+    await loadState();
+    startBackup();
+    startBudget();
+    startConceptForm();
+    startConcepts();
+    startHome();
+    startMonthBudgetForm();
+    startMonths();
+    startSettings();
+    startTransactionForm();
+    claudeViews.forEach((view) => view.start());
+    onChange(() => {
+      showCurrentView();
+      render();
+    });
+    startRouter(renderLists);
     render();
-  });
-  startRouter(renderLists);
-  render();
-  window.addEventListener('resize', renderLists);
-} catch (error) {
-  console.error(error);
-  showNotice('No se han podido cargar tus datos. Cierra la app y vuelve a abrirla.');
+    window.addEventListener('resize', renderLists);
+  } catch (error) {
+    console.error(error);
+    showNotice('No se han podido cargar tus datos. Cierra la app y vuelve a abrirla.');
+  }
+  startOffline();
 }
 
-startOffline();
+if (isEmbedded()) showNotice('Por seguridad, Hucha no funciona dentro de otra web. Ábrela en su propia dirección.');
+else start();
 
 // Al volver a la app puede haber cambiado el día o el mes
 document.addEventListener('visibilitychange', () => {

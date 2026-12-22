@@ -13,8 +13,11 @@ function removeBlock(html, mark) {
   return html.replace(block, '');
 }
 
+// Las versiones sin chat no se conectan con nadie
+const removeClaudeAccess = (html) => html.replace(" https://api.anthropic.com;", ';');
+
 function buildPage({ name, removedBlocks }) {
-  return removedBlocks.reduce(removeBlock, read('index.html'))
+  return removeClaudeAccess(removedBlocks.reduce(removeBlock, read('index.html')))
     .replace(/[ \t]*<!-- \/?solo-[a-z]+ -->\n?/g, '')
     .replace('<html lang="es">', `<!-- Generado con «npm run build». No se edita a mano. -->\n<html lang="es" data-edition="${name}">`)
     .replace(/(href|src)="(assets|css|js)\//g, '$1="../$2/');

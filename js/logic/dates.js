@@ -1,4 +1,8 @@
 // Fechas como texto ISO (AAAA-MM-DD) y meses como AAAA-MM: se ordenan y comparan solos.
+// Fechas que admite la app. Sin límite, una fecha absurda la bloquearía calculando meses.
+export const FIRST_DATE = '2000-01-01';
+export const LAST_DATE = '2099-12-31';
+
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 const pad = (number) => String(number).padStart(2, '0');

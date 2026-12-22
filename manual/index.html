@@ -3,6 +3,9 @@
 <html lang="es" data-edition="manual">
 <head>
   <meta charset="utf-8">
+  <!-- Política de seguridad: solo se ejecuta código de la app y solo se conecta con lo que está en connect-src -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <!-- viewport-fit=cover permite usar las zonas seguras del iPhone (notch y barra inferior) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
@@ -156,7 +159,7 @@
           </label>
           <div class="grid grid-cols-2 gap-x-3 gap-y-2">
             <label class="field">Meta de ahorro (€)<input name="goalAmount" class="input" inputmode="decimal" autocomplete="off"></label>
-            <label class="field">Fecha de la meta<input name="goalDate" class="input" type="date"></label>
+            <label class="field">Fecha de la meta<input name="goalDate" class="input" type="date" max="2099-12-31"></label>
             <label class="field">Paga mensual (€)<input name="monthlyPay" class="input" inputmode="decimal" autocomplete="off"></label>
             <label class="field">Día de la paga<input name="payDay" class="input" inputmode="numeric" autocomplete="off" value="1"></label>
             <label class="field">Sueldo (€), opcional<input name="monthlySalary" class="input" inputmode="decimal" autocomplete="off"></label>

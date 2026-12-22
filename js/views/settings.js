@@ -2,7 +2,7 @@
 import { getState, saveSettings } from '../data/store.js';
 import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
 import { currentBalance, defaultFirstPayMonth } from '../logic/budget.js';
-import { toISODate } from '../logic/dates.js';
+import { LAST_DATE, toISODate } from '../logic/dates.js';
 import { firstSalaryMonth } from '../logic/incomes.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { netTotal } from '../logic/summary.js';
@@ -71,6 +71,7 @@ function findError(values, today) {
   if ([goalAmount, monthlyPay, monthlySalary, refuelCost, claudeMonthlyCost].some((amount) => amount === null || amount < 0)) {
     return 'Revisa los importes: todos tienen que ser de 0 o más.';
   }
+  if (goalDate > LAST_DATE) return 'La fecha de la meta es demasiado lejana.';
   if (!goalDate || goalDate <= today) return 'La fecha de la meta tiene que ser posterior a hoy.';
   if (!isWholeBetween(payDay, 1, 31)) return 'El día de la paga va del 1 al 31.';
   if (!isWholeBetween(salaryDay, 1, 31)) return 'Escribe el día en que cobras el sueldo, del 1 al 31.';

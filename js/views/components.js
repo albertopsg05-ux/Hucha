@@ -26,8 +26,7 @@ export const transactionList = (transactions) => transactions.map(transactionRow
 // Barra de proporción. Es decorativa: la cifra siempre aparece escrita al lado.
 export function bar(value, max) {
   const percentage = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  // Es un SVG porque la política de seguridad no admite atributos style
   return `
-    <span class="bar" aria-hidden="true">
-      <span class="block h-full rounded-full bg-current" style="width: ${percentage}%"></span>
-    </span>`;
+    <svg class="bar" aria-hidden="true"><rect width="${percentage}%" height="100%" rx="4" fill="currentColor"/></svg>`;
 }

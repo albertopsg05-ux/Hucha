@@ -53,5 +53,20 @@ test('rechaza archivos que no son una copia válida', () => {
     change((backup) => { backup.transactions[0].id = '"><img src=x>'; }),
     change((backup) => { backup.settings.goalDate = 'mañana'; }),
     change((backup) => { delete backup.settings.monthBudgets; }),
+    change((backup) => { backup.settings.goalDate = '9999-12-31'; }),
+    change((backup) => { backup.settings.startDate = ['2030-01-01']; }),
+    change((backup) => { backup.transactions[0].date = '2030-02-31'; }),
+    change((backup) => { backup.transactions[0].id = ['a-1']; }),
+    change((backup) => { backup.transactions[0].note = 'x'.repeat(81); }),
+    change((backup) => { backup.transactions[0].amount = 1e15; }),
   ].forEach((text) => assert.throws(() => parseBackup(text)));
+});
+
+test('descarta los campos que no conoce', () => {
+  const { settings, transactions } = parseBackup(change((backup) => {
+    backup.settings.value = 'clave-ajena';
+    backup.transactions[0].extra = '<script>';
+  }));
+  assert.equal(settings.value, undefined);
+  assert.equal(transactions[0].extra, undefined);
 });

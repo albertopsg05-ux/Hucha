@@ -1,18 +1,39 @@
 // Copia de seguridad: los datos en un archivo JSON. No incluye la clave de API ni el crédito,
 // que son de cada dispositivo.
 import { DEFAULT_CONCEPTS } from './default-concepts.js';
+import { addDays, FIRST_DATE, LAST_DATE } from '../logic/dates.js';
 
 // Primer nombre de la app. Se mantiene para que sirvan las copias antiguas.
 const APP_ID = 'mis-cuentas';
 const BACKUP_VERSION = 1;
 
-const isAmount = (value) => Number.isInteger(value) && value >= 0;
-const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
-const isMonth = (value) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
-const isText = (value) => typeof value === 'string';
+// Una copia puede venir de otra persona: se limita todo lo que podría bloquear la app
+export const MAX_BACKUP_BYTES = 5 * 1024 * 1024;
+const MAX_CENTS = 1_000_000_000;
+const MAX_NOTE = 80;
+const MAX_NAME = 30;
+
+const isAmount = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_CENTS;
+const isText = (value, maxLength) => typeof value === 'string' && value.length <= maxLength;
+const isDate = (value) => isText(value, 10) && /^\d{4}-\d{2}-\d{2}$/.test(value)
+  && value >= FIRST_DATE && value <= LAST_DATE
+  && !Number.isNaN(Date.parse(value)) && addDays(value, 0) === value;
+const isMonth = (value) => isText(value, 7) && isDate(`${value}-01`);
 // Los id acaban dentro del HTML, así que solo se admiten los caracteres que usa la app
-const isId = (value) => /^[\w-]{1,64}$/.test(value);
-const isPositiveInteger = (value) => Number.isInteger(value) && value > 0;
+const isId = (value) => isText(value, 64) && /^[\w-]+$/.test(value);
+const isWholeBetween = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+
+// Se queda solo con los campos conocidos
+const pick = (source, names) => Object.fromEntries(
+  names.filter((name) => Object.hasOwn(source, name)).map((name) => [name, source[name]]),
+);
+const SETTINGS_FIELDS = [
+  'id', 'startBalance', 'startDate', 'goalAmount', 'goalDate', 'monthlyPay', 'payDay', 'firstPayMonth',
+  'monthlySalary', 'salaryDay', 'firstSalaryMonth', 'refuelCost', 'refuelEveryDays', 'lastRefuelDate',
+  'claudeMonthlyCost', 'monthBudgets',
+];
+const CONCEPT_FIELDS = ['id', 'name', 'type'];
+const TRANSACTION_FIELDS = ['id', 'type', 'amount', 'conceptId', 'date', 'note', 'createdAt'];
 
 export function createBackup({ settings, concepts, transactions }) {
   return {
@@ -26,14 +47,14 @@ export function createBackup({ settings, concepts, transactions }) {
 
 // Las copias anteriores a la 0.9.0 no tienen sueldo
 function isSalaryValid({ monthlySalary = 0, salaryDay = 1, firstSalaryMonth = '' }) {
-  return isAmount(monthlySalary) && isPositiveInteger(salaryDay)
+  return isAmount(monthlySalary) && isWholeBetween(salaryDay, 1, 31)
     && (monthlySalary === 0 || isMonth(firstSalaryMonth));
 }
 
 function areSettingsValid(settings) {
-  return Number.isInteger(settings.startBalance)
+  return isWholeBetween(settings.startBalance, -MAX_CENTS, MAX_CENTS)
     && [settings.goalAmount, settings.monthlyPay, settings.refuelCost, settings.claudeMonthlyCost].every(isAmount)
-    && [settings.payDay, settings.refuelEveryDays].every(isPositiveInteger)
+    && isWholeBetween(settings.payDay, 1, 31) && isWholeBetween(settings.refuelEveryDays, 1, 365)
     && [settings.startDate, settings.goalDate].every(isDate)
     && isMonth(settings.firstPayMonth)
     && isSalaryValid(settings)
@@ -41,11 +62,11 @@ function areSettingsValid(settings) {
     && Object.entries(settings.monthBudgets).every(([month, amount]) => isMonth(month) && isAmount(amount));
 }
 
-const isConceptValid = ({ id, name, type }) => isId(id) && isText(name) && type === 'expense';
+const isConceptValid = ({ id, name, type }) => isId(id) && isText(name, MAX_NAME) && type === 'expense';
 
 function isTransactionValid({ id, type, amount, conceptId, date, note, createdAt }, concepts) {
   const concept = concepts.find((item) => item.id === conceptId);
-  return isId(id) && isAmount(amount) && isDate(date) && isText(note)
+  return isId(id) && isAmount(amount) && isDate(date) && isText(note, MAX_NOTE)
     && Number.isFinite(createdAt) && concept?.type === type;
 }
 
@@ -59,5 +80,9 @@ export function parseBackup(text) {
     && concepts.every(isConceptValid)
     && transactions.every((transaction) => isTransactionValid(transaction, allConcepts));
   if (!isValid) throw new Error('La copia tiene datos incorrectos');
-  return { settings, concepts, transactions };
+  return {
+    settings: pick(settings, SETTINGS_FIELDS),
+    concepts: concepts.map((concept) => pick(concept, CONCEPT_FIELDS)),
+    transactions: transactions.map((transaction) => pick(transaction, TRANSACTION_FIELDS)),
+  };
 }

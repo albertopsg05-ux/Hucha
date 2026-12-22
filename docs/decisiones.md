@@ -28,3 +28,6 @@
 | 22/12/2026 | Una copia de seguridad sirve en cualquier versión | Al restaurarla, cada versión deja de apartar dinero para lo que no enseña. |
 | 22/12/2026 | Más conceptos de serie, pensados para alguien de 19 años | Lo pidió Alberto. Si alguien ya había creado uno con el mismo nombre, se ofrece el suyo y no el de serie. |
 | 22/12/2026 | Sueldo opcional, además de la paga | Lo pidió Alberto para quien trabaje. Cuenta en el plan igual que la paga: cada mes se da por cobrado al apuntar un ingreso con el concepto Sueldo (antes, Trabajo). |
+| 22/12/2026 | Política de seguridad (CSP) en `index.html` | Lo pidió Alberto. Aunque alguien colara código, el navegador no lo ejecuta ni deja enviar datos fuera, salvo a la API de Claude en la versión completa. Por eso no se pueden usar `style="…"` ni scripts dentro del HTML, y Live Server no recarga la página solo. |
+| 22/12/2026 | Las copias de seguridad se comprueban campo a campo | Una copia puede venir de otra persona. Se rechazan las que tengan datos imposibles o que bloquearían la app, y se descarta lo que no se conoce. |
+| 22/12/2026 | La app no arranca dentro del marco de otra web | Evita que una página falsa la use por detrás para que se pulsen sus botones. |

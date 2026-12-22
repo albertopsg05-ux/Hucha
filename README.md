@@ -25,6 +25,7 @@ HTML, Tailwind CSS (compilado con su CLI) y JavaScript sin frameworks.
 
 1. Abre la carpeta en VS Code y sirve `index.html` con la extensión Live Server.
    Abrirlo con doble clic no funciona: los módulos de JavaScript necesitan un servidor.
+   Después de cada cambio, recarga la página a mano (F5): la política de seguridad bloquea la recarga automática de Live Server.
 2. Solo si vas a cambiar estilos: `npm install` y después `npm run css:watch`.
 3. Para comprobar los cálculos: `npm test`.
 4. Para actualizar el SDK de Anthropic: `npm update @anthropic-ai/sdk` y después `npm run vendor`.

@@ -1,5 +1,5 @@
 // Botones de Ajustes para guardar y restaurar la copia de seguridad.
-import { createBackup, parseBackup } from '../data/backup.js';
+import { createBackup, MAX_BACKUP_BYTES, parseBackup } from '../data/backup.js';
 import { getState, restoreData } from '../data/store.js';
 import { toISODate } from '../logic/dates.js';
 import { runSaving, showNotice } from './notice.js';
@@ -41,6 +41,7 @@ async function importBackup() {
 
   let backup;
   try {
+    if (file.size > MAX_BACKUP_BYTES) throw new Error('Archivo demasiado grande');
     backup = parseBackup(await file.text());
   } catch (error) {
     console.error(error);
