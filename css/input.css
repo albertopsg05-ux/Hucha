@@ -97,6 +97,8 @@
   .view-body {
     @apply mx-auto grid min-h-0 w-full max-w-xl flex-1 content-start gap-3 overflow-y-auto overscroll-contain px-4 pb-4;
     grid-template-columns: minmax(0, 1fr);
+    /* Sin esto, la cabecera se encoge al faltar alto y las tarjetas la tapan */
+    grid-auto-rows: max-content;
     scrollbar-width: none;
   }
 

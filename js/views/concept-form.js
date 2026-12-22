@@ -18,7 +18,7 @@ export function renderCustomConcepts() {
     const action = isUsed
       ? '<span class="text-sm text-muted">En uso</span>'
       : `<button type="button" class="text-button" data-delete-concept="${id}">Borrar</button>`;
-    return `<li class="flex min-h-12 items-center justify-between gap-3 border-t border-line">
+    return `<li class="flex min-h-12 items-center justify-between gap-3">
       <span class="min-w-0 truncate">${escapeHtml(name)}</span>${action}</li>`;
   }).join('');
 }

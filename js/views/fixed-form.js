@@ -7,6 +7,7 @@ import { toISODate } from '../logic/dates.js';
 import { firstChargeMonth } from '../logic/fixed-expenses.js';
 import { isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
+import { conceptIcon } from './concept-icons.js';
 import { runSaving, showNotice } from './notice.js';
 
 const dialog = document.querySelector('#fixed-dialog');
@@ -23,10 +24,11 @@ const showError = (text) => { error.textContent = text; };
 const today = () => toISODate(new Date());
 
 export function renderFixedExpenses() {
-  list.innerHTML = getState().settings.fixedExpenses.map(({ id, name, amount, day }) => `
+  list.innerHTML = getState().settings.fixedExpenses.map(({ id, name, amount, day, conceptId }) => `
     <li><button type="button" class="list-row" data-fixed-id="${id}">
-      <span class="min-w-0"><span class="block truncate">${escapeHtml(name)}</span><span class="block text-sm text-muted">Cada día ${day}</span></span>
-      <span class="font-medium whitespace-nowrap tabular-nums">−${formatMoney(amount)}</span>
+      ${conceptIcon(conceptId)}
+      <span class="min-w-0 flex-1"><span class="block truncate font-medium">${escapeHtml(name)}</span><span class="block text-sm text-muted">Cada día ${day}</span></span>
+      <span class="font-semibold whitespace-nowrap tabular-nums">−${formatMoney(amount)}</span>
     </button></li>`).join('');
 }
 

@@ -20,7 +20,7 @@ export function renderPendingMoney() {
   const { pendingMoney } = getState().settings;
   status.textContent = pendingMoney.length > 0 ? formatMoney(totalAmount(pendingMoney)) : 'Nada pendiente';
   list.innerHTML = pendingMoney.map(({ id, name, amount }) => `
-    <li class="flex min-h-14 items-center justify-between gap-3 border-t border-line">
+    <li class="flex min-h-14 items-center justify-between gap-3">
       <span class="min-w-0"><span class="block truncate">${escapeHtml(name)}</span><span class="block text-sm font-medium tabular-nums">${formatMoney(amount)}</span></span>
       <span class="flex shrink-0 gap-4 text-sm">
         <button type="button" class="text-button" data-delete-pending="${id}">Borrar</button>
