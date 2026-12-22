@@ -1,47 +1,108 @@
 // Chat de ejemplo: sustituye a claude/conversation.js en la versión de demostración.
-// No se conecta con Claude ni gasta crédito. Reconoce importes y algunas palabras.
-import { getState, saveTransaction } from '../data/store.js';
-import { monthOf, toISODate } from '../logic/dates.js';
+// No se conecta con Claude ni gasta crédito: solo se pueden mandar estos mensajes, una vez cada uno.
+import { getState, saveMonthBudget, saveTransaction } from '../data/store.js';
+import { formatMoney, formatMonth } from '../format.js';
+import { calculateBudget } from '../logic/budget.js';
+import { addDays, monthOf, nextMonth, toISODate } from '../logic/dates.js';
 
-const MAX_AMOUNTS = 5;
 const WAIT_MS = 700;
+const DINNER = 2500;
+const TRIP_BUDGET = 20000;
 
-const KEYWORDS = [
-  ['fuel', /gasolina|repost|combustible/i],
-  ['outings', /cen(a|é|ando)|bar|copa|fiesta|sal(í|ir|ida)/i],
-  ['food', /com(er|ida|í)|café|desayun|merienda|bocadillo|super/i],
-  ['clothes', /ropa|camiseta|pantal|zapat|sudadera/i],
-  ['transport', /bus|autobús|metro|tren|taxi/i],
-  ['leisure', /cine|concierto|entrada/i],
-  ['gifts', /regalo|cumple/i],
-];
+const today = () => toISODate(new Date());
 
-const EXAMPLE_REPLY = 'Esto es un ejemplo y no estoy conectado. Prueba con «12 € cenando y 3,50 de merienda» y verás cómo se apunta. En la versión de verdad también respondo dudas y ajusto el presupuesto de cada mes.';
-
-// Cada importe se queda con las palabras que tiene cerca, hasta el siguiente
-function readExpenses(text) {
-  const parts = text.split(/\s+y\s+|[,;]\s+|\.\s+/i);
-  return parts.flatMap((part) => {
-    const amount = part.match(/\d{1,4}(?:[.,]\d{1,2})?/)?.[0];
-    const cents = amount ? Math.round(Number(amount.replace(',', '.')) * 100) : 0;
-    if (cents === 0) return [];
-    const conceptId = KEYWORDS.find(([, pattern]) => pattern.test(part))?.[0] ?? 'other';
-    return [{ amount: cents, conceptId }];
-  }).slice(0, MAX_AMOUNTS);
-}
-
-export function resetConversation() {}
-
-export async function sendMessage(text, { onTransactions }) {
-  await new Promise((resolve) => { setTimeout(resolve, WAIT_MS); });
-  const date = toISODate(new Date());
-  const transactions = readExpenses(text).map((expense, index) => ({
-    id: crypto.randomUUID(), type: 'expense', ...expense, date, note: '', createdAt: Date.now() + index,
+async function record(movements, { onTransactions }) {
+  const transactions = movements.map((movement, index) => ({
+    id: crypto.randomUUID(), createdAt: Date.now() + index, ...movement,
   }));
-  if (transactions.length === 0) return { text: EXAMPLE_REPLY, isError: false };
-
   for (const transaction of transactions) await saveTransaction(transaction);
   onTransactions(transactions.map(({ id }) => id));
-  const count = getState().transactions.filter((transaction) => monthOf(transaction.date) === monthOf(date)).length;
-  return { text: `Respuesta de ejemplo: apuntado con fecha de hoy. Este mes llevas ${count} movimientos.`, isError: false };
+}
+
+// Cada ejemplo hace el cambio en la app, si lo hay, y devuelve la respuesta
+const EXAMPLES = [
+  {
+    text: 'Ayer 12,50 € cenando y 3 € de merienda',
+    async answer(callbacks) {
+      const date = addDays(today(), -1);
+      await record([
+        { type: 'expense', amount: 1250, conceptId: 'outings', date, note: 'Cena' },
+        { type: 'expense', amount: 300, conceptId: 'food', date, note: 'Merienda' },
+      ], callbacks);
+      return 'Apuntado. Son 15,50 € de ayer.';
+    },
+  },
+  {
+    text: 'Mi abuela me ha dado 40 €',
+    async answer(callbacks) {
+      await record([{ type: 'income', amount: 4000, conceptId: 'gifts-received', date: today(), note: 'Abuela' }], callbacks);
+      return 'Apuntado como ingreso. Lo reparto entre los meses que quedan hasta tu meta.';
+    },
+  },
+  {
+    text: 'El mes que viene viajo y necesito 200 €',
+    async answer({ onPlanChange }) {
+      const month = nextMonth(monthOf(today()));
+      await saveMonthBudget(month, TRIP_BUDGET);
+      onPlanChange(`${formatMonth(month)}: presupuesto de ${formatMoney(TRIP_BUDGET)}`);
+      return 'Hecho. He reajustado los demás meses para que sigas llegando a tu meta. Lo tienes en Presupuesto.';
+    },
+  },
+  {
+    text: '¿Me puedo permitir una cena de 25 €?',
+    async answer() {
+      const { remaining } = calculateBudget(getState(), today());
+      const left = `Este mes te quedan ${formatMoney(Math.max(0, remaining))}`;
+      return remaining >= DINNER
+        ? `Sí. ${left}, así que después de la cena tendrías ${formatMoney(remaining - DINNER)}.`
+        : `Mejor espera al mes que viene. ${left}, y lo que gastes de más saldría de los meses siguientes.`;
+    },
+  },
+];
+
+const chatForm = document.querySelector('#chat-form');
+const panel = document.createElement('div');
+const sent = new Set();
+
+function renderExamples(isWaiting = false) {
+  const available = EXAMPLES.filter(({ text }) => !sent.has(text));
+  const help = available.length > 0
+    ? 'Toca un ejemplo para mandarlo. En la versión de verdad escribes lo que quieras.'
+    : 'Ya has probado todos los ejemplos. Toca «Empezar de nuevo» para repetirlos.';
+  panel.innerHTML = `<p class="text-sm text-muted">${help}</p>${available.map(({ text }) => `
+    <button type="button" class="chip chip-small text-left" data-example="${text}" ${isWaiting ? 'disabled' : ''}>${text}</button>`).join('')}`;
+}
+
+// Cambia el cuadro de texto por los ejemplos
+export function startExamples() {
+  panel.id = 'chat-examples';
+  panel.className = 'grid justify-items-start gap-2 border-t border-line py-3';
+  chatForm.hidden = true;
+  chatForm.after(panel);
+  // Aquí no hay ninguna clave que quitar
+  document.querySelector('#delete-api-key').hidden = true;
+  panel.addEventListener('click', ({ target }) => {
+    const { example } = target.dataset;
+    if (!example) return;
+    chatForm.elements.message.value = example;
+    chatForm.requestSubmit();
+  });
+  renderExamples();
+}
+
+export function resetConversation() {
+  sent.clear();
+  renderExamples();
+}
+
+export async function sendMessage(message, callbacks) {
+  sent.add(message);
+  renderExamples(true);
+  await new Promise((resolve) => { setTimeout(resolve, WAIT_MS); });
+  try {
+    const example = EXAMPLES.find(({ text }) => text === message);
+    return { text: await example.answer(callbacks), isError: false };
+  } finally {
+    renderExamples();
+  }
 }

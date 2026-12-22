@@ -6,6 +6,7 @@ import { DAYS_BETWEEN_BACKUPS } from '../logic/backup-reminder.js';
 import { MICROS_PER_DOLLAR } from '../claude/pricing.js';
 import { addDays, toISODate } from '../logic/dates.js';
 import { runSaving, showNotice } from '../views/notice.js';
+import { startExamples } from './chat.js';
 import { buildDemoData } from './data.js';
 
 async function loadDemoData() {
@@ -62,5 +63,6 @@ function addDemoButton() {
 
 export async function startDemo() {
   addDemoButton();
+  startExamples();
   if (!getState().settings) await loadDemoData();
 }

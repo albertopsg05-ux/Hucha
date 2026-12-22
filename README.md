@@ -20,7 +20,7 @@ Todas salen del mismo código y se publican juntas. Cada una guarda sus propios 
 | Completa | https://albertopsg05-ux.github.io/Hucha/ | Chat con Claude y combustible |
 | Manual | https://albertopsg05-ux.github.io/Hucha/manual/ | Sin Claude |
 | Sin coche | https://albertopsg05-ux.github.io/Hucha/sin-coche/ | Sin Claude ni repostajes |
-| Demo | https://albertopsg05-ux.github.io/Hucha/demo/ | Datos inventados para probarlo todo. El chat es de ejemplo |
+| Demo | https://albertopsg05-ux.github.io/Hucha/demo/ | Datos inventados para probarlo todo. El chat solo tiene mensajes de ejemplo |
 
 En `index.html`, lo que va entre `<!-- solo-claude -->` o `<!-- solo-coche -->` se quita en las versiones que no lo usan.
 En JavaScript se pregunta a `js/edition.js`. `manual/`, `sin-coche/` y `demo/` se generan: no se tocan a mano.
