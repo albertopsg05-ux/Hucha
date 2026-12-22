@@ -3,7 +3,6 @@ import { getState } from './data/store.js';
 
 const DEFAULT_VIEW = 'home';
 const SETTINGS_VIEW = 'settings';
-const CHAT_VIEW = 'claude';
 
 const views = document.querySelectorAll('[data-view]');
 const links = document.querySelectorAll('[data-nav]');
@@ -30,9 +29,7 @@ export function showCurrentView() {
   });
 
   const isFirstTime = !getState().settings;
-  document.querySelector('nav').hidden = isFirstTime;
-  // El chat ya tiene su propia forma de apuntar y necesita el espacio
-  document.querySelector('#action-bar').hidden = isFirstTime || current === CHAT_VIEW;
+  document.querySelector('#dock').hidden = isFirstTime;
 }
 
 export function startRouter() {

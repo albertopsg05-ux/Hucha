@@ -32,8 +32,8 @@ export function calendarHtml({ month, transactions, overspent, ...options }) {
   const spentByDay = expensesByDay(transactions);
   const gaps = '<li aria-hidden="true"></li>'.repeat(weekdayOf(days[0]));
   return `
-    <div class="calendar text-center text-xs text-muted" aria-hidden="true">${WEEKDAYS.map((day) => `<span>${day}</span>`).join('')}</div>
-    <ol class="calendar mt-1 flex-1 auto-rows-fr">${gaps}${days.map((date) => dayHtml(date, {
+    <div class="calendar mb-1 text-center text-sm text-muted" aria-hidden="true">${WEEKDAYS.map((day) => `<span>${day}</span>`).join('')}</div>
+    <ol class="calendar">${gaps}${days.map((date) => dayHtml(date, {
     spent: spentByDay.get(date), isOverspent: overspent.has(date), ...options,
   })).join('')}</ol>`;
 }

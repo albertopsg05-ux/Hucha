@@ -25,10 +25,10 @@ let isWaiting = false;
 function entryHtml({ kind, text, ids }) {
   if (kind === 'transactions') {
     const saved = getState().transactions.filter(({ id }) => ids.includes(id));
-    return `<div><p class="mb-2 text-sm text-muted">Apuntado. Toca para cambiarlo o borrarlo.</p>${transactionList(saved)}</div>`;
+    return `<div class="card"><p class="mb-1 text-sm text-muted">Apuntado. Toca para cambiarlo o borrarlo.</p>${transactionList(saved)}</div>`;
   }
-  if (kind === 'plan') return `<p class="border border-line p-3">${escapeHtml(text)}</p>`;
-  const styles = { user: 'chat-message-user', claude: '', error: 'text-danger' };
+  if (kind === 'plan') return `<p class="card">${escapeHtml(text)}</p>`;
+  const styles = { user: 'chat-message-user', claude: 'card', error: 'card text-danger' };
   return `<p class="chat-message ${styles[kind]}">${escapeHtml(text)}</p>`;
 }
 

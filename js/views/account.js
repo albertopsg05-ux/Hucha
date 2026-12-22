@@ -4,7 +4,7 @@ import { formatMoney, formatMonth } from '../format.js';
 import { currentBalance } from '../logic/budget.js';
 import { monthOf, toISODate } from '../logic/dates.js';
 import { sortByNewest, totalExpenses, totalIncome } from '../logic/summary.js';
-import { bar, emptyMessage, transactionList } from './components.js';
+import { coins, emptyMessage, transactionList } from './components.js';
 
 const LATEST_COUNT = 5;
 
@@ -21,7 +21,7 @@ export function renderAccount() {
   view.querySelector('#goal-status').textContent = missing > 0
     ? `Te faltan ${formatMoney(missing)} para tu meta de ${formatMoney(settings.goalAmount)}.`
     : `Ya tienes los ${formatMoney(settings.goalAmount)} de tu meta.`;
-  view.querySelector('#goal-bar').innerHTML = bar(currentBalance(state), settings.goalAmount);
+  view.querySelector('#goal-coins').innerHTML = coins(currentBalance(state), settings.goalAmount);
   view.querySelector('#month-name').textContent = formatMonth(month);
   view.querySelector('#month-income').textContent = formatMoney(totalIncome(monthTransactions));
   view.querySelector('#month-expenses').textContent = formatMoney(totalExpenses(monthTransactions));

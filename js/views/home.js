@@ -9,7 +9,8 @@ import { fixedIncomes, pendingIncomes } from '../logic/incomes.js';
 import { overspentDays, spendingLimit } from '../logic/spending-limit.js';
 import { groupExpensesByConcept, sortByNewest, totalAmount, totalExpenses } from '../logic/summary.js';
 import { calendarHtml } from './calendar.js';
-import { bar, emptyMessage } from './components.js';
+import { bar, coins, emptyMessage, transactionList } from './components.js';
+import { conceptIcon } from './concept-icons.js';
 import { openTransactionForm } from './transaction-form.js';
 
 const LATEST_COUNT = 3;
@@ -30,7 +31,7 @@ function renderBalance(state) {
   const { goalAmount, goalDate, pendingMoney } = state.settings;
   setText('#home-balance', formatMoney(balance));
   setText('#home-pending', pendingMoney.length > 0 ? `Te deben ${formatMoney(totalAmount(pendingMoney))}` : '');
-  setHtml('#home-goal-bar', bar(balance, goalAmount));
+  setHtml('#home-coins', coins(balance, goalAmount));
   setText('#home-goal', balance >= goalAmount
     ? `Ya tienes los ${formatMoney(goalAmount)} de tu meta.`
     : `Meta: ${formatMoney(goalAmount)} el ${formatDate(goalDate)}`);
@@ -46,55 +47,54 @@ function budgetHtml(state, plan, today) {
     ? `Faltarían ${formatMoney(plan.shortfall)} para la meta.`
     : `${formatMoney(spent)} de ${formatMoney(limit)}`;
   return `
-    <p>${isOverspent ? 'Te has pasado' : 'Te quedan'}${PERIOD_TEXTS[period]}</p>
-    <p class="medium-figure">${formatMoney(Math.abs(remaining))}</p>
-    <div class="text-brand-ink">${bar(spent, limit)}</div>
-    <p class="mt-1 text-muted">${status}</p>`;
+    <span class="flex items-end justify-between gap-3">
+      <span><span class="block text-muted">${isOverspent ? 'Te has pasado' : 'Te quedan'}${PERIOD_TEXTS[period] || ' este mes'}</span>
+      <span class="medium-figure">${formatMoney(Math.abs(remaining))}</span></span>
+      <span class="text-right text-sm text-muted tabular-nums">${status}</span>
+    </span>
+    <span class="text-brand-ink">${bar(spent, limit)}</span>`;
 }
 
-const panelRow = (label, amount) => `
-  <p class="panel-row">
-    <span class="min-w-0 truncate">${label}</span><span class="font-medium whitespace-nowrap tabular-nums">${amount}</span>
-  </p>`;
-
-const upcomingRow = (label, date, amount) => `
-  ${panelRow(label, amount)}<p class="mb-1 text-muted tabular-nums">${formatDate(date)}</p>`;
+const upcomingRow = ({ conceptId, label, date, amount }) => `
+  <div class="list-row">${conceptIcon(conceptId)}
+    <span class="min-w-0 flex-1"><span class="block truncate font-medium">${label}</span><span class="block text-sm text-muted tabular-nums">${formatDate(date)}</span></span>
+    <span class="font-semibold whitespace-nowrap tabular-nums">${amount}</span>
+  </div>`;
 
 function upcomingHtml(state, plan, today) {
   const incomes = pendingIncomes(state, today);
   if (incomes[0]?.date <= today) {
     const { conceptId } = incomes[0];
-    return `<p>${INCOME_QUESTIONS[conceptId]}</p>
-      <button type="button" class="button-primary mt-2 w-full" data-record-income="${conceptId}">Apuntar</button>`;
+    return `<div class="flex items-center gap-3.5">${conceptIcon(conceptId)}<p class="flex-1 font-medium">${INCOME_QUESTIONS[conceptId]}</p>
+      <button type="button" class="button-primary" data-record-income="${conceptId}">Apuntar</button></div>`;
   }
 
   const refuels = (plan?.refuels ?? []).map((date) => ({
-    label: 'Repostar', date, amount: `−${formatMoney(state.settings.refuelCost)}`,
+    conceptId: 'fuel', label: 'Repostar', date, amount: `−${formatMoney(state.settings.refuelCost)}`,
   }));
   const expected = incomes.map(({ conceptId, amount, date }) => ({
-    label: findConcept(conceptId).name, date, amount: `+${formatMoney(amount)}`,
+    conceptId, label: findConcept(conceptId).name, date, amount: `+${formatMoney(amount)}`,
   }));
-  const charges = upcomingCharges(state.settings).map(({ name, amount, date }) => ({
-    label: escapeHtml(name), date, amount: `−${formatMoney(amount)}`,
+  const charges = upcomingCharges(state.settings).map(({ name, amount, date, conceptId }) => ({
+    conceptId, label: escapeHtml(name), date, amount: `−${formatMoney(amount)}`,
   }));
-  return [...expected, ...refuels, ...charges]
+  const rows = [...expected, ...refuels, ...charges]
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, UPCOMING_COUNT)
-    .map(({ label, date, amount }) => upcomingRow(label, date, amount))
-    .join('') || emptyMessage('No hay nada previsto.');
+    .map(upcomingRow)
+    .join('');
+  return `<h2 class="card-title">Próximamente</h2>${rows || emptyMessage('No hay nada previsto.')}`;
 }
 
 function conceptsHtml(monthTransactions) {
-  const rows = groupExpensesByConcept(monthTransactions).slice(0, TOP_CONCEPTS)
-    .map(({ conceptId, total }) => panelRow(escapeHtml(findConcept(conceptId).name), formatMoney(total)));
-  return rows.join('') || emptyMessage('Sin gastos este mes.');
-}
-
-function latestHtml(transactions) {
-  const rows = sortByNewest(transactions).slice(0, LATEST_COUNT).map(({ type, amount, conceptId, note }) => (
-    panelRow(escapeHtml(note || findConcept(conceptId).name), `${type === 'expense' ? '−' : '+'}${formatMoney(amount)}`)
-  ));
-  return rows.join('') || emptyMessage('Pulsa «Añadir».');
+  const groups = groupExpensesByConcept(monthTransactions).slice(0, TOP_CONCEPTS);
+  return groups.map(({ conceptId, total }) => `
+    <span class="concept-row">${conceptIcon(conceptId)}
+      <span class="min-w-0 flex-1">
+        <span class="flex justify-between gap-3"><span class="min-w-0 truncate font-medium">${escapeHtml(findConcept(conceptId).name)}</span><span class="font-semibold whitespace-nowrap tabular-nums">${formatMoney(total)}</span></span>
+        <span class="text-brand-ink">${bar(total, groups[0].total)}</span>
+      </span>
+    </span>`).join('') || emptyMessage('Sin gastos este mes.');
 }
 
 export function renderHome() {
@@ -113,7 +113,7 @@ export function renderHome() {
     month: monthOf(today), transactions: monthTransactions, overspent: overspentDays(state, monthOf(today), today), today,
   }));
   setHtml('#home-concepts', conceptsHtml(monthTransactions));
-  setHtml('#home-latest', latestHtml(state.transactions));
+  setHtml('#home-latest', transactionList(sortByNewest(state.transactions).slice(0, LATEST_COUNT)) || emptyMessage('Pulsa el botón «+» para apuntar el primero.'));
 }
 
 export function startHome() {

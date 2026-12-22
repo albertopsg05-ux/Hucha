@@ -1,24 +1,44 @@
 // Trozos de HTML que comparten varias pantallas.
 import { findConcept } from '../data/store.js';
-import { escapeHtml, formatDate, formatMoney } from '../format.js';
+import { escapeHtml, formatDate, formatLongDate, formatMoney } from '../format.js';
+import { addDays, toISODate } from '../logic/dates.js';
+import { conceptIcon } from './concept-icons.js';
 
 export const emptyMessage = (text) => `<p class="text-muted">${text}</p>`;
 
-export function transactionRow({ id, type, amount, conceptId, date, note }) {
-  const conceptName = findConcept(conceptId).name;
+// "Hoy", "Ayer" o la fecha
+function relativeDate(date, format) {
+  const today = toISODate(new Date());
+  if (date === today) return 'Hoy';
+  return date === addDays(today, -1) ? 'Ayer' : format(date);
+}
+
+function rowHtml({ id, type, amount, conceptId, note }, details) {
   const sign = type === 'expense' ? '−' : '+';
-  const details = note ? `${conceptName}, ${formatDate(date)}` : formatDate(date);
   return `
     <button type="button" class="list-row" data-transaction-id="${id}">
-      <span class="min-w-0">
-        <span class="block truncate">${escapeHtml(note || conceptName)}</span>
+      ${conceptIcon(conceptId)}
+      <span class="min-w-0 flex-1">
+        <span class="block truncate font-medium">${escapeHtml(note || findConcept(conceptId).name)}</span>
         <span class="block truncate text-sm text-muted">${escapeHtml(details)}</span>
       </span>
-      <span class="font-medium whitespace-nowrap tabular-nums">${sign}${formatMoney(amount)}</span>
+      <span class="font-semibold whitespace-nowrap tabular-nums">${sign}${formatMoney(amount)}</span>
     </button>`;
 }
 
-export const transactionList = (transactions) => transactions.map(transactionRow).join('');
+export const transactionList = (transactions) => transactions.map((transaction) => {
+  const date = relativeDate(transaction.date, formatDate);
+  return rowHtml(transaction, transaction.note ? `${findConcept(transaction.conceptId).name}, ${date.toLowerCase()}` : date);
+}).join('');
+
+// Movimientos ya ordenados, con un título para cada día
+export function transactionsByDay(transactions) {
+  const days = Map.groupBy(transactions, ({ date }) => date);
+  return [...days].map(([date, items]) => `
+    <h3 class="day-title">${relativeDate(date, formatLongDate)}</h3>${items.map((item) => (
+    rowHtml(item, item.note ? findConcept(item.conceptId).name : (item.type === 'expense' ? 'Gasto' : 'Ingreso'))
+  )).join('')}`).join('');
+}
 
 // Barra de proporción. Es decorativa: la cifra siempre aparece escrita al lado.
 export function bar(value, max) {
@@ -26,4 +46,19 @@ export function bar(value, max) {
   // Es un SVG porque la política de seguridad no admite atributos style
   return `
     <svg class="bar" aria-hidden="true"><rect width="${percentage}%" height="100%" rx="4" fill="currentColor"/></svg>`;
+}
+
+const STACKS = 7;
+const COINS = (STACKS * (STACKS + 1)) / 2;
+
+// La meta dibujada como el logo: pilas de monedas que se llenan al ahorrar. La última es dorada.
+export function coins(value, max) {
+  const filled = max > 0 ? Math.round(COINS * Math.min(1, Math.max(0, value / max))) : COINS;
+  const heights = Array.from({ length: STACKS }, (_, stack) => stack + 1);
+  const all = heights.flatMap((height, stack) => Array.from({ length: height }, (_, level) => ({ stack, level })));
+  return `
+    <svg class="coins" viewBox="0 0 123 68" aria-hidden="true">${all.map(({ stack, level }, index) => {
+    const style = index >= filled ? 'coin-empty' : (index === filled - 1 ? 'coin-last' : 'coin');
+    return `<rect class="${style}" x="${stack * 18}" y="${60 - level * 10}" width="15" height="7.5" rx="3.7"/>`;
+  }).join('')}</svg>`;
 }

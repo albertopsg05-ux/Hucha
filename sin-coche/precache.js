@@ -1,7 +1,7 @@
 // Generado con «npm run build». No se edita a mano.
 self.PRECACHE = {
   "cachePrefix": "sin-coche-hucha-",
-  "version": "4317b439db30",
+  "version": "57f9841f60ed",
   "files": [
     "./",
     "../assets/fonts/archivo.woff2",
@@ -40,6 +40,7 @@ self.PRECACHE = {
     "../js/views/calendar.js",
     "../js/views/components.js",
     "../js/views/concept-form.js",
+    "../js/views/concept-icons.js",
     "../js/views/concepts.js",
     "../js/views/fixed-form.js",
     "../js/views/home.js",

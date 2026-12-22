@@ -49,8 +49,8 @@ function forecastText(state, today) {
 function monthsHtml(months) {
   const highest = Math.max(...months.map(({ total }) => total));
   return months.map(({ month, total }) => `
-    <div class="pb-2">
-      <p class="flex justify-between gap-3 text-sm"><span>${formatMonth(month)}</span><span class="font-medium tabular-nums">${formatMoney(total)}</span></p>
+    <div class="pb-3 last:pb-0">
+      <p class="flex justify-between gap-3"><span>${formatMonth(month)}</span><span class="font-medium tabular-nums">${formatMoney(total)}</span></p>
       <div class="text-brand-ink">${bar(total, highest)}</div>
     </div>`).join('');
 }
@@ -63,7 +63,7 @@ export function renderProfile() {
 
   document.querySelectorAll('[data-avatar="saved"]').forEach((avatar) => paintAvatar(avatar, profile));
   setText('#profile-name', profile.name || 'Tu perfil');
-  setText('#profile-since', `Con Hucha desde ${formatMonth(monthOf(settings.startDate)).toLowerCase()}`);
+  setText('#profile-since', `Desde ${formatMonth(monthOf(settings.startDate)).toLowerCase()}`);
   setText('#edit-profile', profile.name ? 'Editar' : 'Poner nombre');
   setText('#profile-saved-label', saved < 0 ? 'Tu saldo ha bajado' : 'Has ahorrado');
   setText('#profile-saved', formatMoney(Math.abs(saved)));

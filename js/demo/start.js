@@ -55,10 +55,10 @@ function addDemoButton() {
   const button = document.createElement('button');
   button.type = 'button';
   button.id = 'demo-options';
-  button.className = 'text-button text-sm';
+  button.className = 'button button-small';
   button.textContent = 'Demo';
   button.addEventListener('click', () => dialog.showModal());
-  document.querySelector('#add-transaction').before(button);
+  document.querySelector('#home-date').after(button);
 }
 
 export async function startDemo() {

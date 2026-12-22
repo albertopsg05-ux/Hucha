@@ -77,7 +77,7 @@ function renderExamples(isWaiting = false) {
 // Cambia el cuadro de texto por los ejemplos
 export function startExamples() {
   panel.id = 'chat-examples';
-  panel.className = 'grid justify-items-start gap-2 border-t border-line py-3';
+  panel.className = 'grid justify-items-start gap-2 py-3';
   chatForm.hidden = true;
   chatForm.after(panel);
   // Aquí no hay ninguna clave que quitar

@@ -4,6 +4,7 @@ import { escapeHtml, formatMoney, formatMonth } from '../format.js';
 import { monthOf, toISODate } from '../logic/dates.js';
 import { groupByMonth, groupExpensesByConcept, totalExpenses } from '../logic/summary.js';
 import { bar, emptyMessage, transactionList } from './components.js';
+import { conceptIcon } from './concept-icons.js';
 
 const ALL_MONTHS = 'all';
 
@@ -32,11 +33,12 @@ function conceptRow({ conceptId, total }, periodTotal) {
   const percentage = Math.round((total / periodTotal) * 100);
   return `
     <button type="button" class="concept-row" data-concept-id="${conceptId}">
-      <span class="flex justify-between gap-3">
+      ${conceptIcon(conceptId)}
+      <span class="min-w-0 flex-1"><span class="flex justify-between gap-3">
         <span class="min-w-0 truncate font-medium">${escapeHtml(findConcept(conceptId).name)}</span>
-        <span class="whitespace-nowrap tabular-nums"><span class="text-muted">${percentage} %</span> <span class="ml-2 font-medium">${formatMoney(total)}</span></span>
+        <span class="whitespace-nowrap tabular-nums"><span class="text-muted">${percentage} %</span> <span class="ml-2 font-semibold">${formatMoney(total)}</span></span>
       </span>
-      <span class="text-brand-ink">${bar(total, periodTotal)}</span>
+      <span class="text-brand-ink">${bar(total, periodTotal)}</span></span>
     </button>`;
 }
 

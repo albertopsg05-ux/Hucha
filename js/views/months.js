@@ -5,7 +5,7 @@ import { addMonths, monthOf, toISODate } from '../logic/dates.js';
 import { sortByNewest, totalExpenses, totalIncome } from '../logic/summary.js';
 import { overspentDays } from '../logic/spending-limit.js';
 import { calendarHtml } from './calendar.js';
-import { emptyMessage, transactionList } from './components.js';
+import { emptyMessage, transactionsByDay } from './components.js';
 
 // Meses anteriores al actual que se pueden ver. Los datos más antiguos se conservan.
 const PREVIOUS_MONTHS = 3;
@@ -22,9 +22,9 @@ let selectedDate = null;
 
 function renderList(monthTransactions) {
   const items = selectedDate ? monthTransactions.filter(({ date }) => date === selectedDate) : monthTransactions;
-  view.querySelector('#month-list-title').textContent = selectedDate ? formatLongDate(selectedDate) : 'Todo el mes';
+  view.querySelector('#month-list-title').textContent = selectedDate ? formatLongDate(selectedDate) : 'Movimientos';
   view.querySelector('#clear-date').hidden = selectedDate === null;
-  list.innerHTML = transactionList(sortByNewest(items))
+  list.innerHTML = transactionsByDay(sortByNewest(items))
     || emptyMessage(selectedDate ? 'Ese día no hay movimientos.' : 'Este mes no hay movimientos.');
 }
 
