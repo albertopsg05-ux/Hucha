@@ -8,7 +8,7 @@ Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes.
 
 [![Ver el vídeo de presentación de Hucha](presentacion/hucha-portada.jpg)](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)
 
-- **[Vídeo de presentación](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)**: todas las funciones y cómo instalarla, en dos minutos.
+- **[Vídeo de presentación](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)**: todas las funciones, la versión sin Claude y cómo instalarla, en dos minutos y medio.
 - **[Entorno de pruebas](https://albertopsg05-ux.github.io/Hucha/demo/)**: la app con datos inventados, sin instalar nada.
 
 ## Versiones
