@@ -1,0 +1,114 @@
+// Estado de la app en memoria. Cada cambio se guarda primero en la base de datos
+// y después se avisa a las pantallas para que se vuelvan a dibujar.
+import { getAll, put, remove, replaceData } from './database.js';
+import { DEFAULT_CONCEPTS } from './default-concepts.js';
+
+// La clave y el crédito se guardan aparte de los ajustes para que no acaben en una copia de seguridad
+const SETTINGS_ID = 'main';
+const API_KEY_ID = 'claude-api-key';
+const CREDIT_ID = 'claude-credit';
+
+// Valores para los ajustes guardados antes de que existieran estos campos
+const SETTINGS_DEFAULTS = { claudeMonthlyCost: 150, monthBudgets: {} };
+
+// credit: { balance, spent, replies }, con los importes en millonésimas de dólar
+const state = { transactions: [], concepts: DEFAULT_CONCEPTS, settings: null, apiKey: null, credit: null };
+const listeners = [];
+
+export const getState = () => state;
+
+export const findConcept = (id) => state.concepts.find((concept) => concept.id === id);
+
+export const onChange = (listener) => listeners.push(listener);
+
+const notify = () => listeners.forEach((listener) => listener());
+
+const replaceById = (items, item) => [...items.filter(({ id }) => id !== item.id), item];
+
+export async function loadState() {
+  const [transactions, customConcepts, records] = await Promise.all([
+    getAll('transactions'),
+    getAll('concepts'),
+    getAll('settings'),
+  ]);
+  state.transactions = transactions;
+  state.concepts = [...DEFAULT_CONCEPTS, ...customConcepts];
+  const settings = records.find(({ id }) => id === SETTINGS_ID);
+  state.settings = settings ? { ...SETTINGS_DEFAULTS, ...settings } : null;
+  state.apiKey = records.find(({ id }) => id === API_KEY_ID)?.value ?? null;
+  state.credit = records.find(({ id }) => id === CREDIT_ID) ?? null;
+}
+
+export async function saveTransaction(transaction) {
+  await put('transactions', transaction);
+  state.transactions = replaceById(state.transactions, transaction);
+  notify();
+}
+
+export async function deleteTransaction(id) {
+  await remove('transactions', id);
+  state.transactions = state.transactions.filter((transaction) => transaction.id !== id);
+  notify();
+}
+
+export async function saveConcept(concept) {
+  await put('concepts', concept);
+  state.concepts = replaceById(state.concepts, concept);
+  notify();
+}
+
+export async function deleteConcept(id) {
+  await remove('concepts', id);
+  state.concepts = state.concepts.filter((concept) => concept.id !== id);
+  notify();
+}
+
+export async function saveSettings(settings) {
+  const saved = { ...SETTINGS_DEFAULTS, ...settings, id: SETTINGS_ID };
+  await put('settings', saved);
+  state.settings = saved;
+  notify();
+}
+
+// Un importe null devuelve el mes al reparto automático
+export function saveMonthBudget(month, amount) {
+  const monthBudgets = { ...state.settings.monthBudgets };
+  if (amount === null) delete monthBudgets[month];
+  else monthBudgets[month] = amount;
+  return saveSettings({ ...state.settings, monthBudgets });
+}
+
+export async function saveApiKey(value) {
+  await put('settings', { id: API_KEY_ID, value });
+  state.apiKey = value;
+  notify();
+}
+
+export async function deleteApiKey() {
+  await remove('settings', API_KEY_ID);
+  state.apiKey = null;
+  notify();
+}
+
+async function saveCredit(credit) {
+  const saved = { ...credit, id: CREDIT_ID };
+  await put('settings', saved);
+  state.credit = saved;
+  notify();
+}
+
+// El saldo se copia de la web de Anthropic, porque la API no permite consultarlo
+export const setCreditBalance = (balance) => saveCredit({ balance, spent: 0, replies: 0 });
+
+export async function addCreditUse(cost) {
+  if (!state.credit) return;
+  const { balance, spent, replies } = state.credit;
+  await saveCredit({ balance, spent: spent + cost, replies: replies + 1 });
+}
+
+export async function restoreData({ settings, concepts, transactions }) {
+  const savedSettings = { ...settings, id: SETTINGS_ID };
+  await replaceData({ settings: savedSettings, concepts, transactions });
+  Object.assign(state, { settings: savedSettings, concepts: [...DEFAULT_CONCEPTS, ...concepts], transactions });
+  notify();
+}

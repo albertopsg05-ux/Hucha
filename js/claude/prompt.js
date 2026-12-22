@@ -1,0 +1,57 @@
+// Lo que Claude necesita saber: cómo comportarse y cómo están las cuentas.
+import { getState } from '../data/store.js';
+import { calculateBudget, currentBalance, pendingPayMonths } from '../logic/budget.js';
+import { groupByMonth, groupExpensesByConcept, sortByNewest } from '../logic/summary.js';
+
+const RECENT_TRANSACTIONS = 30;
+
+export const SYSTEM_PROMPT = `Eres Claude, integrado en «Hucha», la app personal de finanzas de quien te escribe. Le ayudas a llegar a su meta de ahorro apuntando lo que gasta o ingresa y ajustando su plan mensual.
+
+Cómo funciona la app:
+- El presupuesto de un mes es lo que puede gastar sin contar combustible ni Claude, que tienen dinero apartado.
+- La app reparte lo disponible entre los meses y lo recalcula tras cada movimiento. Los meses fijados mantienen su importe y los demás se adaptan.
+- Cada mensaje trae los datos actuales de la app en <datos>. Los últimos son los que valen.
+
+Reglas:
+- Responde en español, tuteando, breve y con cifras concretas en euros. Texto plano, sin Markdown.
+- Si cuenta un gasto o un ingreso ya hecho, apúntalo con add_transactions sin pedir confirmación. Si falta el importe, pregúntalo.
+- No apuntes dos veces algo que ya esté en los datos. Si dudas, pregunta.
+- No apuntes dinero que todavía no ha recibido o gastado.
+- Si pide ajustar un mes o anuncia uno especial, usa set_month_budget solo en los meses necesarios. Si entonces falta dinero para la meta, dilo y propón cómo compensarlo.
+- Si pregunta si puede permitirse algo, di primero sí o no, y después cómo quedaría el mes.
+- No puedes editar ni borrar movimientos ni cambiar los ajustes. Para eso, dile que toque el movimiento o que abra Ajustes desde Cuenta.
+- Di que has cambiado algo solo si la herramienta ha respondido bien.
+- Sé sincero sin regañar. No des consejos de inversión.`;
+
+const euros = (cents) => cents / 100;
+
+export function buildSnapshot(today) {
+  const state = getState();
+  const { settings, transactions, concepts } = state;
+  const plan = calculateBudget(state, today);
+  const nameOf = (id) => concepts.find((concept) => concept.id === id).name;
+
+  return JSON.stringify({
+    hoy: today,
+    primera_fecha_permitida: settings.startDate,
+    saldo: euros(currentBalance(state)),
+    meta: { importe: euros(settings.goalAmount), fecha: settings.goalDate },
+    paga: { importe: euros(settings.monthlyPay), dia: settings.payDay, meses_pendientes: pendingPayMonths(state, today) },
+    plan: plan && {
+      mes_actual: { mes: plan.month, presupuesto: euros(plan.budget), gastado: euros(plan.spent), queda: euros(plan.remaining), fijado: plan.isFixed },
+      proximos_meses: plan.upcomingMonths.map(({ month, amount, isFixed }) => ({ mes: month, presupuesto: euros(amount), fijado: isFixed })),
+      falta_para_la_meta: euros(plan.shortfall),
+      apartado_combustible: euros(plan.fuelReserve),
+      proximo_repostaje: plan.refuels[0] ?? null,
+      apartado_claude: euros(plan.claudeReserve),
+    },
+    conceptos: concepts.map(({ id, name, type }) => ({ id, nombre: name, tipo: type })),
+    gastos_por_mes: groupByMonth(transactions).map(({ month, transactions: items }) => ({
+      mes: month,
+      conceptos: Object.fromEntries(groupExpensesByConcept(items).map(({ conceptId, total }) => [nameOf(conceptId), euros(total)])),
+    })),
+    ultimos_movimientos: sortByNewest(transactions).slice(0, RECENT_TRANSACTIONS).map(({ type, amount, conceptId, date, note }) => ({
+      tipo: type, importe: euros(amount), concepto: nameOf(conceptId), fecha: date, nota: note,
+    })),
+  });
+}

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover permite usar las zonas seguras del iPhone (notch y barra inferior) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1d21" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Gastos, ingresos y presupuesto del mes">
+  <title>Hucha</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icons/icon-192.png">
+  <!-- Icono de la pantalla de inicio del iPhone -->
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body class="flex h-dvh flex-col bg-surface text-ink">
+
+  <main class="flex-1 overflow-y-auto">
+
+    <!-- Inicio: resumen de todos los apartados -->
+    <section data-view="home" class="pt-safe" hidden>
+      <div class="mx-auto max-w-6xl px-4 pt-3 pb-6">
+        <div class="flex items-center justify-between gap-3">
+          <h1 id="home-date" class="text-lg font-semibold"></h1>
+          <a href="#settings" class="text-button">Ajustes</a>
+        </div>
+        <div class="home-grid mt-2">
+
+          <a href="#account" class="panel panel-solid area-account">
+            <h2>Tienes en la cuenta</h2>
+            <p id="home-balance" class="big-figure"></p>
+            <div id="home-goal-bar"></div>
+            <p id="home-goal" class="mt-2 text-sm"></p>
+          </a>
+
+          <a href="#budget" class="panel area-budget">
+            <h2 class="panel-title">Presupuesto</h2>
+            <div id="home-budget" class="panel-body"></div>
+          </a>
+
+          <article class="panel area-upcoming">
+            <h2 class="panel-title">Próximamente</h2>
+            <div id="home-upcoming" class="panel-body"></div>
+          </article>
+
+          <a href="#months" class="panel area-months">
+            <h2 class="panel-title"><span id="home-month"></span><span id="home-month-total" class="tabular-nums"></span></h2>
+            <div id="home-calendar" class="panel-body"></div>
+          </a>
+
+          <a href="#concepts" class="panel area-concepts">
+            <h2 class="panel-title">Conceptos</h2>
+            <div id="home-concepts" class="panel-body"></div>
+          </a>
+
+          <article class="panel area-latest">
+            <h2 class="panel-title">Últimos movimientos</h2>
+            <div id="home-latest" class="panel-body"></div>
+          </article>
+
+          <a href="#claude" class="panel area-claude">
+            <h2 class="panel-title">Claude</h2>
+            <div id="home-claude" class="panel-body"></div>
+          </a>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Módulo Cuenta -->
+    <section data-view="account" hidden>
+      <header class="bg-brand pt-safe text-on-brand">
+        <div class="page pb-8">
+          <div class="flex items-center justify-between">
+            <h1 class="page-title">Cuenta</h1>
+            <a href="#settings" class="text-button">Ajustes</a>
+          </div>
+          <p class="mt-4">Tienes en la cuenta</p>
+          <p id="balance" class="big-figure"></p>
+          <div id="goal-bar"></div>
+          <p id="goal-status" class="mt-2"></p>
+        </div>
+      </header>
+      <div class="page pb-10">
+        <h2 id="month-name" class="text-xl font-semibold"></h2>
+        <dl class="mt-3 grid grid-cols-2 gap-4">
+          <div><dt class="text-muted">Gastos</dt><dd id="month-expenses" class="text-2xl font-medium tabular-nums"></dd></div>
+          <div><dt class="text-muted">Ingresos</dt><dd id="month-income" class="text-2xl font-medium tabular-nums"></dd></div>
+        </dl>
+        <h2 class="section-title mb-3">Últimos movimientos</h2>
+        <div id="latest-transactions"></div>
+      </div>
+    </section>
+
+    <!-- Módulo Meses -->
+    <section data-view="months" hidden>
+      <header class="bg-brand pt-safe text-on-brand"><h1 class="page-heading">Gastos por meses</h1></header>
+      <div class="page pb-10">
+        <p class="mt-2 mb-5 text-muted">Toca un mes para ver sus movimientos.</p>
+        <div id="months-list"></div>
+      </div>
+    </section>
+
+    <!-- Módulo Presupuesto -->
+    <section data-view="budget" hidden>
+      <header class="bg-brand pt-safe text-on-brand"><h1 class="page-heading">Presupuesto</h1></header>
+      <div class="page pb-10">
+        <div id="budget-content"></div>
+      </div>
+    </section>
+
+    <!-- Módulo Conceptos -->
+    <section data-view="concepts" hidden>
+      <header class="bg-brand pt-safe text-on-brand"><h1 class="page-heading">Gastos por concepto</h1></header>
+      <div class="page pb-10">
+        <label class="field mt-4">Periodo<select id="concepts-period" class="input"></select></label>
+        <p class="mt-5">Has gastado</p>
+        <p id="concepts-total" class="big-figure"></p>
+        <div id="concepts-list" class="mt-4"></div>
+
+        <h2 class="section-title">Tus conceptos</h2>
+        <ul id="custom-concepts" class="mt-3"></ul>
+        <form id="concept-form" class="mt-3" novalidate>
+          <label class="field" for="concept-name">Nuevo concepto</label>
+          <div class="mt-1 flex gap-3">
+            <input id="concept-name" name="name" class="input" maxlength="30" autocomplete="off">
+            <button class="button">Crear</button>
+          </div>
+          <p role="alert" class="mt-2 text-danger"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- Módulo Claude -->
+    <section data-view="claude" class="flex min-h-full flex-col" hidden>
+      <header class="bg-brand pt-safe text-on-brand"><h1 class="page-heading">Claude</h1></header>
+      <div class="page pb-10" id="claude-setup">
+        <p>Cuéntame en qué gastas y lo apunto. También puedo ajustar tu plan de cada mes.</p>
+        <ol class="mt-5 list-decimal space-y-2 pl-5">
+          <li>Entra en <a class="underline underline-offset-4" href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a> y crea una cuenta.</li>
+          <li>Compra saldo en la página de facturación. El mínimo son 5 $.</li>
+          <li>Crea una clave de API, cópiala y pégala aquí.</li>
+        </ol>
+        <form id="api-key-form" class="mt-6 grid gap-3" novalidate>
+          <label class="field">Clave de API<input name="apiKey" class="input" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+          <p role="alert" class="text-danger"></p>
+          <button class="button-primary">Guardar clave</button>
+        </form>
+        <p class="mt-5 text-muted">La clave se guarda solo en este dispositivo. Cuando me escribes, tu mensaje y el resumen de tus cuentas se envían a Anthropic para poder responderte.</p>
+      </div>
+      <div class="mx-auto flex w-full max-w-xl flex-1 flex-col px-5 pt-5" id="claude-chat">
+        <div class="flex items-center justify-between gap-3 border-b border-line pb-3">
+          <p id="credit-status"></p>
+          <button type="button" class="text-button whitespace-nowrap" id="edit-credit"></button>
+        </div>
+        <div class="mt-1 flex justify-between gap-5 text-sm">
+          <button type="button" class="text-button" id="new-conversation">Empezar de nuevo</button>
+          <button type="button" class="text-button" id="delete-api-key">Quitar clave</button>
+        </div>
+        <div id="chat-log" class="flex-1 space-y-4 py-5" aria-live="polite"></div>
+        <form id="chat-form" class="sticky bottom-0 flex items-end gap-3 bg-surface py-3">
+          <textarea name="message" class="input h-12 resize-none py-3" rows="1" aria-label="Mensaje para Claude" placeholder="Ayer 12 € cenando"></textarea>
+          <button class="button-primary">Enviar</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Ajustes -->
+    <section data-view="settings" class="pt-safe" hidden>
+      <div class="page pb-10">
+        <h1 class="page-title">Ajustes</h1>
+        <p id="settings-intro" class="mt-2">Rellena estos datos para empezar. Se guardan solo en este dispositivo.</p>
+        <form id="settings-form" class="mt-5 grid gap-5" novalidate>
+          <label class="field">Saldo actual de la cuenta (€)
+            <input name="balance" class="input" inputmode="text" autocomplete="off">
+          </label>
+          <div class="grid grid-cols-2 gap-4">
+            <label class="field">Meta de ahorro (€)<input name="goalAmount" class="input" inputmode="decimal" autocomplete="off"></label>
+            <label class="field">Fecha de la meta<input name="goalDate" class="input" type="date"></label>
+            <label class="field">Paga mensual (€)<input name="monthlyPay" class="input" inputmode="decimal" autocomplete="off"></label>
+            <label class="field">Día de la paga<input name="payDay" class="input" inputmode="numeric" autocomplete="off" value="1"></label>
+            <label class="field">Coste de repostar (€)<input name="refuelCost" class="input" inputmode="decimal" autocomplete="off"></label>
+            <label class="field">Días entre repostajes<input name="refuelEveryDays" class="input" inputmode="numeric" autocomplete="off" value="45"></label>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <label class="field">Último repostaje (opcional)<input name="lastRefuelDate" class="input" type="date"></label>
+            <label class="field">Claude, al mes (€)<input name="claudeMonthlyCost" class="input" inputmode="decimal" autocomplete="off" value="1,50"></label>
+          </div>
+          <p role="alert" class="text-danger"></p>
+          <button class="button-primary">Guardar</button>
+        </form>
+
+        <h2 class="section-title">Copia de seguridad</h2>
+        <p class="mt-2 text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud. Si pierdes el móvil o borras la app, podrás recuperarlos. La clave de API no se incluye.</p>
+        <div class="mt-4 flex flex-wrap gap-3">
+          <button type="button" id="export-backup" class="button">Guardar copia</button>
+          <label class="button flex cursor-pointer items-center">Restaurar copia<input type="file" id="import-backup" class="sr-only" accept=".json,application/json"></label>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <a href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener" class="underline underline-offset-4">Recargar el crédito de la API de Claude</a>
+    </footer>
+
+  </main>
+
+  <div class="relative">
+    <button type="button" id="add-transaction" class="button-primary absolute right-5 bottom-4 px-6 shadow-lg" hidden>Añadir</button>
+    <p id="notice" role="status" class="absolute inset-x-5 bottom-20 bg-ink p-4 text-surface" hidden></p>
+  </div>
+
+  <nav class="border-t border-line bg-surface pb-safe md:order-first md:border-t-0 md:border-b" aria-label="Principal" hidden>
+    <div class="mx-auto grid max-w-3xl grid-cols-5 md:grid-cols-6">
+      <a href="#home" class="nav-link" data-nav>Inicio</a>
+      <!-- En el móvil no caben seis: a Cuenta se entra desde Inicio -->
+      <a href="#account" class="nav-link max-md:hidden" data-nav>Cuenta</a>
+      <a href="#months" class="nav-link" data-nav>Meses</a>
+      <a href="#budget" class="nav-link" data-nav>Presupuesto</a>
+      <a href="#concepts" class="nav-link" data-nav>Conceptos</a>
+      <a href="#claude" class="nav-link" data-nav>Claude</a>
+    </div>
+  </nav>
+
+  <dialog id="transaction-dialog" class="sheet" aria-labelledby="transaction-title">
+    <form class="grid gap-5" novalidate>
+      <h2 id="transaction-title" class="text-xl font-semibold"></h2>
+      <fieldset class="flex gap-2">
+        <legend class="sr-only">Tipo</legend>
+        <label class="chip"><input type="radio" name="type" value="expense" class="sr-only">Gasto</label>
+        <label class="chip"><input type="radio" name="type" value="income" class="sr-only">Ingreso</label>
+      </fieldset>
+      <label class="field">Importe (€)
+        <input name="amount" class="input h-16 text-3xl" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </label>
+      <fieldset>
+        <legend class="mb-2">Concepto</legend>
+        <div id="concept-options" class="flex flex-wrap gap-2"></div>
+      </fieldset>
+      <label class="field">Fecha<input name="date" class="input" type="date"></label>
+      <label class="field">Nota (opcional)<input name="note" class="input" maxlength="80" autocomplete="off"></label>
+      <p role="alert" class="text-danger"></p>
+      <div class="flex items-center gap-3">
+        <button type="button" id="delete-transaction" class="text-button mr-auto">Borrar</button>
+        <button type="button" id="cancel-transaction" class="button ml-auto">Cancelar</button>
+        <button class="button-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="month-budget-dialog" class="sheet" aria-labelledby="month-budget-title">
+    <form class="grid gap-5" novalidate>
+      <h2 id="month-budget-title" class="text-xl font-semibold"></h2>
+      <label class="field">Para gastar ese mes (€)
+        <input name="amount" class="input h-16 text-3xl" inputmode="decimal" autocomplete="off" placeholder="Automático">
+      </label>
+      <p class="text-muted">Los demás meses se reajustan solos. Déjalo vacío para que lo calcule la app.</p>
+      <p role="alert" class="text-danger"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="cancel-month-budget" class="button">Cancelar</button>
+        <button class="button-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="credit-dialog" class="sheet" aria-labelledby="credit-title">
+    <form class="grid gap-5" novalidate>
+      <h2 id="credit-title" class="text-xl font-semibold">Crédito de la API</h2>
+      <p>Copia el saldo que aparece en <a class="underline underline-offset-4" href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener">la página de facturación de Anthropic</a>. Hazlo también cada vez que recargues.</p>
+      <label class="field">Saldo actual ($)
+        <input name="balance" class="input h-16 text-3xl" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </label>
+      <p role="alert" class="text-danger"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="cancel-credit" class="button">Cancelar</button>
+        <button class="button-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+</body>
+</html>

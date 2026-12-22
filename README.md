@@ -1,0 +1,44 @@
+# Hucha
+
+PWA personal para llevar mis gastos desde el iPhone. Los datos se guardan solo en el dispositivo.
+Incluye un chat con Claude que apunta gastos y ajusta el plan: necesita internet y una clave de API propia.
+Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes. La copia no lleva la clave.
+
+## Tecnologías
+
+HTML, Tailwind CSS (compilado con su CLI) y JavaScript sin frameworks.
+
+## Puesta en marcha
+
+1. Abre la carpeta en VS Code y sirve `index.html` con la extensión Live Server.
+   Abrirlo con doble clic no funciona: los módulos de JavaScript necesitan un servidor.
+2. Solo si vas a cambiar estilos: `npm install` y después `npm run css:watch`.
+3. Para comprobar los cálculos: `npm test`.
+4. Para actualizar el SDK de Anthropic: `npm update @anthropic-ai/sdk` y después `npm run vendor`.
+
+## Publicar cambios
+
+La app está en GitHub Pages, que publica la rama `main`.
+
+1. `npm install` la primera vez y `npm run build` siempre: compila los estilos y actualiza `precache.js`.
+2. `npm test`: avisa si falta el paso anterior.
+3. Commit y push. En el iPhone, abre la app, ciérrala del todo y vuelve a abrirla para ver la versión nueva.
+
+Nunca se suben copias de seguridad ni la clave de API.
+
+## Estructura
+
+- `index.html`: pantallas de la app.
+- `css/input.css`: estilos que se editan. `css/styles.css` se genera, no se toca a mano.
+- `js/data/`: guardar y leer los datos (IndexedDB), copia de seguridad y conceptos de serie.
+- `js/logic/`: cálculos, sin tocar la pantalla. Son los que tienen pruebas.
+- `js/claude/`: conversación con Claude, sus instrucciones, lo que puede hacer en la app y lo que cuesta cada respuesta.
+- `js/vendor/`: SDK oficial de Anthropic (licencia Apache 2.0) en un solo archivo. Se genera desde `build/anthropic.js`, no se toca a mano.
+- `js/views/`: un archivo por pantalla, más el formulario y los trozos comunes.
+- `js/app.js` arranca la app, `js/router.js` cambia de pantalla y `js/format.js` da formato a los textos.
+- `manifest.webmanifest`: nombre e iconos al instalarla. `sw.js`: uso sin conexión, con la lista de `precache.js` (se genera).
+- `js/offline.js`: activa `sw.js`, solo en la web publicada (https), no con Live Server.
+- `assets/icons/`: iconos de la app.
+- `assets/fonts/`: tipografía Archivo, con su licencia (OFL 1.1).
+- `tests/`: pruebas de los cálculos, con cifras inventadas.
+- `docs/`: decisiones e ideas.

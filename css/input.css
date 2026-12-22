@@ -1,0 +1,258 @@
+@import "tailwindcss" source(none);
+
+/* Archivos donde Tailwind busca las clases que usamos */
+@source "../index.html";
+@source "../js";
+@source not "../js/vendor";
+
+/* Archivo va incluida en la app para que funcione sin conexión */
+@font-face {
+  font-family: "Archivo";
+  src: url("../assets/fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+/* Colores de la app: cada uno genera sus clases (bg-surface, text-ink...) */
+@theme {
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --color-surface: #ffffff;
+  --color-band: #e6e9ed;
+  --color-ink: #15181c;
+  --color-muted: #565d66;
+  --color-line: #d3d8de;
+  --color-danger: #b3261e;
+  /* Azul: el color de la app. Dorado: solo para los botones de acción. */
+  --color-brand: #1f5fae;
+  --color-on-brand: #ffffff;
+  --color-brand-ink: #1f5fae;
+  --color-action: #d4a72c;
+  --color-on-action: #15181c;
+}
+
+/* En modo oscuro cambian los valores, no las clases del HTML */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-surface: #1a1d21;
+    --color-band: #30353b;
+    --color-ink: #f1f3f5;
+    --color-muted: #adb4bc;
+    --color-line: #3b4148;
+    --color-danger: #ff9a8f;
+    /* El azul de fondo no cambia; el de textos y barras se aclara para que se lea */
+    --color-brand-ink: #7db3f2;
+    --color-action: #d9b04a;
+  }
+}
+
+/* Zonas seguras del iPhone */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@layer components {
+  /* Estructura de las pantallas */
+  .page {
+    @apply mx-auto max-w-xl px-5 pt-5;
+  }
+
+  .page-title {
+    @apply text-2xl font-semibold;
+  }
+
+  .section-title {
+    @apply mt-10 text-xl font-semibold;
+  }
+
+  /* Cifras anchas, como el valor impreso en un billete */
+  .big-figure,
+  .medium-figure {
+    @apply font-semibold tabular-nums;
+    font-stretch: 125%;
+  }
+
+  .big-figure {
+    @apply my-1 text-[clamp(2.25rem,11vw,3rem)] leading-tight;
+  }
+
+  .medium-figure {
+    @apply text-3xl leading-tight;
+  }
+
+  .page-heading {
+    @apply mx-auto max-w-xl px-5 py-4 text-2xl font-semibold;
+  }
+
+  /* La barra toma el color del texto que la rodea */
+  .bar {
+    @apply mt-2 block h-2 w-full overflow-hidden rounded-full;
+    background: color-mix(in srgb, currentColor 18%, transparent);
+  }
+
+  /* El hueco de abajo deja sitio al botón «Añadir», que en Claude y Ajustes no está */
+  .page-footer {
+    @apply mx-auto max-w-xl px-5 pb-24 text-center text-sm text-muted;
+  }
+
+  main:has(:is([data-view="claude"], [data-view="settings"]):not([hidden])) .page-footer {
+    @apply pt-2 pb-4;
+  }
+
+  /* Paneles de Inicio */
+  .home-grid {
+    @apply grid gap-3;
+    grid-template-areas: "account" "budget" "upcoming" "months" "concepts" "latest" "claude";
+  }
+
+  .area-account { grid-area: account; }
+  .area-budget { grid-area: budget; }
+  .area-upcoming { grid-area: upcoming; }
+  .area-months { grid-area: months; }
+  .area-concepts { grid-area: concepts; }
+  .area-latest { grid-area: latest; }
+  .area-claude { grid-area: claude; }
+
+  @media (width >= 48rem) {
+    .home-grid {
+      @apply grid-cols-2 gap-4;
+      grid-template-areas: "account account" "budget upcoming" "months months" "concepts latest" "claude latest";
+    }
+  }
+
+  @media (width >= 64rem) {
+    .home-grid {
+      grid-template-columns: 1fr 1fr 1.6fr;
+      grid-template-areas: "account account months" "budget upcoming months" "concepts latest months" "concepts latest claude";
+    }
+  }
+
+  .panel {
+    @apply block min-w-0 overflow-hidden rounded-lg border border-line bg-surface;
+  }
+
+  .panel-solid {
+    @apply border-transparent bg-brand p-4 text-on-brand;
+  }
+
+  .panel-title {
+    @apply flex justify-between gap-3 px-4 pt-3 font-semibold text-brand-ink;
+  }
+
+  .panel-body {
+    @apply px-4 pt-2 pb-3;
+  }
+
+  /* Calendario de gastos */
+  .calendar {
+    @apply grid grid-cols-7 gap-1;
+  }
+
+  .calendar-day {
+    @apply flex aspect-square min-w-0 flex-col justify-between rounded border border-line p-1 text-xs text-muted lg:aspect-auto lg:min-h-14;
+  }
+
+  .calendar-day-spent {
+    @apply border-transparent text-ink;
+    background: color-mix(in srgb, var(--color-brand-ink) 22%, transparent);
+  }
+
+  .calendar-day-today {
+    @apply font-semibold outline-2 outline-offset-1 outline-ink;
+  }
+
+  .calendar-day-today:not(.calendar-day-spent) {
+    @apply text-ink;
+  }
+
+  .calendar-amount {
+    @apply overflow-hidden text-right text-xs font-semibold whitespace-nowrap tabular-nums;
+    font-stretch: 75%;
+  }
+
+  /* Menú inferior */
+  .nav-link {
+    @apply flex min-h-14 items-center justify-center border-t-4 border-transparent text-xs text-muted;
+  }
+
+  .nav-link[aria-current="page"] {
+    @apply border-brand-ink font-semibold text-ink;
+  }
+
+  /* Botones */
+  .button,
+  .button-primary {
+    @apply min-h-12 rounded border border-ink px-5 font-medium;
+  }
+
+  .button-primary {
+    @apply border-transparent bg-action text-on-action;
+  }
+
+  .text-button {
+    @apply flex min-h-11 items-center underline underline-offset-4;
+  }
+
+  /* Listas */
+  .list-row {
+    @apply flex min-h-14 w-full items-center justify-between gap-3 border-t border-line py-2 text-left;
+  }
+
+  .summary-row {
+    @apply block cursor-pointer py-3;
+  }
+
+  .summary-row::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Formularios: 16px como mínimo para que el iPhone no haga zoom al escribir */
+  .field {
+    @apply flex min-w-0 flex-col justify-end gap-1;
+  }
+
+  .input {
+    @apply min-h-12 w-full min-w-0 rounded border border-muted bg-surface px-3 text-base;
+  }
+
+  /* El iPhone da a las fechas un estilo propio que se sale de la columna */
+  .input[type="date"] {
+    @apply appearance-none;
+  }
+
+  .chip {
+    @apply flex min-h-11 cursor-pointer items-center rounded-full border border-muted px-4;
+  }
+
+  .chip:has(:checked) {
+    @apply border-transparent bg-brand text-on-brand;
+  }
+
+  .chip:has(:focus-visible),
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ink;
+  }
+
+  /* Chat con Claude */
+  .chat-message {
+    @apply w-fit max-w-[85%] break-words whitespace-pre-wrap;
+  }
+
+  .chat-message-user {
+    @apply ml-auto rounded-2xl bg-band px-4 py-2;
+  }
+
+  /* Panel que sube desde abajo */
+  .sheet {
+    @apply mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-xl overflow-y-auto bg-surface p-5 text-ink;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+
+  .sheet::backdrop {
+    background: rgb(0 0 0 / 60%);
+  }
+}

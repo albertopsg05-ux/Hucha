@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createBackup, parseBackup } from '../js/data/backup.js';
+import { DEFAULT_CONCEPTS } from '../js/data/default-concepts.js';
+
+const gym = { id: 'gym-1', name: 'Gimnasio', type: 'expense' };
+
+const state = {
+  settings: {
+    id: 'main', startBalance: 100000, startDate: '2030-01-01', firstPayMonth: '2030-02', goalAmount: 120000,
+    goalDate: '2030-12-31', monthlyPay: 10000, payDay: 1, refuelCost: 5000, refuelEveryDays: 45, lastRefuelDate: '',
+    claudeMonthlyCost: 150, monthBudgets: { '2030-08': 12000 },
+  },
+  concepts: [...DEFAULT_CONCEPTS, gym],
+  transactions: [{ id: 'a-1', type: 'expense', amount: 2000, conceptId: 'gym-1', date: '2030-01-05', note: 'Mes', createdAt: 1 }],
+  apiKey: 'secreta',
+  credit: { balance: 1, spent: 0, replies: 0 },
+};
+
+const change = (edit) => {
+  const backup = structuredClone(createBackup(state));
+  edit(backup);
+  return JSON.stringify(backup);
+};
+
+test('restaura lo mismo que se guardó', () => {
+  const { settings, concepts, transactions } = parseBackup(JSON.stringify(createBackup(state)));
+  assert.deepEqual(settings, state.settings);
+  assert.deepEqual(concepts, [gym]);
+  assert.deepEqual(transactions, state.transactions);
+});
+
+test('la copia no incluye la clave de API ni el crédito', () => {
+  const backup = createBackup(state);
+  assert.ok(!JSON.stringify(backup).includes('secreta'));
+  assert.equal(backup.credit, undefined);
+});
+
+test('rechaza archivos que no son una copia válida', () => {
+  [
+    'hola',
+    '{}',
+    change((backup) => { backup.app = 'otra'; }),
+    change((backup) => { backup.transactions[0].amount = '20'; }),
+    change((backup) => { backup.transactions[0].conceptId = 'no-existe'; }),
+    change((backup) => { backup.transactions[0].id = '"><img src=x>'; }),
+    change((backup) => { backup.settings.goalDate = 'mañana'; }),
+    change((backup) => { delete backup.settings.monthBudgets; }),
+  ].forEach((text) => assert.throws(() => parseBackup(text)));
+});

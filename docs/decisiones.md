@@ -1,0 +1,21 @@
+# Decisiones
+
+| Fecha | Decisión | Motivo |
+|---|---|---|
+| 22/12/2026 | PWA en GitHub Pages | Sin coste. El repositorio tiene que ser público, así que nunca lleva datos reales. |
+| 22/12/2026 | Chat con Claude dentro de la app, con la clave de API de Alberto | No quiere copiar y pegar resúmenes. No hace falta servidor: la clave se guarda solo en su dispositivo, nunca en el código. |
+| 22/12/2026 | La app recalcula sola el plan mensual | Funciona sin conexión y sin depender de Claude. |
+| 22/12/2026 | El CSS compilado (`css/styles.css`) se guarda en el proyecto | GitHub Pages lo sirve tal cual, sin paso de compilación. |
+| 22/12/2026 | Cuatro módulos: Cuenta, Meses, Presupuesto y Conceptos | Lo pidió Alberto. Ajustes se abre desde Cuenta. |
+| 22/12/2026 | El combustible va aparte del presupuesto del mes | Se reserva dinero para los repostajes previstos, así no descuadra el mes en que toca. |
+| 22/12/2026 | Los datos personales se escriben en Ajustes, no en el código | El repositorio será público. |
+| 22/12/2026 | Modelo Claude Sonnet 5.6 | Buen equilibrio entre calidad y precio. Se cambia en `js/claude/conversation.js`. |
+| 22/12/2026 | La API se reserva aparte, 1,50 € al mes por defecto | Es una estimación. Las compras de saldo se apuntan con el concepto Claude y gastan esa reserva. |
+| 22/12/2026 | SDK oficial de Anthropic incluido en el proyecto | Gestiona reintentos, errores y herramientas. Se carga solo al usar el chat. |
+| 22/12/2026 | Inicio con un resumen de cada apartado | Lo pidió Alberto. |
+| 22/12/2026 | El crédito de la API se calcula en la app | Una clave normal no puede consultar el saldo. Se escribe el de la web y se resta el coste de cada respuesta, según los precios de `js/claude/pricing.js`. |
+| 22/12/2026 | La copia de seguridad no lleva la clave ni el crédito | La clave no debe salir del dispositivo. Restaurar sustituye todos los datos, después de confirmarlo. |
+| 22/12/2026 | Un solo color, azul, y dorado solo en los botones de acción | Con un color por apartado quedaba demasiado cargado. Alberto eligió esta combinación entre varias. Se cambian al principio de `css/input.css`. |
+| 22/12/2026 | La app se sirve desde el dispositivo y se actualiza al cerrarla y volver a abrirla | Funciona sin conexión y nunca mezcla archivos de dos versiones. |
+| 22/12/2026 | La lista de archivos sin conexión se genera con `npm run build` | Así no se olvida ningún archivo ni cambiar la versión. Una prueba lo comprueba. |
+| 22/12/2026 | La app se llama Hucha | Corto y ligado a la meta de ahorro. Por dentro, la base de datos conserva el nombre `mis-cuentas` para no perder datos. |

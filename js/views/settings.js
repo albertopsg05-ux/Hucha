@@ -1,0 +1,86 @@
+// Ajustes: saldo, meta, paga y combustible. También es la primera pantalla al estrenar la app.
+import { getState, saveSettings } from '../data/store.js';
+import { currentBalance, defaultFirstPayMonth } from '../logic/budget.js';
+import { toISODate } from '../logic/dates.js';
+import { parseAmount, toInputValue } from '../logic/money.js';
+import { netTotal } from '../logic/summary.js';
+import { runSaving, showNotice } from './notice.js';
+
+const form = document.querySelector('#settings-form');
+const fields = form.elements;
+const error = form.querySelector('[role="alert"]');
+
+export function renderSettings() {
+  const state = getState();
+  const { settings } = state;
+  document.querySelector('#settings-intro').hidden = settings !== null;
+  if (!settings) return;
+
+  fields.balance.value = toInputValue(currentBalance(state));
+  fields.goalAmount.value = toInputValue(settings.goalAmount);
+  fields.goalDate.value = settings.goalDate;
+  fields.monthlyPay.value = toInputValue(settings.monthlyPay);
+  fields.payDay.value = settings.payDay;
+  fields.refuelCost.value = toInputValue(settings.refuelCost);
+  fields.refuelEveryDays.value = settings.refuelEveryDays;
+  fields.lastRefuelDate.value = settings.lastRefuelDate;
+  fields.claudeMonthlyCost.value = toInputValue(settings.claudeMonthlyCost);
+}
+
+function readForm() {
+  return {
+    balance: parseAmount(fields.balance.value),
+    goalAmount: parseAmount(fields.goalAmount.value),
+    goalDate: fields.goalDate.value,
+    monthlyPay: parseAmount(fields.monthlyPay.value),
+    payDay: Number(fields.payDay.value),
+    refuelCost: parseAmount(fields.refuelCost.value),
+    refuelEveryDays: Number(fields.refuelEveryDays.value),
+    lastRefuelDate: fields.lastRefuelDate.value,
+    claudeMonthlyCost: parseAmount(fields.claudeMonthlyCost.value),
+  };
+}
+
+const isWholeBetween = (number, min, max) => Number.isInteger(number) && number >= min && number <= max;
+
+function findError(values, today) {
+  const {
+    balance, goalAmount, goalDate, monthlyPay, payDay, refuelCost, refuelEveryDays, lastRefuelDate, claudeMonthlyCost,
+  } = values;
+  if (balance === null) return 'Escribe el saldo de tu cuenta, por ejemplo 1.200 o 350,75.';
+  if ([goalAmount, monthlyPay, refuelCost, claudeMonthlyCost].some((amount) => amount === null || amount < 0)) {
+    return 'Revisa la meta, la paga, el repostaje y Claude: tienen que ser importes de 0 o más.';
+  }
+  if (!goalDate || goalDate <= today) return 'La fecha de la meta tiene que ser posterior a hoy.';
+  if (!isWholeBetween(payDay, 1, 28)) return 'El día de la paga va del 1 al 28.';
+  if (!isWholeBetween(refuelEveryDays, 1, 365)) return 'Los días entre repostajes van de 1 a 365.';
+  if (lastRefuelDate > today) return 'El último repostaje no puede ser una fecha futura.';
+  return '';
+}
+
+function submit(event) {
+  event.preventDefault();
+  const { settings, transactions } = getState();
+  const today = toISODate(new Date());
+  const { balance, ...values } = readForm();
+  error.textContent = findError({ balance, ...values }, today);
+  if (error.textContent) return;
+
+  const isFirstTime = settings === null;
+  runSaving(async () => {
+    await saveSettings({
+      ...settings,
+      startDate: settings?.startDate ?? today,
+      firstPayMonth: settings?.firstPayMonth ?? defaultFirstPayMonth(today),
+      ...values,
+      // Se corrige el saldo inicial para que, con los movimientos, dé el saldo escrito
+      startBalance: balance - netTotal(transactions),
+    });
+    showNotice('Ajustes guardados.');
+    if (isFirstTime) location.hash = '#home';
+  });
+}
+
+export function startSettings() {
+  form.addEventListener('submit', submit);
+}

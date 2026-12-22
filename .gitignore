@@ -1,0 +1,7 @@
+node_modules/
+
+# Copias de seguridad con datos reales: nunca al repositorio
+*.backup.json
+
+# Notas personales del proyecto: solo en local
+CLAUDE.md
