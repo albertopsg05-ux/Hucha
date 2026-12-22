@@ -20,11 +20,18 @@ export function formatMoney(cents) {
   });
 }
 
+const shortMonthFormatter = new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 const dayFormatter = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 // "2026-12-22" -> "Martes, 22 de diciembre"
 export function formatLongDate(isoDate) {
   const text = dayFormatter.format(new Date(isoDate));
+  return text[0].toUpperCase() + text.slice(1);
+}
+
+// "2026-12" -> "Dic 2026"
+export function formatShortMonth(month) {
+  const text = shortMonthFormatter.format(new Date(`${month}-01`));
   return text[0].toUpperCase() + text.slice(1);
 }
 

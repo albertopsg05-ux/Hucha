@@ -55,10 +55,23 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
+@layer base {
+  /* Evita el rebote de la pantalla al arrastrar. No hace falta JavaScript. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+}
+
 @layer components {
   /* Estructura de las pantallas */
-  .page {
-    @apply mx-auto max-w-xl px-5 pt-5;
+  .view {
+    @apply flex h-full flex-col;
+  }
+
+  /* La pantalla está fija. Solo se desplaza esta zona, y solo si una lista no cabe. */
+  .view-body {
+    @apply mx-auto min-h-0 w-full max-w-xl flex-1 overflow-y-auto overscroll-contain px-5 pt-3 pb-2;
   }
 
   .page-title {
@@ -66,7 +79,7 @@
   }
 
   .section-title {
-    @apply mt-10 text-xl font-semibold;
+    @apply text-lg font-semibold;
   }
 
   /* Cifras anchas, como el valor impreso en un billete */
@@ -77,15 +90,15 @@
   }
 
   .big-figure {
-    @apply my-1 text-[clamp(2.25rem,11vw,3rem)] leading-tight;
+    @apply text-[clamp(2rem,10vw,2.75rem)] leading-tight;
   }
 
   .medium-figure {
-    @apply text-3xl leading-tight;
+    @apply text-2xl leading-tight;
   }
 
   .page-heading {
-    @apply mx-auto max-w-xl px-5 py-4 text-2xl font-semibold;
+    @apply mx-auto max-w-xl px-5 py-3 text-2xl font-semibold;
   }
 
   /* La barra toma el color del texto que la rodea */
@@ -94,19 +107,25 @@
     background: color-mix(in srgb, currentColor 18%, transparent);
   }
 
-  /* El hueco de abajo deja sitio al botón «Añadir», que en Claude y Ajustes no está */
-  .page-footer {
-    @apply mx-auto max-w-xl px-5 pb-24 text-center text-sm text-muted;
+  /* Aviso breve, arriba para no tapar los botones */
+  .notice {
+    @apply fixed inset-x-5 z-10 mx-auto max-w-xl rounded bg-ink p-4 text-surface;
+    top: calc(env(safe-area-inset-top) + 0.75rem);
   }
 
-  main:has(:is([data-view="claude"], [data-view="settings"]):not([hidden])) .page-footer {
-    @apply pt-2 pb-4;
+  /* Inicio: los paneles se reparten el alto y el calendario ocupa el que sobra */
+  .home {
+    @apply mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col overflow-y-auto overscroll-contain px-3 pb-2;
   }
 
-  /* Paneles de Inicio */
+  .home-content {
+    @apply flex flex-1 flex-col text-sm;
+  }
+
   .home-grid {
-    @apply grid gap-3;
-    grid-template-areas: "account" "budget" "upcoming" "months" "concepts" "latest" "claude";
+    @apply grid flex-1 grid-cols-2 gap-2;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: "account account" "budget upcoming" "months months" "concepts latest";
   }
 
   .area-account { grid-area: account; }
@@ -115,36 +134,39 @@
   .area-months { grid-area: months; }
   .area-concepts { grid-area: concepts; }
   .area-latest { grid-area: latest; }
-  .area-claude { grid-area: claude; }
-
-  @media (width >= 48rem) {
-    .home-grid {
-      @apply grid-cols-2 gap-4;
-      grid-template-areas: "account account" "budget upcoming" "months months" "concepts latest" "claude latest";
-    }
-  }
 
   @media (width >= 64rem) {
+    .home {
+      @apply px-4 pb-4;
+    }
+
+    .home-content {
+      @apply text-base;
+    }
+
     .home-grid {
+      @apply gap-4;
       grid-template-columns: 1fr 1fr 1.6fr;
-      grid-template-areas: "account account months" "budget upcoming months" "concepts latest months" "concepts latest claude";
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas: "account account months" "budget upcoming months" "concepts latest months";
     }
   }
 
   .panel {
-    @apply block min-w-0 overflow-hidden rounded-lg border border-line bg-surface;
+    @apply min-w-0 rounded-lg border border-line px-3 py-1.5 lg:p-4;
   }
 
   .panel-solid {
-    @apply border-transparent bg-brand p-4 text-on-brand;
+    @apply border-transparent bg-brand text-on-brand;
   }
 
   .panel-title {
-    @apply flex justify-between gap-3 px-4 pt-3 font-semibold text-brand-ink;
+    @apply mb-1 flex justify-between gap-3 font-semibold text-brand-ink;
   }
 
-  .panel-body {
-    @apply px-4 pt-2 pb-3;
+  /* Línea de un panel: texto a la izquierda e importe a la derecha */
+  .panel-row {
+    @apply flex justify-between gap-2 py-0.5 lg:py-1.5;
   }
 
   /* Calendario de gastos */
@@ -153,7 +175,7 @@
   }
 
   .calendar-day {
-    @apply flex aspect-square min-w-0 flex-col justify-between rounded border border-line p-1 text-xs text-muted lg:aspect-auto lg:min-h-14;
+    @apply flex text-left min-h-5 min-w-0 flex-col justify-between rounded border border-line px-1 text-xs text-muted;
   }
 
   .calendar-day-spent {
@@ -169,14 +191,118 @@
     @apply text-ink;
   }
 
+  .calendar-day-selected {
+    @apply border-transparent bg-brand text-on-brand;
+  }
+
+  /* Calendario de Meses: casillas altas para poder tocarlas */
+  .calendar-large .calendar-day {
+    @apply min-h-9 text-sm;
+  }
+
   .calendar-amount {
     @apply overflow-hidden text-right text-xs font-semibold whitespace-nowrap tabular-nums;
     font-stretch: 75%;
   }
 
-  /* Menú inferior */
+  /* Ajustes según el alto que queda libre para el contenido, sin contar menú ni zonas seguras.
+     Se mide el contenedor y no la pantalla porque cada iPhone reserva espacios distintos. */
+  .home,
+  .view-body {
+    container-type: size;
+  }
+
+  /* Con poco alto, el día y el importe van en la misma línea */
+  @container (height < 43rem) and (width < 64rem) {
+    .calendar-day {
+      @apply flex-row items-center;
+    }
+  }
+
+  @container (height < 40rem) and (width < 64rem) {
+    .home-content {
+      @apply text-xs;
+    }
+
+    .home-content .text-button {
+      @apply min-h-9;
+    }
+
+    .home-content .big-figure {
+      @apply text-3xl leading-tight;
+    }
+
+    .home-grid {
+      @apply gap-1.5;
+    }
+
+    .panel-row {
+      @apply py-0;
+    }
+
+    .calendar-day {
+      @apply min-h-4.5;
+    }
+
+    .calendar-euro {
+      @apply hidden;
+    }
+  }
+
+  @container (height < 37rem) {
+    .budget-content {
+      @apply text-sm;
+    }
+
+    .month-tile {
+      @apply py-0;
+    }
+
+    .calendar-large .calendar-day {
+      @apply min-h-7;
+    }
+  }
+
+  @container (height < 35rem) {
+    #home-goal,
+    #backup-help {
+      @apply hidden;
+    }
+
+    #settings-form {
+      @apply gap-1;
+    }
+
+    #settings-form .input {
+      @apply min-h-9;
+    }
+  }
+
+  /* Cuenta enseña tantos movimientos como quepan. El resto está en Meses. */
+  @container (height < 28rem) {
+    #latest-transactions > :nth-child(n + 5) {
+      @apply hidden;
+    }
+  }
+
+  @container (height < 24.5rem) {
+    #latest-transactions > :nth-child(n + 4) {
+      @apply hidden;
+    }
+  }
+
+  /* Meses siguientes en Presupuesto. El borde azul indica que está fijado a mano. */
+  .month-tile {
+    @apply rounded border border-line px-2 py-1 text-left leading-snug;
+  }
+
+  .month-tile-fixed {
+    @apply border-2 border-brand-ink;
+  }
+
+  /* Menú */
   .nav-link {
-    @apply flex min-h-14 items-center justify-center border-t-4 border-transparent text-xs text-muted;
+    @apply flex min-h-13 items-center justify-center border-t-4 border-transparent text-xs text-muted;
   }
 
   .nav-link[aria-current="page"] {
@@ -186,7 +312,7 @@
   /* Botones */
   .button,
   .button-primary {
-    @apply min-h-12 rounded border border-ink px-5 font-medium;
+    @apply min-h-11 rounded border border-ink px-5 font-medium;
   }
 
   .button-primary {
@@ -197,17 +323,17 @@
     @apply flex min-h-11 items-center underline underline-offset-4;
   }
 
+  .text-button:disabled {
+    @apply text-muted no-underline opacity-60;
+  }
+
   /* Listas */
   .list-row {
-    @apply flex min-h-14 w-full items-center justify-between gap-3 border-t border-line py-2 text-left;
+    @apply flex h-14 w-full items-center justify-between gap-3 border-t border-line py-2 text-left;
   }
 
-  .summary-row {
-    @apply block cursor-pointer py-3;
-  }
-
-  .summary-row::-webkit-details-marker {
-    display: none;
+  .concept-row {
+    @apply block h-13 w-full border-t border-line py-1.5 text-left;
   }
 
   /* Formularios: 16px como mínimo para que el iPhone no haga zoom al escribir */
@@ -216,7 +342,7 @@
   }
 
   .input {
-    @apply min-h-12 w-full min-w-0 rounded border border-muted bg-surface px-3 text-base;
+    @apply min-h-11 w-full min-w-0 rounded border border-muted bg-surface px-3 text-base;
   }
 
   /* El iPhone da a las fechas un estilo propio que se sale de la columna */
@@ -248,7 +374,7 @@
 
   /* Panel que sube desde abajo */
   .sheet {
-    @apply mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-xl overflow-y-auto bg-surface p-5 text-ink;
+    @apply mx-auto mt-auto mb-0 max-h-[92dvh] w-full max-w-xl overflow-y-auto overscroll-contain bg-surface p-5 text-ink;
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
   }
 

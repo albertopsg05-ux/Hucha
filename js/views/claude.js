@@ -30,8 +30,7 @@ function entryHtml({ kind, text, ids }) {
 }
 
 function scrollToEnd() {
-  const main = document.querySelector('main');
-  main.scrollTop = main.scrollHeight;
+  log.scrollTop = log.scrollHeight;
 }
 
 export function renderClaude() {

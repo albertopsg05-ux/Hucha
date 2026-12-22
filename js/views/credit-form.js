@@ -2,11 +2,12 @@
 import { MICROS_PER_DOLLAR } from '../claude/pricing.js';
 import { getState, setCreditBalance } from '../data/store.js';
 import { formatDollars } from '../format.js';
-import { estimatedReplies, remainingCredit } from '../logic/credit.js';
+import { estimatedReplies, isCreditLow, remainingCredit } from '../logic/credit.js';
 import { parseAmount } from '../logic/money.js';
 import { runSaving, showNotice } from './notice.js';
 
 const status = document.querySelector('#credit-status');
+const footerStatus = document.querySelector('#footer-credit');
 const openButton = document.querySelector('#edit-credit');
 const dialog = document.querySelector('#credit-dialog');
 const form = dialog.querySelector('form');
@@ -20,10 +21,14 @@ export function renderCredit() {
   openButton.textContent = credit ? 'Actualizar' : 'Escribir mi saldo';
   if (!credit) {
     status.textContent = 'Aún no sé cuánto crédito tienes.';
+    footerStatus.textContent = 'Crédito de Claude';
     return;
   }
+  const remaining = formatDollars(remainingCredit(credit));
   const replies = estimatedReplies(credit);
-  status.textContent = `Te quedan unos ${formatDollars(remainingCredit(credit))}`
+  footerStatus.textContent = `Crédito de Claude: ${remaining}`;
+  footerStatus.classList.toggle('text-danger', isCreditLow(credit));
+  status.textContent = `Te quedan unos ${remaining}`
     + (replies === null ? '.' : `, para unos ${replies} mensajes.`);
 }
 

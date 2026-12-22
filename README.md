@@ -34,7 +34,7 @@ Nunca se suben copias de seguridad ni la clave de API.
 - `js/logic/`: cálculos, sin tocar la pantalla. Son los que tienen pruebas.
 - `js/claude/`: conversación con Claude, sus instrucciones, lo que puede hacer en la app y lo que cuesta cada respuesta.
 - `js/vendor/`: SDK oficial de Anthropic (licencia Apache 2.0) en un solo archivo. Se genera desde `build/anthropic.js`, no se toca a mano.
-- `js/views/`: un archivo por pantalla, más el formulario y los trozos comunes.
+- `js/views/`: un archivo por pantalla, más los formularios y las piezas comunes: calendario (`calendar.js`) y listas por páginas (`pager.js`).
 - `js/app.js` arranca la app, `js/router.js` cambia de pantalla y `js/format.js` da formato a los textos.
 - `manifest.webmanifest`: nombre e iconos al instalarla. `sw.js`: uso sin conexión, con la lista de `precache.js` (se genera).
 - `js/offline.js`: activa `sw.js`, solo en la web publicada (https), no con Live Server.

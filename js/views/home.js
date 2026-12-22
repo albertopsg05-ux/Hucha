@@ -1,17 +1,16 @@
-// Inicio: un resumen de cada apartado. Cada panel lleva a su apartado.
+// Inicio: un resumen de cada apartado en una sola pantalla. Cada panel lleva a su apartado.
 import { getState, findConcept } from '../data/store.js';
 import { PAY_CONCEPT_ID } from '../data/default-concepts.js';
-import { escapeHtml, formatDate, formatDollars, formatLongDate, formatMoney, formatMonth } from '../format.js';
+import { escapeHtml, formatDate, formatLongDate, formatMoney, formatMonth } from '../format.js';
 import { calculateBudget, currentBalance, pendingPayMonths } from '../logic/budget.js';
-import { estimatedReplies, isCreditLow, remainingCredit } from '../logic/credit.js';
-import { daysOf, monthOf, toISODate, weekdayOf } from '../logic/dates.js';
-import { expensesByDay, groupExpensesByConcept, sortByNewest, totalExpenses } from '../logic/summary.js';
-import { bar, emptyMessage, transactionList } from './components.js';
+import { monthOf, toISODate } from '../logic/dates.js';
+import { groupExpensesByConcept, sortByNewest, totalExpenses } from '../logic/summary.js';
+import { calendarHtml } from './calendar.js';
+import { bar, emptyMessage } from './components.js';
 import { openTransactionForm } from './transaction-form.js';
 
 const LATEST_COUNT = 3;
-const TOP_CONCEPTS = 4;
-const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const TOP_CONCEPTS = 3;
 
 const view = document.querySelector('[data-view="home"]');
 
@@ -33,89 +32,48 @@ function budgetHtml(plan) {
   const isOverspent = plan.remaining < 0;
   const status = plan.shortfall > 0
     ? `Faltarían ${formatMoney(plan.shortfall)} para la meta.`
-    : `Has gastado ${formatMoney(plan.spent)} de ${formatMoney(plan.budget)}.`;
+    : `${formatMoney(plan.spent)} de ${formatMoney(plan.budget)}`;
   return `
-    <p>${isOverspent ? 'Te has pasado' : 'Te quedan'} este mes</p>
+    <p>${isOverspent ? 'Te has pasado' : 'Te quedan'}</p>
     <p class="medium-figure">${formatMoney(Math.abs(plan.remaining))}</p>
     <div class="text-brand-ink">${bar(plan.spent, plan.budget)}</div>
-    <p class="mt-2 text-sm text-muted">${status}</p>`;
+    <p class="mt-1 text-muted">${status}</p>`;
 }
 
-const upcomingRow = (label, detail) => `
-  <li class="flex items-center justify-between gap-3 border-t border-line py-2.5 first:border-t-0">
-    <span>${label}</span><span class="text-right text-sm text-muted tabular-nums">${detail}</span>
-  </li>`;
+const panelRow = (label, amount) => `
+  <p class="panel-row">
+    <span class="min-w-0 truncate">${label}</span><span class="font-medium whitespace-nowrap tabular-nums">${amount}</span>
+  </p>`;
+
+const upcomingRow = (label, date, amount) => `
+  ${panelRow(label, amount)}<p class="mb-1 text-muted tabular-nums">${formatDate(date)}</p>`;
 
 function upcomingHtml(state, plan, today) {
   const { payDay, monthlyPay, refuelCost } = state.settings;
   const [nextPayMonth] = pendingPayMonths(state, today);
+  const payDate = nextPayMonth && `${nextPayMonth}-${String(payDay).padStart(2, '0')}`;
+  if (payDate && payDate <= today) {
+    return `<p>¿Te ha llegado la paga?</p>
+      <button type="button" class="button-primary mt-2 w-full" id="record-pay">Apuntarla</button>`;
+  }
+
   const rows = [];
-
-  if (nextPayMonth) {
-    const payDate = `${nextPayMonth}-${String(payDay).padStart(2, '0')}`;
-    rows.push(payDate <= today
-      ? upcomingRow('¿Te ha llegado la paga?', '<button type="button" class="button-primary" id="record-pay">Apuntarla</button>')
-      : upcomingRow('Paga', `${formatDate(payDate)}<br>+${formatMoney(monthlyPay)}`));
-  }
-  if (plan?.refuels.length > 0) {
-    rows.push(upcomingRow('Repostar', `${formatDate(plan.refuels[0])}<br>−${formatMoney(refuelCost)}`));
-  }
-  if (state.credit && isCreditLow(state.credit)) {
-    rows.push(upcomingRow('Queda poco crédito para Claude', formatDollars(remainingCredit(state.credit))));
-  }
-  return rows.length > 0 ? `<ul>${rows.join('')}</ul>` : emptyMessage('No hay nada previsto.');
-}
-
-function calendarDay(date, spent, today) {
-  const styles = ['calendar-day'];
-  if (spent) styles.push('calendar-day-spent');
-  if (date === today) styles.push('calendar-day-today');
-  // En la casilla solo caben euros enteros; el importe exacto está en Meses
-  const amount = spent ? `<span class="calendar-amount">${Math.max(1, Math.round(spent / 100))} €</span>` : '';
-  return `<li class="${styles.join(' ')}"><span>${Number(date.slice(8))}</span>${amount}</li>`;
-}
-
-function calendarHtml(transactions, today) {
-  const days = daysOf(monthOf(today));
-  const spentByDay = expensesByDay(transactions);
-  const gaps = '<li aria-hidden="true"></li>'.repeat(weekdayOf(days[0]));
-  return `
-    <div class="calendar text-center text-sm text-muted" aria-hidden="true">${WEEKDAYS.map((day) => `<span>${day}</span>`).join('')}</div>
-    <ol class="calendar mt-1">${gaps}${days.map((date) => calendarDay(date, spentByDay.get(date), today)).join('')}</ol>`;
+  if (payDate) rows.push(upcomingRow('Paga', payDate, `+${formatMoney(monthlyPay)}`));
+  if (plan?.refuels.length > 0) rows.push(upcomingRow('Repostar', plan.refuels[0], `−${formatMoney(refuelCost)}`));
+  return rows.join('') || emptyMessage('No hay nada previsto.');
 }
 
 function conceptsHtml(monthTransactions) {
-  const groups = groupExpensesByConcept(monthTransactions);
-  if (groups.length === 0) return emptyMessage('Este mes todavía no has gastado nada.');
-  const highest = groups[0].total;
-  const hidden = groups.length - TOP_CONCEPTS;
-  return groups.slice(0, TOP_CONCEPTS).map(({ conceptId, total }) => `
-    <div class="mt-3 first:mt-0">
-      <p class="flex justify-between gap-3">
-        <span class="truncate">${escapeHtml(findConcept(conceptId).name)}</span>
-        <span class="font-medium whitespace-nowrap tabular-nums">${formatMoney(total)}</span>
-      </p>
-      <div class="text-brand-ink">${bar(total, highest)}</div>
-    </div>`).join('')
-    + (hidden > 0 ? `<p class="mt-3 text-sm text-muted">y ${hidden} más</p>` : '');
+  const rows = groupExpensesByConcept(monthTransactions).slice(0, TOP_CONCEPTS)
+    .map(({ conceptId, total }) => panelRow(escapeHtml(findConcept(conceptId).name), formatMoney(total)));
+  return rows.join('') || emptyMessage('Sin gastos este mes.');
 }
 
 function latestHtml(transactions) {
-  if (transactions.length === 0) return emptyMessage('Pulsa «Añadir» para apuntar el primero.');
-  const hidden = transactions.length - LATEST_COUNT;
-  return transactionList(sortByNewest(transactions).slice(0, LATEST_COUNT))
-    + (hidden > 0 ? `<p class="border-t border-line pt-3 text-sm text-muted">y ${hidden} más en la cuenta</p>` : '');
-}
-
-function claudeHtml({ apiKey, credit }) {
-  if (!apiKey) return emptyMessage('Guarda tu clave para contarme tus gastos.');
-  if (!credit) return emptyMessage('Escribe tu saldo de la API y llevaré la cuenta de lo que queda.');
-  const replies = estimatedReplies(credit);
-  return `
-    <p>Crédito que queda</p>
-    <p class="medium-figure">${formatDollars(remainingCredit(credit))}</p>
-    <div class="text-brand-ink">${bar(remainingCredit(credit), credit.balance)}</div>
-    ${replies === null ? '' : `<p class="mt-2 text-sm text-muted">Para unos ${replies} mensajes más.</p>`}`;
+  const rows = sortByNewest(transactions).slice(0, LATEST_COUNT).map(({ type, amount, conceptId, note }) => (
+    panelRow(escapeHtml(note || findConcept(conceptId).name), `${type === 'expense' ? '−' : '+'}${formatMoney(amount)}`)
+  ));
+  return rows.join('') || emptyMessage('Pulsa «Añadir».');
 }
 
 export function renderHome() {
@@ -130,10 +88,9 @@ export function renderHome() {
   setHtml('#home-upcoming', upcomingHtml(state, plan, today));
   setText('#home-month', formatMonth(monthOf(today)));
   setText('#home-month-total', formatMoney(totalExpenses(monthTransactions)));
-  setHtml('#home-calendar', calendarHtml(monthTransactions, today));
+  setHtml('#home-calendar', calendarHtml({ month: monthOf(today), transactions: monthTransactions, today }));
   setHtml('#home-concepts', conceptsHtml(monthTransactions));
   setHtml('#home-latest', latestHtml(state.transactions));
-  setHtml('#home-claude', claudeHtml(state));
 }
 
 export function startHome() {

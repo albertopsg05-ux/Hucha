@@ -1,6 +1,6 @@
 // Módulo Presupuesto: lo que se puede gastar este mes y el plan de los siguientes.
 import { getState } from '../data/store.js';
-import { formatDate, formatMoney, formatMonth } from '../format.js';
+import { formatDate, formatMoney, formatMonth, formatShortMonth } from '../format.js';
 import { calculateBudget } from '../logic/budget.js';
 import { toISODate } from '../logic/dates.js';
 import { bar, emptyMessage } from './components.js';
@@ -17,19 +17,16 @@ function statusText({ remaining, shortfall }, { goalAmount }) {
 function fuelText({ refuels, fuelReserve }) {
   if (refuels.length === 0) return 'No hay repostajes previstos antes de la meta.';
   const count = refuels.length === 1 ? '1 repostaje' : `${refuels.length} repostajes`;
-  return `Próximo repostaje hacia el ${formatDate(refuels[0])}. Hay ${formatMoney(fuelReserve)} apartados para ${count} hasta la meta.`;
+  return `Combustible: ${formatMoney(fuelReserve)} para ${count}. El próximo, hacia el ${formatDate(refuels[0])}.`;
 }
 
-function upcomingMonthsList(months) {
-  const highest = Math.max(0, ...months.map(({ amount }) => amount));
-  return months.map(({ month, amount, isFixed }) => `
-    <button type="button" class="block w-full border-t border-line py-3 text-left" data-month="${month}">
-      <span class="flex justify-between gap-3">
-        <span>${formatMonth(month)}${isFixed ? ' <span class="text-sm text-muted">(fijado)</span>' : ''}</span>
-        <span class="font-medium tabular-nums">${formatMoney(amount)}</span>
-      </span>
-      <span class="text-brand-ink">${bar(amount, highest)}</span>
+function upcomingMonthsGrid(months) {
+  const tiles = months.map(({ month, amount, isFixed }) => `
+    <button type="button" class="month-tile ${isFixed ? 'month-tile-fixed' : ''}" data-month="${month}">
+      <span class="block text-xs text-muted">${formatShortMonth(month)}</span>
+      <span class="font-medium tabular-nums">${formatMoney(amount)}</span>${isFixed ? '<span class="sr-only"> (fijado)</span>' : ''}
     </button>`).join('');
+  return `<div class="mt-2 grid grid-cols-4 gap-2">${tiles}</div>`;
 }
 
 export function renderBudget() {
@@ -43,18 +40,18 @@ export function renderBudget() {
 
   const isOverspent = plan.remaining < 0;
   container.innerHTML = `
-    <p class="mt-5">${isOverspent ? 'Te has pasado' : 'Te quedan'} en ${formatMonth(plan.month).toLowerCase()}</p>
+    <p>${isOverspent ? 'Te has pasado' : 'Te quedan'} en ${formatMonth(plan.month).toLowerCase()}</p>
     <p class="big-figure">${formatMoney(Math.abs(plan.remaining))}</p>
     <div class="text-brand-ink">${bar(plan.spent, plan.budget)}</div>
-    <p class="mt-2 text-muted">Has gastado ${formatMoney(plan.spent)} de ${formatMoney(plan.budget)}, sin contar combustible ni Claude.</p>
-    <p class="mt-4">${statusText(plan, state.settings)}</p>
+    <p class="mt-2 text-sm text-muted">Has gastado ${formatMoney(plan.spent)} de ${formatMoney(plan.budget)}, sin contar combustible ni Claude.</p>
+    <p class="mt-2">${statusText(plan, state.settings)}</p>
     <button type="button" class="text-button" data-month="${plan.month}">${plan.isFixed ? 'Cambiar el presupuesto fijado' : 'Fijar el presupuesto de este mes'}</button>
 
-    <h2 class="section-title">Dinero apartado</h2>
-    <p class="mt-2 text-muted">${fuelText(plan)}</p>
-    <p class="mt-2 text-muted">Para hablar con Claude hay ${formatMoney(plan.claudeReserve)} apartados hasta la meta.</p>
+    <h2 class="section-title mt-1">Dinero apartado</h2>
+    <p class="text-sm text-muted">${fuelText(plan)}</p>
+    <p class="mt-1 text-sm text-muted">Claude: ${formatMoney(plan.claudeReserve)} hasta la meta.</p>
 
-    ${plan.upcomingMonths.length > 0 ? `<h2 class="section-title">Próximos meses</h2><p class="mb-3 text-muted">Toca un mes para fijar su presupuesto.</p>${upcomingMonthsList(plan.upcomingMonths)}` : ''}`;
+    ${plan.upcomingMonths.length > 0 ? `<h2 class="section-title mt-3">Próximos meses</h2><p class="text-sm text-muted">Toca un mes para fijarlo. Los fijados tienen el borde azul.</p>${upcomingMonthsGrid(plan.upcomingMonths)}` : ''}`;
 }
 
 export function startBudget() {

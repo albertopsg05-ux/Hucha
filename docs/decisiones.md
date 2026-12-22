@@ -19,3 +19,7 @@
 | 22/12/2026 | La app se sirve desde el dispositivo y se actualiza al cerrarla y volver a abrirla | Funciona sin conexión y nunca mezcla archivos de dos versiones. |
 | 22/12/2026 | La lista de archivos sin conexión se genera con `npm run build` | Así no se olvida ningún archivo ni cambiar la versión. Una prueba lo comprueba. |
 | 22/12/2026 | La app se llama Hucha | Corto y ligado a la meta de ahorro. Por dentro, la base de datos conserva el nombre `mis-cuentas` para no perder datos. |
+| 22/12/2026 | Cada apartado cabe en una pantalla, sin arrastrarla | Lo pidió Alberto. Las listas largas van por páginas y el tamaño se ajusta al alto libre. Solo se desplazan por dentro Presupuesto, si el móvil es pequeño, y la conversación con Claude. |
+| 22/12/2026 | El rebote de la pantalla se quita con CSS, sin `preventDefault` | `preventDefault` también bloquearía el chat y Presupuesto, y escondería lo que no cupiera. |
+| 22/12/2026 | «Añadir» tiene su propia barra encima del menú | Así no tapa nada. |
+| 22/12/2026 | Calendario en Meses | Lo pidió Alberto. Al tocar un día se ven sus movimientos. |

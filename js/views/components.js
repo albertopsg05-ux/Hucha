@@ -2,7 +2,10 @@
 import { findConcept } from '../data/store.js';
 import { escapeHtml, formatDate, formatMoney } from '../format.js';
 
-export const emptyMessage = (text) => `<p class="mt-3 text-muted">${text}</p>`;
+export const emptyMessage = (text) => `<p class="text-muted">${text}</p>`;
+
+// Coincide con la altura de .list-row en el CSS
+export const TRANSACTION_ROW_HEIGHT = 56;
 
 export function transactionRow({ id, type, amount, conceptId, date, note }) {
   const conceptName = findConcept(conceptId).name;
@@ -27,13 +30,4 @@ export function bar(value, max) {
     <span class="bar" aria-hidden="true">
       <span class="block h-full rounded-full bg-current" style="width: ${percentage}%"></span>
     </span>`;
-}
-
-// Al redibujar una lista desplegable se conservan abiertos los apartados que ya lo estaban
-export function renderKeepingOpen(container, html) {
-  const openKeys = [...container.querySelectorAll('details[open]')].map(({ dataset }) => dataset.key);
-  container.innerHTML = html;
-  container.querySelectorAll('details').forEach((details) => {
-    if (openKeys.includes(details.dataset.key)) details.open = true;
-  });
 }

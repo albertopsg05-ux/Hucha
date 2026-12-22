@@ -17,10 +17,13 @@ export function lastDayOf(month) {
   return `${month}-${new Date(Date.UTC(year, monthNumber, 0)).getUTCDate()}`;
 }
 
-export function nextMonth(month) {
+// "2026-01" con -1 -> "2025-12"
+export function addMonths(month, step) {
   const [year, monthNumber] = month.split('-').map(Number);
-  return monthNumber === 12 ? `${year + 1}-01` : `${year}-${pad(monthNumber + 1)}`;
+  return new Date(Date.UTC(year, monthNumber - 1 + step)).toISOString().slice(0, 7);
 }
+
+export const nextMonth = (month) => addMonths(month, 1);
 
 // Todos los meses entre dos, ambos incluidos
 export function monthsBetween(first, last) {

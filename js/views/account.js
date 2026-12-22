@@ -6,7 +6,7 @@ import { monthOf, toISODate } from '../logic/dates.js';
 import { sortByNewest, totalExpenses, totalIncome } from '../logic/summary.js';
 import { bar, emptyMessage, transactionList } from './components.js';
 
-const LATEST_COUNT = 10;
+const LATEST_COUNT = 5;
 
 const view = document.querySelector('[data-view="account"]');
 

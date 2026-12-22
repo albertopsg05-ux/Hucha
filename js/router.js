@@ -3,7 +3,7 @@ import { getState } from './data/store.js';
 
 const DEFAULT_VIEW = 'home';
 const SETTINGS_VIEW = 'settings';
-const VIEWS_WITHOUT_ADD = [SETTINGS_VIEW, 'claude'];
+const CHAT_VIEW = 'claude';
 
 const views = document.querySelectorAll('[data-view]');
 const links = document.querySelectorAll('[data-nav]');
@@ -29,15 +29,17 @@ export function showCurrentView() {
     else link.removeAttribute('aria-current');
   });
 
-  // En el chat el botón taparía el cuadro de texto
-  document.querySelector('#add-transaction').hidden = VIEWS_WITHOUT_ADD.includes(current);
-  document.querySelector('nav').hidden = !getState().settings;
+  const isFirstTime = !getState().settings;
+  document.querySelector('nav').hidden = isFirstTime;
+  // El chat ya tiene su propia forma de apuntar y necesita el espacio
+  document.querySelector('#action-bar').hidden = isFirstTime || current === CHAT_VIEW;
 }
 
-export function startRouter() {
+// onShow se llama al cambiar de pantalla, cuando ya es visible y se puede medir
+export function startRouter(onShow) {
   window.addEventListener('hashchange', () => {
     showCurrentView();
-    document.querySelector('main').scrollTop = 0;
+    onShow();
   });
   showCurrentView();
 }

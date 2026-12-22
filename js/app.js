@@ -6,10 +6,11 @@ import { renderAccount } from './views/account.js';
 import { renderBackup, startBackup } from './views/backup.js';
 import { renderBudget, startBudget } from './views/budget.js';
 import { renderClaude, startClaude } from './views/claude.js';
+import { renderCustomConcepts, startConceptForm } from './views/concept-form.js';
 import { renderConcepts, startConcepts } from './views/concepts.js';
 import { renderCredit, startCreditForm } from './views/credit-form.js';
 import { renderHome, startHome } from './views/home.js';
-import { renderMonths } from './views/months.js';
+import { renderMonths, startMonths } from './views/months.js';
 import { startMonthBudgetForm } from './views/month-budget-form.js';
 import { showNotice } from './views/notice.js';
 import { renderSettings, startSettings } from './views/settings.js';
@@ -24,8 +25,16 @@ function render() {
   renderMonths();
   renderBudget();
   renderConcepts();
+  renderCustomConcepts();
   renderClaude();
   renderCredit();
+}
+
+// Estas dos pantallas enseñan tantas filas como quepan, así que dependen del tamaño
+function renderLists() {
+  if (!getState().settings) return;
+  renderMonths();
+  renderConcepts();
 }
 
 try {
@@ -33,18 +42,21 @@ try {
   startBackup();
   startBudget();
   startClaude();
+  startConceptForm();
   startConcepts();
   startCreditForm();
   startHome();
   startMonthBudgetForm();
+  startMonths();
   startSettings();
   startTransactionForm();
   onChange(() => {
-    render();
     showCurrentView();
+    render();
   });
+  startRouter(renderLists);
   render();
-  startRouter();
+  window.addEventListener('resize', renderLists);
 } catch (error) {
   console.error(error);
   showNotice('No se han podido cargar tus datos. Cierra la app y vuelve a abrirla.');

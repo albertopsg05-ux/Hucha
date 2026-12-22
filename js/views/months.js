@@ -1,33 +1,76 @@
-// Módulo Meses: registro mes a mes con sus movimientos.
+// Módulo Meses: calendario de cada mes con sus movimientos. Al tocar un día se ven solo los suyos.
 import { getState } from '../data/store.js';
-import { formatMoney, formatMonth } from '../format.js';
-import { groupByMonth, totalExpenses, totalIncome } from '../logic/summary.js';
-import { bar, emptyMessage, renderKeepingOpen, transactionList } from './components.js';
+import { formatLongDate, formatMoney, formatMonth } from '../format.js';
+import { addMonths, monthOf, toISODate } from '../logic/dates.js';
+import { sortByNewest, totalExpenses, totalIncome } from '../logic/summary.js';
+import { calendarHtml } from './calendar.js';
+import { emptyMessage, TRANSACTION_ROW_HEIGHT, transactionRow } from './components.js';
+import { onPageChange, renderPage } from './pager.js';
 
-const list = document.querySelector('#months-list');
+const view = document.querySelector('[data-view="months"]');
+const calendar = view.querySelector('#month-calendar');
+const list = view.querySelector('#month-transactions');
+const previousButton = view.querySelector('#previous-month');
+const nextButton = view.querySelector('#next-month');
 
-function monthItem({ month, transactions }, highestExpense) {
-  const expenses = totalExpenses(transactions);
-  return `
-    <details class="border-t border-line" data-key="${month}">
-      <summary class="summary-row">
-        <span class="flex justify-between gap-3">
-          <span class="font-medium">${formatMonth(month)}</span>
-          <span class="font-medium tabular-nums">${formatMoney(expenses)}</span>
-        </span>
-        <span class="text-brand-ink">${bar(expenses, highestExpense)}</span>
-        <span class="mt-1 block text-sm text-muted">Ingresos: ${formatMoney(totalIncome(transactions))}</span>
-      </summary>
-      <div class="pb-4 pl-4">${transactionList(transactions)}</div>
-    </details>`;
+// Lo que se está mirando. Sin mes elegido se enseña el actual.
+let selectedMonth = null;
+let selectedDate = null;
+let page = 0;
+
+function renderList(monthTransactions) {
+  const items = selectedDate ? monthTransactions.filter(({ date }) => date === selectedDate) : monthTransactions;
+  view.querySelector('#month-list-title').textContent = selectedDate ? formatLongDate(selectedDate) : 'Todo el mes';
+  view.querySelector('#clear-date').hidden = selectedDate === null;
+  if (items.length === 0) {
+    list.innerHTML = emptyMessage(selectedDate ? 'Ese día no hay movimientos.' : 'Este mes no hay movimientos.');
+    return;
+  }
+  page = renderPage(list, {
+    items: sortByNewest(items), rowHeight: TRANSACTION_ROW_HEIGHT, page, rowHtml: transactionRow,
+  });
 }
 
 export function renderMonths() {
-  const months = groupByMonth(getState().transactions);
-  const highestExpense = Math.max(0, ...months.map(({ transactions }) => totalExpenses(transactions)));
-  renderKeepingOpen(
-    list,
-    months.map((item) => monthItem(item, highestExpense)).join('')
-      || emptyMessage('Cuando apuntes un gasto, aparecerá aquí dentro de su mes.'),
-  );
+  const { settings, transactions } = getState();
+  const today = toISODate(new Date());
+  const currentMonth = monthOf(today);
+  const month = selectedMonth ?? currentMonth;
+  const monthTransactions = transactions.filter(({ date }) => monthOf(date) === month);
+
+  view.querySelector('#month-title').textContent = formatMonth(month);
+  view.querySelector('#month-spent').textContent = formatMoney(totalExpenses(monthTransactions));
+  view.querySelector('#month-received').textContent = formatMoney(totalIncome(monthTransactions));
+  previousButton.disabled = month <= monthOf(settings.startDate);
+  nextButton.disabled = month >= currentMonth;
+  calendar.innerHTML = calendarHtml({ month, transactions: monthTransactions, today, selectedDate, isInteractive: true });
+  renderList(monthTransactions);
+}
+
+function changeMonth(step) {
+  selectedMonth = addMonths(selectedMonth ?? monthOf(toISODate(new Date())), step);
+  selectedDate = null;
+  page = 0;
+  renderMonths();
+}
+
+function selectDate(date) {
+  // Tocar otra vez el mismo día vuelve a enseñar todo el mes
+  selectedDate = date === selectedDate ? null : date;
+  page = 0;
+  renderMonths();
+}
+
+export function startMonths() {
+  previousButton.addEventListener('click', () => changeMonth(-1));
+  nextButton.addEventListener('click', () => changeMonth(1));
+  view.querySelector('#clear-date').addEventListener('click', () => selectDate(null));
+  calendar.addEventListener('click', ({ target }) => {
+    const date = target.closest('[data-date]')?.dataset.date;
+    if (date) selectDate(date);
+  });
+  onPageChange(list, (newPage) => {
+    page = newPage;
+    renderMonths();
+  });
 }
