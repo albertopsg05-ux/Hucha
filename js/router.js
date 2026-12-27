@@ -5,6 +5,7 @@ const DEFAULT_VIEW = 'home';
 const SETTINGS_VIEW = 'settings';
 
 const views = document.querySelectorAll('[data-view]');
+const settingsBack = document.querySelector('#settings-back');
 const links = document.querySelectorAll('[data-nav]');
 
 function currentViewName() {
@@ -30,11 +31,16 @@ export function showCurrentView() {
 
   const isFirstTime = !getState().settings;
   document.querySelector('#dock').hidden = isFirstTime;
+  settingsBack.hidden = isFirstTime;
 }
 
 export function startRouter() {
-  window.addEventListener('hashchange', () => {
+  window.addEventListener('hashchange', ({ oldURL }) => {
     showCurrentView();
+    // A Ajustes se entra desde dos sitios: la flecha vuelve al que tocó
+    if (currentViewName() === SETTINGS_VIEW) {
+      settingsBack.hash = new URL(oldURL).hash === '#account' ? 'account' : 'profile';
+    }
     // Cada pantalla se abre desde arriba, aunque antes se hubiera bajado
     document.querySelector('.view:not([hidden]) .view-body')?.scrollTo(0, 0);
   });

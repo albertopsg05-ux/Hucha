@@ -1,8 +1,12 @@
 // Trozos de HTML que comparten varias pantallas.
-import { findConcept } from '../data/store.js';
+import { findConcept, getState } from '../data/store.js';
 import { escapeHtml, formatDate, formatLongDate, formatMoney } from '../format.js';
 import { addDays, toISODate } from '../logic/dates.js';
+import { iconStyle } from '../logic/icon-style.js';
 import { conceptIcon } from './concept-icons.js';
+
+// Señal de que la tarjeta abre un apartado
+export const CHEVRON = '<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg>';
 
 export const emptyMessage = (text) => `<p class="text-muted">${text}</p>`;
 
@@ -13,11 +17,11 @@ function relativeDate(date, format) {
   return date === addDays(today, -1) ? 'Ayer' : format(date);
 }
 
-function rowHtml({ id, type, amount, conceptId, note }, details) {
+function rowHtml({ id, type, amount, conceptId, note, fixedId }, details) {
   const sign = type === 'expense' ? '−' : '+';
   return `
     <button type="button" class="list-row" data-transaction-id="${id}">
-      ${conceptIcon(conceptId)}
+      ${conceptIcon(conceptId, iconStyle(getState().settings, { fixedId, conceptId }))}
       <span class="min-w-0 flex-1">
         <span class="block truncate font-medium">${escapeHtml(note || findConcept(conceptId).name)}</span>
         <span class="block truncate text-sm text-muted">${escapeHtml(details)}</span>

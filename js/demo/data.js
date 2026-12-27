@@ -29,8 +29,8 @@ const RECENT_EXPENSES = [
 const CYCLE_DAYS = 28;
 
 const FIXED_EXPENSES = [
-  { id: 'demo-gym', name: 'Gimnasio', amount: 2500, conceptId: 'sport', day: 1 },
-  { id: 'demo-phone', name: 'Tarifa del móvil', amount: 1000, conceptId: 'phone', day: 28 },
+  { id: 'demo-gym', name: 'Gimnasio', amount: 2500, conceptId: 'sport', day: 1, icon: 'sport', color: 'orange' },
+  { id: 'demo-phone', name: 'Tarifa del móvil', amount: 1000, conceptId: 'phone', day: 28, icon: 'phone', color: 'blue' },
 ];
 
 function pastExpenses(startDate, today) {
@@ -80,6 +80,7 @@ export function buildDemoData(today) {
       limitPeriod: 'day',
       // Con el mes anterior sin apuntar se ve cómo se apuntan solos al abrir la app
       fixedExpenses: FIXED_EXPENSES.map((expense) => ({ ...expense, nextMonth: addMonths(currentMonth, -1) })),
+      incomeStyles: { pay: { icon: 'pay', color: 'green' } },
       pendingMoney: [
         { id: 'demo-friend', name: 'Lucía, por la cena', amount: 1450 },
         { id: 'demo-bizum', name: 'Bizum de Pablo', amount: 800 },

@@ -11,6 +11,7 @@ import { renderCustomConcepts, startConceptForm } from './views/concept-form.js'
 import { renderConcepts, startConcepts } from './views/concepts.js';
 import { recordFixedExpenses, renderFixedExpenses, startFixedForm } from './views/fixed-form.js';
 import { renderHome, startHome } from './views/home.js';
+import { startIncomeStyleForm } from './views/income-style-form.js';
 import { renderMonths, startMonths } from './views/months.js';
 import { startMonthBudgetForm } from './views/month-budget-form.js';
 import { showNotice } from './views/notice.js';
@@ -50,6 +51,7 @@ async function start() {
     startConcepts();
     startFixedForm();
     startHome();
+    startIncomeStyleForm();
     startMonthBudgetForm();
     startMonths();
     startPendingForm();

@@ -17,7 +17,7 @@ const EMPTY_PROFILE = { name: '', photo: null };
 // Valores para los ajustes guardados antes de que existieran estos campos
 const SETTINGS_DEFAULTS = {
   claudeMonthlyCost: 150, monthBudgets: {}, monthlySalary: 0, salaryDay: 1, firstSalaryMonth: '',
-  limitPeriod: 'month', fixedExpenses: [], pendingMoney: [],
+  limitPeriod: 'month', fixedExpenses: [], incomeStyles: {}, pendingMoney: [],
 };
 
 // Cada versión solo aparta dinero para lo que enseña, aunque se restaure una copia de otra
@@ -104,6 +104,11 @@ export function saveMonthBudget(month, amount) {
 export const saveLimitPeriod = (limitPeriod) => saveSettings({ ...state.settings, limitPeriod });
 
 export const saveFixedExpenses = (fixedExpenses) => saveSettings({ ...state.settings, fixedExpenses });
+
+// style: { icon, color } de la paga o del sueldo
+export const saveIncomeStyle = (conceptId, style) => saveSettings({
+  ...state.settings, incomeStyles: { ...state.settings.incomeStyles, [conceptId]: style },
+});
 
 export const savePendingMoney = (pendingMoney) => saveSettings({ ...state.settings, pendingMoney });
 

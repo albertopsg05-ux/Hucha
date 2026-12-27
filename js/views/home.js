@@ -5,12 +5,15 @@ import { escapeHtml, formatDate, formatLongDate, formatMoney, formatMonth } from
 import { calculateBudget, currentBalance } from '../logic/budget.js';
 import { monthOf, toISODate } from '../logic/dates.js';
 import { upcomingCharges } from '../logic/fixed-expenses.js';
+import { iconStyle } from '../logic/icon-style.js';
 import { fixedIncomes, pendingIncomes } from '../logic/incomes.js';
 import { overspentDays, spendingLimit } from '../logic/spending-limit.js';
 import { groupExpensesByConcept, sortByNewest, totalAmount, totalExpenses } from '../logic/summary.js';
 import { calendarHtml } from './calendar.js';
-import { bar, coins, emptyMessage, transactionList } from './components.js';
+import { bar, CHEVRON, coins, emptyMessage, transactionList } from './components.js';
 import { conceptIcon } from './concept-icons.js';
+import { openFixedForm } from './fixed-form.js';
+import { openIncomeStyleForm } from './income-style-form.js';
 import { openTransactionForm } from './transaction-form.js';
 
 const LATEST_COUNT = 3;
@@ -48,35 +51,47 @@ function budgetHtml(state, plan, today) {
     : `${formatMoney(spent)} de ${formatMoney(limit)}`;
   return `
     <span class="flex items-end justify-between gap-3">
-      <span><span class="block text-muted">${isOverspent ? 'Te has pasado' : 'Te quedan'}${PERIOD_TEXTS[period] || ' este mes'}</span>
+      <span><span class="block text-muted">${isOverspent ? 'Te has pasado' : 'Te quedan'}${PERIOD_TEXTS[period] || ' este mes'}${CHEVRON}</span>
       <span class="medium-figure">${formatMoney(Math.abs(remaining))}</span></span>
       <span class="text-right text-sm text-muted tabular-nums">${status}</span>
     </span>
     <span class="text-progress">${bar(spent, limit)}</span>`;
 }
 
-const upcomingRow = ({ conceptId, label, date, amount }) => `
-  <div class="list-row">${conceptIcon(conceptId)}
+// Con edit, la fila es un botón que abre lo que se puede cambiar
+const upcomingRow = ({ conceptId, label, date, amount, style, edit }) => `
+  <${edit ? `button type="button" ${edit}` : 'div'} class="list-row">${conceptIcon(conceptId, style)}
     <span class="min-w-0 flex-1"><span class="block truncate font-medium">${label}</span><span class="block text-sm text-muted tabular-nums">${formatDate(date)}</span></span>
     <span class="font-semibold whitespace-nowrap tabular-nums">${amount}</span>
-  </div>`;
+  </${edit ? 'button' : 'div'}>`;
 
 function upcomingHtml(state, plan, today) {
   const incomes = pendingIncomes(state, today);
+  const { settings } = state;
   if (incomes[0]?.date <= today) {
     const { conceptId } = incomes[0];
-    return `<div class="flex items-center gap-3.5">${conceptIcon(conceptId)}<p class="flex-1 font-medium">${INCOME_QUESTIONS[conceptId]}</p>
+    return `<div class="flex items-center gap-3.5">${conceptIcon(conceptId, iconStyle(settings, { conceptId }))}<p class="flex-1 font-medium">${INCOME_QUESTIONS[conceptId]}</p>
       <button type="button" class="button-primary" data-record-income="${conceptId}">Apuntar</button></div>`;
   }
 
   const refuels = (plan?.refuels ?? []).map((date) => ({
-    conceptId: 'fuel', label: 'Repostar', date, amount: `−${formatMoney(state.settings.refuelCost)}`,
+    conceptId: 'fuel', label: 'Repostar', date, amount: `−${formatMoney(settings.refuelCost)}`,
   }));
   const expected = incomes.map(({ conceptId, amount, date }) => ({
-    conceptId, label: findConcept(conceptId).name, date, amount: `+${formatMoney(amount)}`,
+    conceptId,
+    label: findConcept(conceptId).name,
+    date,
+    amount: `+${formatMoney(amount)}`,
+    style: iconStyle(settings, { conceptId }),
+    edit: `data-edit-income="${conceptId}"`,
   }));
-  const charges = upcomingCharges(state.settings).map(({ name, amount, date, conceptId }) => ({
-    conceptId, label: escapeHtml(name), date, amount: `−${formatMoney(amount)}`,
+  const charges = upcomingCharges(settings).map(({ id, name, amount, date, conceptId }) => ({
+    conceptId,
+    label: escapeHtml(name),
+    date,
+    amount: `−${formatMoney(amount)}`,
+    style: iconStyle(settings, { fixedId: id }),
+    edit: `data-edit-fixed="${id}"`,
   }));
   const rows = [...expected, ...refuels, ...charges]
     .sort((a, b) => a.date.localeCompare(b.date))
@@ -118,6 +133,9 @@ export function renderHome() {
 
 export function startHome() {
   view.querySelector('#home-upcoming').addEventListener('click', ({ target }) => {
+    const { editIncome, editFixed } = target.closest('.list-row')?.dataset ?? {};
+    if (editIncome) openIncomeStyleForm(editIncome);
+    if (editFixed) openFixedForm(editFixed);
     const conceptId = target.dataset.recordIncome;
     if (!conceptId) return;
     const { amount } = fixedIncomes(getState().settings).find((income) => income.conceptId === conceptId);

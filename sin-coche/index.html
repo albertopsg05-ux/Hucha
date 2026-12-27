@@ -38,7 +38,8 @@
             <span id="home-balance" class="big-figure"></span>
           </span>
           <span id="home-coins"></span>
-          <span class="col-span-2 flex flex-wrap justify-between gap-x-4"><span id="home-goal"></span><span id="home-pending" class="tabular-nums"></span></span>
+          <span id="home-goal" class="col-span-2"></span>
+          <span class="col-span-2 -mt-2 flex items-center justify-between gap-3"><span id="home-pending" class="tabular-nums"></span><span class="hero-link ml-auto">Ver cuenta<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></span></span>
         </a>
         <button type="button" id="backup-reminder" class="card card-row area-backup" hidden>
           <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 10.500 12 15l4.500-4.500M5 20h14"/></svg></span>
@@ -47,10 +48,10 @@
         <article id="home-upcoming" class="card area-upcoming"></article>
         <a href="#budget" id="home-budget" class="card area-budget"></a>
         <a href="#months" class="card area-months">
-          <h2 class="card-title"><span id="home-month"></span><span id="home-month-total" class="tabular-nums"></span></h2>
+          <h2 class="card-title"><span><span id="home-month"></span><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></span><span id="home-month-total" class="tabular-nums"></span></h2>
           <div id="home-calendar"></div>
         </a>
-        <a href="#concepts" class="card area-concepts"><h2 class="card-title">Conceptos</h2><div id="home-concepts"></div></a>
+        <a href="#concepts" class="card area-concepts"><h2 class="card-title"><span>Conceptos<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></span></h2><div id="home-concepts"></div></a>
         <article class="card area-latest"><h2 class="card-title">Últimos movimientos</h2><div id="home-latest"></div></article>
       </div>
     </section>
@@ -59,7 +60,8 @@
     <section data-view="profile" class="view" hidden>
       <div class="view-body">
         <header class="page-head">
-          <span data-avatar="saved" class="avatar size-15 text-2xl" aria-hidden="true"><img alt="" hidden><span></span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg></span>
+          <a href="#home" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a>
+          <span data-avatar="saved" class="avatar size-12 text-xl" aria-hidden="true"><img alt="" hidden><span></span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0z"/></svg></span>
           <div class="min-w-0 flex-1">
             <h1 id="profile-name" class="page-title truncate"></h1>
             <p id="profile-since" class="text-sm text-muted"></p>
@@ -99,6 +101,7 @@
             </div>
           </fieldset></form>
         </section>
+        <section id="income-styles" class="card"></section>
         <a href="#settings" class="card card-row"><span class="flex-1 font-medium">Ajustes y copia de seguridad</span><span class="link">Abrir</span></a>
       </div>
     </section>
@@ -106,7 +109,7 @@
     <!-- Módulo Cuenta -->
     <section data-view="account" class="view" hidden>
       <div class="view-body">
-        <header class="page-head"><h1 class="page-title mr-auto">Cuenta</h1><a href="#settings" class="button button-small">Ajustes</a></header>
+        <header class="page-head"><a href="#home" class="round-button md:hidden" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 class="page-title mr-auto">Cuenta</h1><a href="#settings" class="button button-small">Ajustes</a></header>
         <div class="hero">
           <div class="min-w-0"><p class="text-muted">Tienes en la cuenta</p><p id="balance" class="big-figure"></p></div>
           <div id="goal-coins"></div>
@@ -175,7 +178,7 @@
     <!-- Ajustes -->
     <section data-view="settings" class="view" hidden>
       <div class="view-body">
-        <header class="page-head"><h1 class="page-title">Ajustes</h1></header>
+        <header class="page-head"><a href="#profile" id="settings-back" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 class="page-title">Ajustes</h1></header>
         <p id="settings-intro" class="text-muted">Tus datos se guardan solo en este dispositivo.</p>
         <form id="settings-form" class="grid gap-3" novalidate>
           <fieldset class="card"><legend class="sr-only">Cuenta y meta</legend><h2 class="card-title">Cuenta y meta</h2>
@@ -300,11 +303,30 @@
         <label class="field">Día del cobro<input name="day" class="input" inputmode="numeric" autocomplete="off"></label>
       </div>
       <label class="field">Concepto<select name="concept" class="input"></select></label>
+      <details class="icon-panel">
+        <summary><span data-icon-preview></span><span class="flex-1 font-medium">Icono y color</span><span class="link">Elegir</span></summary>
+        <div data-icon-picker class="pt-2"></div>
+      </details>
       <p role="alert" class="text-danger empty:hidden"></p>
       <div class="flex items-center gap-3">
         <button type="button" id="delete-fixed" class="text-button mr-auto">Borrar</button>
         <button type="button" id="close-fixed" class="button ml-auto">Cerrar</button>
         <button class="button-primary">Añadir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="income-style-dialog" class="sheet" aria-labelledby="income-style-title">
+    <form class="grid gap-4" novalidate>
+      <div class="flex items-center gap-3.5">
+        <span data-icon-preview></span>
+        <div><h2 id="income-style-title" class="text-xl font-semibold"></h2><p class="text-sm text-muted">El importe y el día se cambian en Ajustes.</p></div>
+      </div>
+      <div data-icon-picker></div>
+      <p role="alert" class="text-danger empty:hidden"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="cancel-income-style" class="button">Cancelar</button>
+        <button class="button-primary">Guardar</button>
       </div>
     </form>
   </dialog>

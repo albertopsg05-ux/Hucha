@@ -1,6 +1,7 @@
 // Copia de seguridad: los datos en un archivo JSON. No incluye la clave de API ni el crédito,
 // que son de cada dispositivo.
-import { DEFAULT_CONCEPTS } from './default-concepts.js';
+import { DEFAULT_CONCEPTS, PAY_CONCEPT_ID, SALARY_CONCEPT_ID } from './default-concepts.js';
+import { isIconStyleValid } from './icon-options.js';
 import { LIMIT_PERIODS } from '../logic/spending-limit.js';
 import { addDays, FIRST_DATE, LAST_DATE } from '../logic/dates.js';
 
@@ -31,12 +32,14 @@ const pick = (source, names) => Object.fromEntries(
 const SETTINGS_FIELDS = [
   'id', 'startBalance', 'startDate', 'goalAmount', 'goalDate', 'monthlyPay', 'payDay', 'firstPayMonth',
   'monthlySalary', 'salaryDay', 'firstSalaryMonth', 'refuelCost', 'refuelEveryDays', 'lastRefuelDate',
-  'claudeMonthlyCost', 'monthBudgets', 'limitPeriod', 'fixedExpenses', 'pendingMoney',
+  'claudeMonthlyCost', 'monthBudgets', 'limitPeriod', 'fixedExpenses', 'pendingMoney', 'incomeStyles',
 ];
 const PROFILE_FIELDS = ['name', 'photo'];
 const CONCEPT_FIELDS = ['id', 'name', 'type'];
 const TRANSACTION_FIELDS = ['id', 'type', 'amount', 'conceptId', 'date', 'note', 'createdAt', 'fixedId'];
-const FIXED_FIELDS = ['id', 'name', 'amount', 'conceptId', 'day', 'nextMonth'];
+const FIXED_FIELDS = ['id', 'name', 'amount', 'conceptId', 'day', 'nextMonth', 'icon', 'color'];
+const STYLE_FIELDS = ['icon', 'color'];
+const STYLED_INCOMES = [PAY_CONCEPT_ID, SALARY_CONCEPT_ID];
 const PENDING_FIELDS = ['id', 'name', 'amount'];
 const MAX_LIST = 100;
 
@@ -63,13 +66,18 @@ function isSalaryValid({ monthlySalary = 0, salaryDay = 1, firstSalaryMonth = ''
     && (monthlySalary === 0 || isMonth(firstSalaryMonth));
 }
 
-const isFixedExpenseValid = ({ id, name, amount, conceptId, day, nextMonth }, concepts, startDate) => (
+const isFixedExpenseValid = ({ id, name, amount, conceptId, day, nextMonth, icon, color }, concepts, startDate) => (
   isId(id) && isText(name, MAX_NAME) && isAmount(amount) && isWholeBetween(day, 1, 31)
   && isMonth(nextMonth) && nextMonth >= startDate.slice(0, 7)
+  && isIconStyleValid({ icon, color })
   && concepts.some((concept) => concept.id === conceptId && concept.type === 'expense')
 );
 
 const isPendingValid = ({ id, name, amount }) => isId(id) && isText(name, MAX_NAME) && isAmount(amount);
+
+// Las copias anteriores a la 0.16.0 no tienen iconos elegidos
+const areIncomeStylesValid = ({ incomeStyles = {} }) => Object.entries(incomeStyles)
+  .every(([conceptId, style]) => STYLED_INCOMES.includes(conceptId) && isIconStyleValid(style));
 
 // Las copias anteriores a la 0.12.0 no tienen nada de esto
 function areListsValid({ startDate, limitPeriod = 'month', fixedExpenses = [], pendingMoney = [] }, concepts) {
@@ -83,6 +91,11 @@ function pickSettings(settings) {
   const picked = pick(settings, SETTINGS_FIELDS);
   if (picked.fixedExpenses) picked.fixedExpenses = picked.fixedExpenses.map((expense) => pick(expense, FIXED_FIELDS));
   if (picked.pendingMoney) picked.pendingMoney = picked.pendingMoney.map((item) => pick(item, PENDING_FIELDS));
+  if (picked.incomeStyles) {
+    picked.incomeStyles = Object.fromEntries(
+      Object.entries(picked.incomeStyles).map(([conceptId, style]) => [conceptId, pick(style, STYLE_FIELDS)]),
+    );
+  }
   return picked;
 }
 
@@ -93,6 +106,7 @@ function areSettingsValid(settings) {
     && [settings.startDate, settings.goalDate].every(isDate)
     && isMonth(settings.firstPayMonth)
     && isSalaryValid(settings)
+    && areIncomeStylesValid(settings)
     && (settings.lastRefuelDate === '' || isDate(settings.lastRefuelDate))
     && Object.entries(settings.monthBudgets).every(([month, amount]) => isMonth(month) && isAmount(amount));
 }

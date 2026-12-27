@@ -96,3 +96,17 @@ test('comprueba los gastos fijos y el dinero pendiente', () => {
     change(({ settings }) => { settings.limitPeriod = 'año'; }),
   ].forEach((text) => assert.throws(() => parseBackup(text)));
 });
+
+test('la copia guarda los iconos elegidos y rechaza los que no existen', () => {
+  const fixed = { id: 'f-1', name: 'Música', amount: 500, conceptId: 'subscriptions', day: 3, nextMonth: '2030-02', icon: 'music', color: 'green' };
+  const withStyles = (style, incomes) => change(({ settings }) => {
+    settings.fixedExpenses = [{ ...fixed, ...style }];
+    settings.incomeStyles = incomes;
+  });
+  const { settings } = parseBackup(withStyles({}, { pay: { icon: 'star', color: 'gold' } }));
+  assert.deepEqual(settings.fixedExpenses, [fixed]);
+  assert.deepEqual(settings.incomeStyles, { pay: { icon: 'star', color: 'gold' } });
+  assert.throws(() => parseBackup(withStyles({ color: '"><b>' }, {})));
+  assert.throws(() => parseBackup(withStyles({ icon: 'nada' }, {})));
+  assert.throws(() => parseBackup(withStyles({}, { food: { icon: 'star', color: 'gold' } })));
+});

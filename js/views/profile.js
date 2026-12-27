@@ -3,16 +3,21 @@ import { findConcept, getState, saveLimitPeriod, saveProfile } from '../data/sto
 import { formatMoney, formatMonth } from '../format.js';
 import { currentBalance } from '../logic/budget.js';
 import { monthOf, toISODate } from '../logic/dates.js';
+import { iconStyle } from '../logic/icon-style.js';
+import { fixedIncomes } from '../logic/incomes.js';
 import { goalForecast, progressSummary, recentMonths } from '../logic/progress.js';
 import { toProfilePhoto } from '../photo.js';
 import { currentTheme, paintStatusBar, setTheme } from '../theme.js';
 import { bar } from './components.js';
+import { conceptIcon } from './concept-icons.js';
+import { openIncomeStyleForm } from './income-style-form.js';
 import { runSaving, showNotice } from './notice.js';
 
 const RECENT_MONTHS = 3;
 
 const view = document.querySelector('[data-view="profile"]');
 const themeOptions = view.querySelector('#theme-options');
+const incomeStyles = view.querySelector('#income-styles');
 const limitOptions = view.querySelector('#limit-options');
 const dialog = document.querySelector('#profile-dialog');
 const form = dialog.querySelector('form');
@@ -75,6 +80,17 @@ export function renderProfile() {
   view.querySelector('#profile-months').innerHTML = monthsHtml(recentMonths(state, today, RECENT_MONTHS));
   themeOptions.elements.theme.value = currentTheme();
   limitOptions.elements.limit.value = settings.limitPeriod;
+  renderIncomeStyles(settings);
+}
+
+// Solo salen la paga y el sueldo que se cobren
+function renderIncomeStyles(settings) {
+  const incomes = fixedIncomes(settings);
+  incomeStyles.hidden = incomes.length === 0;
+  incomeStyles.innerHTML = `<h2 class="card-title">Iconos de tus ingresos</h2>${incomes.map(({ conceptId }) => `
+    <button type="button" class="list-row" data-income="${conceptId}">${conceptIcon(conceptId, iconStyle(settings, { conceptId }))}
+      <span class="flex-1 font-medium">${findConcept(conceptId).name}</span><span class="link">Cambiar</span>
+    </button>`).join('')}`;
 }
 
 function paintDraft() {
@@ -121,6 +137,10 @@ export function startProfile() {
   view.querySelector('#edit-profile').addEventListener('click', openForm);
   themeOptions.addEventListener('change', ({ target }) => setTheme(target.value));
   limitOptions.addEventListener('change', ({ target }) => runSaving(() => saveLimitPeriod(target.value)));
+  incomeStyles.addEventListener('click', ({ target }) => {
+    const conceptId = target.closest('[data-income]')?.dataset.income;
+    if (conceptId) openIncomeStyleForm(conceptId);
+  });
   form.addEventListener('submit', submit);
   form.elements.name.addEventListener('input', paintDraft);
   photoInput.addEventListener('change', choosePhoto);

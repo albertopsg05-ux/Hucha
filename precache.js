@@ -1,7 +1,7 @@
 // Generado con «npm run build». No se edita a mano.
 self.PRECACHE = {
   "cachePrefix": "hucha-",
-  "version": "e9188e49d050",
+  "version": "1437969842ed",
   "files": [
     "./",
     "assets/fonts/archivo.woff2",
@@ -19,6 +19,7 @@ self.PRECACHE = {
     "js/data/backup.js",
     "js/data/database.js",
     "js/data/default-concepts.js",
+    "js/data/icon-options.js",
     "js/data/store.js",
     "js/edition.js",
     "js/format.js",
@@ -28,6 +29,7 @@ self.PRECACHE = {
     "js/logic/credit.js",
     "js/logic/dates.js",
     "js/logic/fixed-expenses.js",
+    "js/logic/icon-style.js",
     "js/logic/incomes.js",
     "js/logic/limits.js",
     "js/logic/money.js",
@@ -53,6 +55,8 @@ self.PRECACHE = {
     "js/views/credit-form.js",
     "js/views/fixed-form.js",
     "js/views/home.js",
+    "js/views/icon-picker.js",
+    "js/views/income-style-form.js",
     "js/views/month-budget-form.js",
     "js/views/months.js",
     "js/views/notice.js",

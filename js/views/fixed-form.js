@@ -1,5 +1,6 @@
 // Ventana de gastos fijos: verlos, añadirlos, cambiarlos y borrarlos. También los apunta cuando toca.
 import { RESERVED_CONCEPT_IDS } from '../data/default-concepts.js';
+import { defaultIcon } from '../data/icon-options.js';
 import { getState, recordDueCharges, saveFixedExpenses } from '../data/store.js';
 import { escapeHtml, formatMoney } from '../format.js';
 import { availableConcepts } from '../logic/concepts.js';
@@ -8,6 +9,7 @@ import { firstChargeMonth } from '../logic/fixed-expenses.js';
 import { isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { conceptIcon } from './concept-icons.js';
+import { createIconPicker } from './icon-picker.js';
 import { runSaving, showNotice } from './notice.js';
 
 const dialog = document.querySelector('#fixed-dialog');
@@ -18,15 +20,20 @@ const error = form.querySelector('[role="alert"]');
 const saveButton = form.querySelector('.button-primary');
 const deleteButton = form.querySelector('#delete-fixed');
 
+const pickerPanel = form.querySelector('details');
+const picker = createIconPicker(form.querySelector('[data-icon-picker]'), form.querySelector('[data-icon-preview]'));
+
 let editingId = null;
+// Mientras no se elija un icono, se propone el del concepto
+let hasChosenIcon = false;
 
 const showError = (text) => { error.textContent = text; };
 const today = () => toISODate(new Date());
 
 export function renderFixedExpenses() {
-  list.innerHTML = getState().settings.fixedExpenses.map(({ id, name, amount, day, conceptId }) => `
+  list.innerHTML = getState().settings.fixedExpenses.map(({ id, name, amount, day, conceptId, icon, color }) => `
     <li><button type="button" class="list-row" data-fixed-id="${id}">
-      ${conceptIcon(conceptId)}
+      ${conceptIcon(conceptId, { icon, color })}
       <span class="min-w-0 flex-1"><span class="block truncate font-medium">${escapeHtml(name)}</span><span class="block text-sm text-muted">Cada día ${day}</span></span>
       <span class="font-semibold whitespace-nowrap tabular-nums">−${formatMoney(amount)}</span>
     </button></li>`).join('');
@@ -42,6 +49,9 @@ function fillForm(expense) {
   showError('');
   fields.concept.innerHTML = options.map(({ id, name }) => `<option value="${id}">${escapeHtml(name)}</option>`).join('');
   fields.concept.value = expense?.conceptId ?? 'subscriptions';
+  hasChosenIcon = expense?.icon !== undefined;
+  pickerPanel.open = false;
+  picker.setStyle({ icon: expense?.icon ?? defaultIcon(fields.concept.value), color: expense?.color });
   fields.name.value = expense?.name ?? '';
   fields.amount.value = expense ? toInputValue(expense.amount) : '';
   fields.day.value = expense?.day ?? '';
@@ -49,8 +59,11 @@ function fillForm(expense) {
   deleteButton.hidden = !expense;
 }
 
-export function openFixedForm() {
-  fillForm();
+const findExpense = (id) => getState().settings.fixedExpenses.find((expense) => expense.id === id);
+
+// Con un id se abre preparado para cambiar ese gasto
+export function openFixedForm(id) {
+  fillForm(findExpense(id));
   dialog.showModal();
 }
 
@@ -70,6 +83,7 @@ function submit(event) {
     amount: parseAmount(fields.amount.value),
     day: Number(fields.day.value),
     conceptId: fields.concept.value,
+    ...picker.getStyle(),
   };
   showError(findError(values));
   if (error.textContent) return;
@@ -111,6 +125,12 @@ export function startFixedForm() {
   form.querySelector('#close-fixed').addEventListener('click', () => dialog.close());
   list.addEventListener('click', ({ target }) => {
     const id = target.closest('[data-fixed-id]')?.dataset.fixedId;
-    if (id) fillForm(getState().settings.fixedExpenses.find((expense) => expense.id === id));
+    if (id) fillForm(findExpense(id));
+  });
+  form.addEventListener('change', ({ target }) => {
+    if (target.name === 'icon') hasChosenIcon = true;
+    if (target.name === 'concept' && !hasChosenIcon) {
+      picker.setStyle({ ...picker.getStyle(), icon: defaultIcon(fields.concept.value) });
+    }
   });
 }
