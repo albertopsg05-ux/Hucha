@@ -262,9 +262,21 @@
 
   /* Aviso breve, arriba para no tapar los botones */
   .notice {
-    @apply fixed inset-x-4 z-10 mx-auto max-w-xl rounded-2xl p-4 font-medium;
+    @apply fixed inset-x-4 z-10 mx-auto flex max-w-xl flex-wrap items-center justify-between gap-3 rounded-2xl p-4 pb-5 font-medium select-none;
     top: calc(env(safe-area-inset-top) + 0.75rem);
     box-shadow: 0 0.5rem 2rem rgb(8 14 24 / 45%);
+    touch-action: none;
+    transition: transform 180ms ease-out;
+  }
+
+  .notice.is-dragging {
+    transition: none;
+  }
+
+  /* Tirador: indica que el aviso se puede deslizar */
+  .notice::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-1.5 mx-auto h-1 w-9 rounded-full bg-muted opacity-60;
   }
 
   /* Inicio en horizontal, para ordenadores */

@@ -45,7 +45,7 @@ La app está en GitHub Pages, que publica la rama `main`.
 
 1. `npm install` la primera vez y `npm run build` siempre: compila los estilos, genera `manual/`, `sin-coche/` y `demo/` y actualiza los `precache.js`.
 2. `npm test`: avisa si falta el paso anterior.
-3. Commit y push. En el iPhone, abre la app, ciérrala del todo y vuelve a abrirla para ver la versión nueva.
+3. Commit y push. Al abrir la app con internet, sale un aviso con el botón «Actualizar».
 
 Nunca se suben copias de seguridad ni la clave de API.
 

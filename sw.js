@@ -26,7 +26,11 @@ async function respond(request) {
 
 self.addEventListener('install', (event) => event.waitUntil(saveApp()));
 
-// La versión nueva entra al cerrar la app del todo y volver a abrirla
+// La versión nueva entra al pulsar «Actualizar» en su aviso, o al cerrar la app del todo y volver a abrirla
+self.addEventListener('message', ({ data }) => {
+  if (data === 'activate-now') self.skipWaiting();
+});
+
 self.addEventListener('activate', (event) => event.waitUntil(deleteOldVersions()));
 
 self.addEventListener('fetch', (event) => {

@@ -49,3 +49,6 @@
 | 22/12/2026 | El icono pasa a azul pizarra, con el mismo dibujo | Para que vaya a juego con el diseño nuevo antes de que nadie instale la app. |
 | 27/12/2026 | Flecha para volver en Cuenta, Perfil y Ajustes, y «Ver cuenta» en el saldo de Inicio | Lo pidió Alberto al usar la app: no se notaba que el saldo abre Cuenta. Las demás tarjetas de Inicio que abren un apartado llevan una flechita. |
 | 27/12/2026 | Icono y color a elegir en los gastos fijos, la paga y el sueldo | Lo pidió Alberto. Los colores solo cambian el icono, el resto de la app no gana colores. Los iconos son dibujos genéricos, sin logotipos de marcas. Lo guardado antes sigue con el icono de su concepto. |
+| 28/12/2026 | En Meses se puede retroceder 12 meses, en lugar de 3 | Lo pidió Alberto, para comparar un año entero. Solo cambia lo que se enseña: ya se guardaban todos los movimientos. |
+| 28/12/2026 | Un aviso ofrece la versión nueva con el botón «Actualizar» | Lo pidió Alberto. La versión nueva se descarga entera antes de avisar y solo entra al pulsar el botón o al cerrar la app, para no recargarla a mitad de un formulario. |
+| 28/12/2026 | Los avisos se quitan deslizándolos hacia arriba | Lo pidió Alberto. El de versión nueva se queda hasta quitarlo o actualizar; los demás se van solos a los 5 segundos. |

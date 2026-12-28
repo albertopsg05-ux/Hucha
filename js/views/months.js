@@ -8,7 +8,7 @@ import { calendarHtml } from './calendar.js';
 import { emptyMessage, transactionsByDay } from './components.js';
 
 // Meses anteriores al actual que se pueden ver. Los datos más antiguos se conservan.
-const PREVIOUS_MONTHS = 3;
+const PREVIOUS_MONTHS = 12;
 
 const view = document.querySelector('[data-view="months"]');
 const calendar = view.querySelector('#month-calendar');

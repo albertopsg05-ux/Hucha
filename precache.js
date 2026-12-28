@@ -1,7 +1,7 @@
 // Generado con «npm run build». No se edita a mano.
 self.PRECACHE = {
   "cachePrefix": "hucha-",
-  "version": "1437969842ed",
+  "version": "17ca2a1b42ad",
   "files": [
     "./",
     "assets/fonts/archivo.woff2",
