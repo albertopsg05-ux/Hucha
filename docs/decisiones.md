@@ -58,3 +58,4 @@
 | 28/12/2026 | Letra secundaria mayor y más clara, y textos del Presupuesto más cortos | Lo aprobó Alberto tras una auditoría de diseño. La letra del menú no crece, porque «Presupuesto» y «Conceptos» se juntarían. |
 | 28/12/2026 | Meses explica qué significa el rojo | Lo aprobó Alberto. Solo sale si hay algún día por encima del límite. |
 | 28/12/2026 | El chat empieza con sugerencias que rellenan el cuadro, sin enviarlas | Lo aprobó Alberto. Así se pueden cambiar antes y no gastan crédito por error. |
+| 28/12/2026 | El número de versión se ve al final de Ajustes | Lo pidió Alberto, para saber si la app ya se ha actualizado. Sale de `package.json`, así que no hay que escribirlo dos veces. |

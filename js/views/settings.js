@@ -10,6 +10,7 @@ import {
 } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { netTotal } from '../logic/summary.js';
+import { VERSION } from '../version.js';
 import { runSaving, showNotice } from './notice.js';
 
 const form = document.querySelector('#settings-form');
@@ -20,6 +21,7 @@ export function renderSettings() {
   const state = getState();
   const { settings } = state;
   document.querySelector('#settings-intro').hidden = settings !== null;
+  document.querySelector('#app-version').textContent = `Versión ${VERSION}`;
   fields.goalDate.max = lastGoalDate(toISODate(new Date()));
   if (!settings) return;
 

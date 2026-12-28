@@ -3,11 +3,16 @@ import { test } from 'node:test';
 import { EDITIONS } from '../build/editions.js';
 import { buildPages, readPage } from '../build/pages.js';
 import { buildPrecache, readPrecache } from '../build/precache.js';
+import { buildVersion } from '../build/version.js';
 
 const HINT = 'Ejecuta «npm run build» antes de publicar';
 
 test('las listas de archivos sin conexión están al día', () => {
   EDITIONS.forEach((edition) => assert.equal(readPrecache(edition), buildPrecache(edition), HINT));
+});
+
+test('el número de versión de Ajustes está al día', () => {
+  assert.equal(readPage('js/version.js'), buildVersion(), HINT);
 });
 
 test('las páginas de las otras versiones están al día', () => {

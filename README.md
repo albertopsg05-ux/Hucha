@@ -43,9 +43,10 @@ HTML, Tailwind CSS (compilado con su CLI) y JavaScript sin frameworks.
 
 La app está en GitHub Pages, que publica la rama `main`.
 
-1. `npm install` la primera vez y `npm run build` siempre: compila los estilos, genera `manual/`, `sin-coche/` y `demo/` y actualiza los `precache.js`.
-2. `npm test`: avisa si falta el paso anterior.
-3. Commit y push. Al abrir la app con internet, sale un aviso con el botón «Actualizar».
+1. Subir el número en `package.json` (`npm version X.Y.Z --no-git-tag-version`). Se ve al final de Ajustes.
+2. `npm install` la primera vez y `npm run build` siempre: compila los estilos, copia el número de versión de `package.json` a `js/version.js`, genera `manual/`, `sin-coche/` y `demo/` y actualiza los `precache.js`.
+3. `npm test`: avisa si falta el paso anterior.
+4. Commit y push. Al abrir la app con internet, sale un aviso con el botón «Actualizar».
 
 Nunca se suben copias de seguridad ni la clave de API.
 
