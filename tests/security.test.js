@@ -21,9 +21,10 @@ test('ninguna página usa código ni estilos dentro del HTML', () => {
   htmlPages.forEach(([path, html]) => assert.doesNotMatch(html, /<script(?![^>]*\ssrc=)|\sstyle="|\son\w+="/, path));
 });
 
-test('solo la versión completa puede conectarse con Claude', () => {
+test('la demostración no puede conectarse con nadie, y las demás solo con Claude', () => {
   htmlPages.forEach(([path, html]) => {
-    assert.equal(policyOf(html).includes('api.anthropic.com'), path === 'index.html', path);
+    const allowed = path === 'demo/index.html' ? "connect-src 'self';" : "connect-src 'self' https://api.anthropic.com;";
+    assert.ok(policyOf(html).includes(allowed), path);
   });
 });
 

@@ -493,6 +493,24 @@
     color: light-dark(#18243a, #f4f6f9);
   }
 
+  /* Interruptor de las opciones */
+  .switch {
+    @apply relative h-8 w-13 shrink-0 cursor-pointer appearance-none rounded-full bg-muted/40 transition-colors;
+  }
+
+  .switch::after {
+    @apply absolute top-1 left-1 size-6 rounded-full bg-white transition-transform;
+    content: '';
+  }
+
+  .switch:checked {
+    @apply bg-action;
+  }
+
+  .switch:checked::after {
+    @apply translate-x-5 bg-[#1f2a3a];
+  }
+
   .segmented {
     @apply grid auto-cols-fr grid-flow-col rounded-full bg-raised p-1;
   }

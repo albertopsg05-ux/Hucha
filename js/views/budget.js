@@ -1,8 +1,8 @@
 // Módulo Presupuesto: lo que se puede gastar este mes y el plan de los siguientes.
 import { getState } from '../data/store.js';
-import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
 import { formatDate, formatMoney, formatMonth, formatShortMonth } from '../format.js';
 import { calculateBudget } from '../logic/budget.js';
+import { activeFixedExpenses, usesOption } from '../logic/options.js';
 import { spendingLimit } from '../logic/spending-limit.js';
 import { totalAmount } from '../logic/summary.js';
 import { toISODate } from '../logic/dates.js';
@@ -31,11 +31,15 @@ const reserveRow = (conceptId, name, details, amount) => `
     <span class="font-semibold whitespace-nowrap tabular-nums">${formatMoney(amount)}</span>
   </div>`;
 
-function reservesHtml(plan, { fixedExpenses }) {
-  const rows = [reserveRow('subscriptions', 'Gastos fijos', fixedExpenses.length > 0 ? 'Cada mes. Se apuntan solos' : 'Por ejemplo, una suscripción', totalAmount(fixedExpenses))];
-  if (HAS_VEHICLE) rows.push(reserveRow('fuel', 'Combustible', fuelText(plan), plan.fuelReserve));
-  if (HAS_CLAUDE) rows.push(reserveRow('claude', 'Claude', 'Hasta la meta', plan.claudeReserve));
-  return `<section class="card"><h2 class="card-title">Dinero apartado<button type="button" class="link" id="edit-fixed">Gastos fijos</button></h2><p class="-mt-2 mb-2 text-sm text-muted">No cuenta en lo que te queda para gastar.</p>${rows.join('')}</section>`;
+function reservesHtml(plan, settings) {
+  const fixedExpenses = activeFixedExpenses(settings);
+  const usesFixed = usesOption(settings, 'fixed');
+  const rows = [];
+  if (usesFixed) rows.push(reserveRow('subscriptions', 'Gastos fijos', fixedExpenses.length > 0 ? 'Cada mes. Se apuntan solos' : 'Por ejemplo, una suscripción', totalAmount(fixedExpenses)));
+  if (usesOption(settings, 'vehicle')) rows.push(reserveRow('fuel', 'Combustible', fuelText(plan), plan.fuelReserve));
+  if (usesOption(settings, 'claude')) rows.push(reserveRow('claude', 'Claude', 'Hasta la meta', plan.claudeReserve));
+  if (rows.length === 0) return '';
+  return `<section class="card"><h2 class="card-title">Dinero apartado${usesFixed ? '<button type="button" class="link" id="edit-fixed">Gastos fijos</button>' : ''}</h2><p class="-mt-2 mb-2 text-sm text-muted">No cuenta en lo que te queda para gastar.</p>${rows.join('')}</section>`;
 }
 
 function upcomingMonthsGrid(months) {

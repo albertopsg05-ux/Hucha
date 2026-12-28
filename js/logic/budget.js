@@ -2,6 +2,7 @@
 import { addDays, daysBetween, firstDayOf, lastDayOf, monthOf, monthsBetween, nextMonth } from './dates.js';
 import { upcomingCharges } from './fixed-expenses.js';
 import { pendingIncomes } from './incomes.js';
+import { usesOption } from './options.js';
 import { netTotal, totalAmount, totalExpenses } from './summary.js';
 import { CLAUDE_CONCEPT_ID, FUEL_CONCEPT_ID, RESERVED_CONCEPT_IDS } from '../data/default-concepts.js';
 
@@ -19,7 +20,7 @@ export const isFreeExpense = ({ type, conceptId, date, fixedId }, month) => (
 // Fechas previstas de repostaje desde hoy hasta la meta
 export function upcomingRefuels({ settings, transactions }, today) {
   const { refuelCost, refuelEveryDays, lastRefuelDate, startDate, goalDate } = settings;
-  if (refuelCost === 0) return [];
+  if (refuelCost === 0 || !usesOption(settings, 'vehicle')) return [];
 
   const recorded = transactions.filter(({ conceptId }) => conceptId === FUEL_CONCEPT_ID).map(({ date }) => date);
   const lastRefuel = recorded.sort().at(-1) ?? (lastRefuelDate || startDate);
@@ -35,6 +36,7 @@ export function upcomingRefuels({ settings, transactions }, today) {
 
 // Lo que falta por pagar de la API de Claude: el total previsto menos las compras ya apuntadas
 export function claudeReserve({ settings, transactions }) {
+  if (!usesOption(settings, 'claude')) return 0;
   const months = monthsBetween(monthOf(settings.startDate), monthOf(settings.goalDate)).length;
   const paid = totalExpenses(transactions.filter(({ conceptId }) => conceptId === CLAUDE_CONCEPT_ID));
   return Math.max(0, months * settings.claudeMonthlyCost - paid);

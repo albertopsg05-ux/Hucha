@@ -23,8 +23,8 @@ test('la demostración no llega a las demás versiones', () => {
   EDITIONS.forEach((edition) => assert.equal(readPrecache(edition).includes('js/demo/'), edition.name === 'demo', edition.name));
 });
 
-test('cada versión enseña solo lo suyo', () => {
-  assert.doesNotMatch(readPage('manual/index.html'), /claude|anthropic|\bAPI\b/i);
-  assert.match(readPage('manual/index.html'), /repostar/i);
-  assert.doesNotMatch(readPage('sin-coche/index.html'), /claude|anthropic|\bAPI\b|repost|combustible/i);
+test('las direcciones antiguas llevan la misma app que la principal', () => {
+  const filesOf = (edition) => readPrecache(edition).match(/js\/[\w/-]+\.js/g).sort();
+  const [main, ...others] = EDITIONS.filter(({ name }) => name !== 'demo');
+  others.forEach((edition) => assert.deepEqual(filesOf(edition), filesOf(main), edition.name));
 });

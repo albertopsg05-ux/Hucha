@@ -62,6 +62,7 @@ export function buildDemoData(today) {
 
   return {
     settings: {
+      options: { vehicle: true, fixed: true, pending: true, claude: true },
       startBalance: 60000,
       startDate,
       goalAmount: 300000,

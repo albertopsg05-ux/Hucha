@@ -4,6 +4,7 @@ import { calculateBudget, currentBalance } from '../logic/budget.js';
 import { availableConcepts } from '../logic/concepts.js';
 import { upcomingCharges } from '../logic/fixed-expenses.js';
 import { fixedIncomes, pendingIncomes } from '../logic/incomes.js';
+import { activeFixedExpenses, activePendingMoney, usesOption } from '../logic/options.js';
 import { spendingLimit } from '../logic/spending-limit.js';
 import { groupByMonth, groupExpensesByConcept, sortByNewest } from '../logic/summary.js';
 
@@ -28,6 +29,7 @@ Reglas:
 - Si pide ajustar un mes o anuncia uno especial, usa set_month_budget solo en los meses necesarios. Si entonces falta dinero para la meta, dilo y propón cómo compensarlo.
 - Si pregunta si puede permitirse algo, di primero sí o no, y después cómo quedaría el mes.
 - No puedes editar ni borrar movimientos ni cambiar los ajustes, los gastos fijos o el dinero que le deben. Para eso, dile que toque el movimiento, que abra Ajustes o el dinero que le deben desde Cuenta, o los gastos fijos desde Presupuesto.
+- Si pregunta por el coche, los gastos fijos o el dinero que le deben y esa opción no está en uso, dile que la añada en Perfil, en «Qué quieres en Hucha».
 - Di que has cambiado algo solo si la herramienta ha respondido bien.
 - Sé sincero sin regañar. No des consejos de inversión.`;
 
@@ -46,6 +48,9 @@ export function buildSnapshot(today) {
   return JSON.stringify({
     hoy: today,
     primera_fecha_permitida: settings.startDate,
+    opciones_en_uso: {
+      coche: usesOption(settings, 'vehicle'), gastos_fijos: usesOption(settings, 'fixed'), le_deben: usesOption(settings, 'pending'),
+    },
     saldo: euros(currentBalance(state)),
     meta: { importe: euros(settings.goalAmount), fecha: settings.goalDate },
     ingresos_fijos: fixedIncomes(settings).map(({ conceptId, amount, day }) => ({
@@ -54,9 +59,9 @@ export function buildSnapshot(today) {
       dia: day,
       fechas_pendientes: pending.filter((income) => income.conceptId === conceptId).map(({ date }) => date),
     })),
-    gastos_fijos: settings.fixedExpenses.map(({ name, amount, day }) => ({ nombre: name, importe: euros(amount), dia: day })),
+    gastos_fijos: activeFixedExpenses(settings).map(({ name, amount, day }) => ({ nombre: name, importe: euros(amount), dia: day })),
     proximos_gastos_fijos: upcomingCharges(settings).slice(0, UPCOMING_CHARGES).map(({ name, date }) => ({ nombre: name, fecha: date })),
-    le_deben: settings.pendingMoney.map(({ name, amount }) => ({ quien: name, importe: euros(amount) })),
+    le_deben: activePendingMoney(settings).map(({ name, amount }) => ({ quien: name, importe: euros(amount) })),
     limite: limit && { por: periodNames[limit.period], importe: euros(limit.limit), gastado: euros(limit.spent), queda: euros(limit.remaining) },
     plan: plan && {
       mes_actual: { mes: plan.month, presupuesto: euros(plan.budget), gastado: euros(plan.spent), queda: euros(plan.remaining), fijado: plan.isFixed },
@@ -67,7 +72,7 @@ export function buildSnapshot(today) {
       proximo_repostaje: plan.refuels[0] ?? null,
       apartado_claude: euros(plan.claudeReserve),
     },
-    conceptos: availableConcepts(concepts).map(({ id, name, type }) => ({ id, nombre: name, tipo: type })),
+    conceptos: availableConcepts(state).map(({ id, name, type }) => ({ id, nombre: name, tipo: type })),
     gastos_por_mes: groupByMonth(transactions).map(({ month, transactions: items }) => ({
       mes: month,
       conceptos: Object.fromEntries(groupExpensesByConcept(items).map(({ conceptId, total }) => [nameOf(conceptId), euros(total)])),

@@ -1,5 +1,6 @@
 // Navegación: muestra la pantalla que indica el hash de la URL (#home, #budget...).
 import { getState } from './data/store.js';
+import { usesOption } from './logic/options.js';
 
 const DEFAULT_VIEW = 'home';
 const SETTINGS_VIEW = 'settings';
@@ -12,7 +13,8 @@ function currentViewName() {
   // Sin ajustes no hay saldo que mostrar: primero hay que rellenarlos
   if (!getState().settings) return SETTINGS_VIEW;
   const requested = location.hash.slice(1);
-  const exists = [...views].some((view) => view.dataset.view === requested);
+  const isUnused = requested === 'claude' && !usesOption(getState().settings, 'claude');
+  const exists = !isUnused && [...views].some((view) => view.dataset.view === requested);
   return exists ? requested : DEFAULT_VIEW;
 }
 

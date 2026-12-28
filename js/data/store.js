@@ -3,7 +3,8 @@
 import { getAll, put, putAll, remove, replaceData } from './database.js';
 import { DEFAULT_CONCEPTS } from './default-concepts.js';
 import { dueCharges } from '../logic/fixed-expenses.js';
-import { HAS_CLAUDE, HAS_VEHICLE } from '../edition.js';
+import { activeFixedExpenses, optionsOfOldBackup } from '../logic/options.js';
+import { PREVIOUS_OPTIONS } from '../edition.js';
 
 // La clave y el crédito se guardan aparte de los ajustes para que no acaben en una copia de seguridad
 const SETTINGS_ID = 'main';
@@ -20,12 +21,10 @@ const SETTINGS_DEFAULTS = {
   limitPeriod: 'month', fixedExpenses: [], incomeStyles: {}, pendingMoney: [],
 };
 
-// Cada versión solo aparta dinero para lo que enseña, aunque se restaure una copia de otra
 const completeSettings = (settings) => ({
   ...SETTINGS_DEFAULTS,
   ...settings,
-  ...(HAS_CLAUDE ? {} : { claudeMonthlyCost: 0 }),
-  ...(HAS_VEHICLE ? {} : { refuelCost: 0 }),
+  options: { ...PREVIOUS_OPTIONS, ...settings.options },
   id: SETTINGS_ID,
 });
 
@@ -101,6 +100,11 @@ export function saveMonthBudget(month, amount) {
   return saveSettings({ ...state.settings, monthBudgets });
 }
 
+// changes: otros ajustes que se guardan a la vez, como el coste de repostar al añadir el coche
+export const saveOption = (name, isUsed, changes = {}) => saveSettings({
+  ...state.settings, ...changes, options: { ...state.settings.options, [name]: isUsed },
+});
+
 export const saveLimitPeriod = (limitPeriod) => saveSettings({ ...state.settings, limitPeriod });
 
 export const saveFixedExpenses = (fixedExpenses) => saveSettings({ ...state.settings, fixedExpenses });
@@ -114,7 +118,7 @@ export const savePendingMoney = (pendingMoney) => saveSettings({ ...state.settin
 
 // Apunta los gastos fijos que hayan vencido y los devuelve
 export async function recordDueCharges(today) {
-  const { transactions, fixedExpenses } = dueCharges(state.settings.fixedExpenses, today, Date.now());
+  const { transactions, fixedExpenses } = dueCharges(activeFixedExpenses(state.settings), today, Date.now());
   if (transactions.length === 0) return [];
   const settings = { ...state.settings, fixedExpenses };
   await putAll({ transactions, settings });
@@ -176,7 +180,8 @@ export async function clearData() {
 
 // Las copias antiguas no tienen perfil: se queda el que hubiera
 export async function restoreData({ settings, concepts, transactions, profile }) {
-  const savedSettings = completeSettings(settings);
+  const options = settings.options ?? optionsOfOldBackup(settings, state.settings?.options);
+  const savedSettings = completeSettings({ ...settings, options });
   const savedProfile = profile ? { ...profile, id: PROFILE_ID } : state.profile;
   const records = profile ? [savedSettings, savedProfile] : [savedSettings];
   await replaceData({ settings: records, concepts, transactions });

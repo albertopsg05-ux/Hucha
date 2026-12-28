@@ -102,7 +102,17 @@
           </fieldset></form>
         </section>
         <section id="income-styles" class="card"></section>
+        <a href="#options" class="card card-row"><span class="flex-1"><span class="block font-medium">Qué quieres en Hucha</span><span class="block text-sm text-muted">Coche, gastos fijos, dinero que te deben y Claude</span></span><span class="link">Cambiar</span></a>
         <a href="#settings" class="card card-row"><span class="flex-1 font-medium">Ajustes y copia de seguridad</span><span class="link">Abrir</span></a>
+      </div>
+    </section>
+
+    <!-- Opciones: añadir o quitar partes de la app -->
+    <section data-view="options" class="view" hidden>
+      <div class="view-body">
+        <header class="page-head"><a href="#profile" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 class="page-title">Qué quieres en Hucha</h1></header>
+        <p class="text-muted">Añade o quita lo que quieras. Lo que ya has apuntado no se borra.</p>
+        <section id="option-list" class="card"></section>
       </div>
     </section>
 
@@ -122,11 +132,11 @@
             <div class="card stat"><dt>Ingresos del mes</dt><dd id="month-income"></dd></div>
           </dl>
         </section>
-        <button type="button" id="edit-pending" class="card card-row">
+        <button type="button" id="edit-pending" class="card card-row" data-option="pending">
           <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span>
           <span class="flex-1"><span class="block font-medium">Te deben</span><span id="pending-status" class="text-sm text-muted tabular-nums"></span></span><span class="link">Ver y añadir</span>
         </button>
-        <section id="credit" class="card">
+        <section id="credit" class="card" data-option="claude" hidden>
           <div class="flex items-center gap-3.5">
             <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4.500 4v-4H4z"/></svg></span>
             <div><h2 class="font-medium">Crédito de Claude</h2><p id="credit-status" class="text-sm text-muted"></p></div>
@@ -235,15 +245,20 @@
     <!-- Ajustes -->
     <section data-view="settings" class="view" hidden>
       <div class="view-body">
-        <header class="page-head"><a href="#profile" id="settings-back" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 class="page-title">Ajustes</h1></header>
+        <header class="page-head"><a href="#profile" id="settings-back" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 id="settings-title" class="page-title mr-auto">Ajustes</h1><button type="button" id="change-first-options" class="button button-small" hidden>Cambiar opciones</button></header>
         <p id="settings-intro" class="text-muted">Tus datos se guardan solo en este dispositivo.</p>
-        <section id="first-restore" class="card flex items-center gap-3">
-          <div class="min-w-0 flex-1">
-            <h2 class="text-lg font-semibold">¿Ya usabas Hucha?</h2>
-            <p class="text-sm text-muted">Recupera tus datos con tu copia.</p>
-          </div>
-          <label class="button shrink-0 cursor-pointer">Restaurar<input type="file" id="first-import-backup" class="sr-only" accept=".json,application/json"></label>
-        </section>
+        <div id="first-options" class="grid gap-3" hidden>
+          <section class="card flex items-center gap-3">
+            <div class="min-w-0 flex-1">
+              <h2 class="text-lg font-semibold">¿Ya usabas Hucha?</h2>
+              <p class="text-sm text-muted">Recupera tus datos con tu copia.</p>
+            </div>
+            <label class="button shrink-0 cursor-pointer">Restaurar<input type="file" id="first-import-backup" class="sr-only" accept=".json,application/json"></label>
+          </section>
+          <section class="card"><h2 class="card-title">¿Qué quieres en tu Hucha?</h2><div id="first-option-list"></div></section>
+          <p class="text-center text-sm text-muted">Podrás cambiarlo cuando quieras en tu Perfil.</p>
+          <button type="button" id="confirm-first-options" class="button-primary">Continuar</button>
+        </div>
         <form id="settings-form" class="grid gap-3" novalidate>
           <fieldset class="card"><legend class="sr-only">Cuenta y meta</legend><h2 class="card-title">Cuenta y meta</h2>
             <div class="form-grid">
@@ -260,14 +275,14 @@
               <label class="field">Día de cobro<input name="salaryDay" class="input" inputmode="numeric" autocomplete="off"></label>
             </div>
           </fieldset>
-          <fieldset class="card"><legend class="sr-only">Combustible</legend><h2 class="card-title">Combustible</h2>
+          <fieldset class="card" data-option="vehicle"><legend class="sr-only">Combustible</legend><h2 class="card-title">Combustible</h2>
             <div class="form-grid">
               <label class="field">Coste de repostar (€)<input name="refuelCost" class="input" inputmode="decimal" autocomplete="off"></label>
               <label class="field">Días entre repostajes<input name="refuelEveryDays" class="input" inputmode="numeric" autocomplete="off" value="45"></label>
               <label class="field col-span-2">Último repostaje<input name="lastRefuelDate" class="input" type="date"></label>
             </div>
           </fieldset>
-          <fieldset class="card"><legend class="sr-only">Claude</legend><h2 class="card-title">Claude</h2>
+          <fieldset class="card" data-option="claude"><legend class="sr-only">Claude</legend><h2 class="card-title">Claude</h2>
             <label class="field">Gasto al mes (€)<input name="claudeMonthlyCost" class="input" inputmode="decimal" autocomplete="off" value="1,50"></label>
           </fieldset>
           <p role="alert" class="card text-danger empty:hidden"></p>
@@ -275,7 +290,7 @@
         </form>
         <section id="backup-section" class="card">
           <h2 id="backup-title" class="card-title">Copia de seguridad</h2>
-          <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud. No incluye la clave de API. No va cifrado: quien tenga el archivo puede leer tus cuentas.</p>
+          <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud.<span data-option="claude"> No incluye la clave de API.</span> No va cifrado: quien tenga el archivo puede leer tus cuentas.</p>
           <div class="mt-4 grid grid-cols-2 gap-2">
             <button type="button" id="export-backup" class="button">Guardar copia</button>
             <label class="button cursor-pointer">Restaurar copia<input type="file" id="import-backup" class="sr-only" accept=".json,application/json"></label>
@@ -301,7 +316,7 @@
       <a href="#months" class="nav-link" data-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>Meses</a>
       <a href="#budget" class="nav-link" data-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Presupuesto</a>
       <a href="#concepts" class="nav-link" data-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8.5 8.5-8 8L4 12z"/><circle cx="8.5" cy="8.5" r="1"/></svg>Conceptos</a>
-      <a href="#claude" class="nav-link" data-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 4v-4H4z"/></svg>Claude</a>
+      <a href="#claude" class="nav-link" data-nav data-option="claude" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 4v-4H4z"/></svg>Claude</a>
     </nav>
     <button type="button" id="add-transaction" class="add-button" aria-label="Añadir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </footer>
@@ -437,6 +452,30 @@
       </div>
       <p role="alert" class="text-danger empty:hidden"></p>
       <button type="button" id="close-concepts" class="button">Cerrar</button>
+    </form>
+  </dialog>
+
+  <dialog id="option-dialog" class="sheet" aria-labelledby="option-title">
+    <form class="grid gap-4" novalidate>
+      <h2 id="option-title" class="text-xl font-semibold"></h2>
+      <dl id="option-removal" class="grid gap-4 empty:hidden"></dl>
+      <div data-adding="vehicle" class="grid gap-4">
+        <p class="text-muted">Con esto, Hucha aparta dinero para repostar.</p>
+        <div class="form-grid">
+          <label class="field">Coste de repostar (€)<input name="refuelCost" class="input" inputmode="decimal" autocomplete="off"></label>
+          <label class="field">Días entre repostajes<input name="refuelEveryDays" class="input" inputmode="numeric" autocomplete="off"></label>
+          <label class="field col-span-2">Último repostaje (opcional)<input name="lastRefuelDate" class="input" type="date"></label>
+        </div>
+      </div>
+      <div data-adding="claude" class="grid gap-4">
+        <p class="text-muted">Es un chat que apunta tus gastos. Se paga aparte: después te digo cómo conseguir tu clave de API.</p>
+        <label class="field">Dinero que apartar al mes (€)<input name="claudeMonthlyCost" class="input" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p role="alert" class="text-danger empty:hidden"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="cancel-option" class="button">Cancelar</button>
+        <button class="button-primary"></button>
+      </div>
     </form>
   </dialog>
 

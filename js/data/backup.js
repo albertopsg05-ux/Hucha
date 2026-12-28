@@ -3,6 +3,7 @@
 import { DEFAULT_CONCEPTS, PAY_CONCEPT_ID, SALARY_CONCEPT_ID } from './default-concepts.js';
 import { isIconStyleValid } from './icon-options.js';
 import { LIMIT_PERIODS } from '../logic/spending-limit.js';
+import { OPTION_NAMES } from '../logic/options.js';
 import { addDays, FIRST_DATE, LAST_DATE } from '../logic/dates.js';
 
 // Primer nombre de la app. Se mantiene para que sirvan las copias antiguas.
@@ -35,7 +36,7 @@ const pick = (source, names) => Object.fromEntries(
 const SETTINGS_FIELDS = [
   'id', 'startBalance', 'startDate', 'goalAmount', 'goalDate', 'monthlyPay', 'payDay', 'firstPayMonth',
   'monthlySalary', 'salaryDay', 'firstSalaryMonth', 'refuelCost', 'refuelEveryDays', 'lastRefuelDate',
-  'claudeMonthlyCost', 'monthBudgets', 'limitPeriod', 'fixedExpenses', 'pendingMoney', 'incomeStyles',
+  'claudeMonthlyCost', 'monthBudgets', 'limitPeriod', 'fixedExpenses', 'pendingMoney', 'incomeStyles', 'options',
 ];
 const PROFILE_FIELDS = ['name', 'photo'];
 const CONCEPT_FIELDS = ['id', 'name', 'type'];
@@ -82,6 +83,10 @@ const isPendingValid = ({ id, name, amount }) => isId(id) && isText(name, MAX_NA
 const areIncomeStylesValid = ({ incomeStyles = {} }) => Object.entries(incomeStyles)
   .every(([conceptId, style]) => STYLED_INCOMES.includes(conceptId) && isIconStyleValid(style));
 
+// Las copias anteriores a la 0.21.0 no dicen qué opciones se usan
+const areOptionsValid = ({ options }) => options === undefined
+  || (options !== null && OPTION_NAMES.every((name) => typeof options[name] === 'boolean'));
+
 // Las copias anteriores a la 0.12.0 no tienen nada de esto
 function areListsValid({ startDate, limitPeriod = 'month', fixedExpenses = [], pendingMoney = [] }, concepts) {
   return LIMIT_PERIODS.includes(limitPeriod)
@@ -95,6 +100,7 @@ function pickSettings(settings) {
   const picked = pick(settings, SETTINGS_FIELDS);
   if (picked.fixedExpenses) picked.fixedExpenses = picked.fixedExpenses.map((expense) => pick(expense, FIXED_FIELDS));
   if (picked.pendingMoney) picked.pendingMoney = picked.pendingMoney.map((item) => pick(item, PENDING_FIELDS));
+  if (picked.options) picked.options = pick(picked.options, OPTION_NAMES);
   if (picked.incomeStyles) {
     picked.incomeStyles = Object.fromEntries(
       Object.entries(picked.incomeStyles).map(([conceptId, style]) => [conceptId, pick(style, STYLE_FIELDS)]),
@@ -111,6 +117,7 @@ function areSettingsValid(settings) {
     && isMonth(settings.firstPayMonth)
     && isSalaryValid(settings)
     && areIncomeStylesValid(settings)
+    && areOptionsValid(settings)
     && (settings.lastRefuelDate === '' || isDate(settings.lastRefuelDate))
     && Object.entries(settings.monthBudgets).every(([month, amount]) => isMonth(month) && isAmount(amount));
 }

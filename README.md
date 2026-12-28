@@ -1,30 +1,31 @@
 # Hucha
 
 PWA personal para llevar mis gastos desde el iPhone. Los datos se guardan solo en el dispositivo.
-Incluye un chat con Claude que apunta gastos y ajusta el plan: necesita internet y una clave de API propia.
+Se le puede añadir un chat con Claude que apunta gastos y ajusta el plan: necesita internet y una clave de API propia.
 Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes. La copia no lleva la clave.
 
 ## Pruébala
 
 [![Ver el vídeo de presentación de Hucha](presentacion/hucha-portada.jpg)](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)
 
-- **[Vídeo de presentación](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)**: todas las funciones, la versión sin Claude y cómo instalarla, en dos minutos y medio.
+- **[Vídeo de presentación](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)**: todas las funciones, cómo elegir lo que quieres usar y cómo instalarla, en dos minutos y medio.
 - **[Cómo se instala](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-instalacion.mp4)**: los pasos en iPhone y en Android, en minuto y medio.
 - **[Entorno de pruebas](https://albertopsg05-ux.github.io/Hucha/demo/)**: la app con datos inventados, sin instalar nada.
 
-## Versiones
+## Opciones y direcciones
 
-Todas salen del mismo código y se publican juntas. Cada una guarda sus propios datos.
+Hay una sola app: https://albertopsg05-ux.github.io/Hucha/. Al abrirla por primera vez, cada persona elige qué quiere usar
+(coche o moto, gastos fijos, dinero que le deben y Claude), y puede añadirlo o quitarlo después en Perfil, en «Qué quieres en Hucha».
+Quitar algo lo oculta y deja de contarlo, pero no borra sus datos.
 
-| Versión | Dirección | Diferencias |
-|---|---|---|
-| Completa | https://albertopsg05-ux.github.io/Hucha/ | Chat con Claude y combustible |
-| Manual | https://albertopsg05-ux.github.io/Hucha/manual/ | Sin Claude |
-| Sin coche | https://albertopsg05-ux.github.io/Hucha/sin-coche/ | Sin Claude ni repostajes |
-| Demo | https://albertopsg05-ux.github.io/Hucha/demo/ | Datos inventados para probarlo todo. El chat solo tiene mensajes de ejemplo; en la versión completa se escribe libremente |
+| Dirección | Para qué |
+|---|---|
+| https://albertopsg05-ux.github.io/Hucha/ | La app |
+| https://albertopsg05-ux.github.io/Hucha/demo/ | Entorno de pruebas, con datos inventados y un chat de ejemplo |
+| `…/Hucha/manual/` y `…/Hucha/sin-coche/` | La misma app en las direcciones antiguas. No se borran: quien la instaló desde ellas tiene ahí sus datos |
 
-En `index.html`, lo que va entre `<!-- solo-claude -->` o `<!-- solo-coche -->` se quita en las versiones que no lo usan.
-En JavaScript se pregunta a `js/edition.js`. `manual/`, `sin-coche/` y `demo/` se generan: no se tocan a mano.
+En `index.html`, lo que lleva `data-option` solo se ve si se usa esa opción. En JavaScript se pregunta con `usesOption`, de `js/logic/options.js`.
+Sin Claude, `js/security.js` corta la conexión con la API. `manual/`, `sin-coche/` y `demo/` se generan: no se tocan a mano.
 
 ## Tecnologías
 
@@ -61,7 +62,7 @@ Nunca se suben copias de seguridad ni la clave de API.
 - `js/views/`: un archivo por pantalla, más los formularios y las piezas comunes, como el calendario (`calendar.js`).
 - `js/app.js` arranca la app, `js/router.js` cambia de pantalla y `js/format.js` da formato a los textos.
 - `manifest.webmanifest`: nombre e iconos al instalarla. `sw.js`: uso sin conexión, con la lista de `precache.js` (se genera).
-- `js/edition.js`: qué versión se está usando. `build/editions.js`: en qué se diferencian.
+- `js/edition.js`: desde qué dirección se ha abierto la app. `build/editions.js`: la lista de direcciones.
 - `js/offline.js`: activa `sw.js`, solo en la web publicada (https), no con Live Server.
 - `assets/icons/`: iconos de la app. El dibujo original está en `build/icon.svg`. El «maskable» lleva más margen, para los móviles que lo recortan en círculo.
 - `assets/fonts/`: tipografía Archivo, con su licencia (OFL 1.1).

@@ -1,33 +1,58 @@
 // Punto de entrada: carga los datos, conecta las pantallas y las dibuja.
 import { getState, loadState, onChange } from './data/store.js';
-import { HAS_CLAUDE, IS_DEMO } from './edition.js';
+import { IS_DEMO } from './edition.js';
+import { usesOption } from './logic/options.js';
 import { startOffline } from './offline.js';
 import { showCurrentView, startRouter } from './router.js';
-import { isEmbedded } from './security.js';
+import { blockClaude, isEmbedded, unblockClaude } from './security.js';
 import { renderAccount } from './views/account.js';
 import { remindBackup, renderBackup, startBackup } from './views/backup.js';
 import { renderBudget, startBudget } from './views/budget.js';
 import { renderCustomConcepts, startConceptForm } from './views/concept-form.js';
 import { renderConcepts, startConcepts } from './views/concepts.js';
+import { renderFirstSteps, startFirstSteps } from './views/first-steps.js';
 import { recordFixedExpenses, renderFixedExpenses, startFixedForm } from './views/fixed-form.js';
 import { renderHome, startHome } from './views/home.js';
 import { startIncomeStyleForm } from './views/income-style-form.js';
 import { renderMonths, startMonths } from './views/months.js';
 import { startMonthBudgetForm } from './views/month-budget-form.js';
 import { showNotice } from './views/notice.js';
+import { renderOptions, startOptions } from './views/options.js';
 import { renderPendingMoney, startPendingForm } from './views/pending-form.js';
 import { renderProfile, startProfile } from './views/profile.js';
 import { renderSettings, startSettings } from './views/settings.js';
 import { startTransactionForm } from './views/transaction-form.js';
 
-// El chat y su crédito solo se cargan en la versión completa
-const claudeViews = HAS_CLAUDE
-  ? await Promise.all([import('./views/claude.js'), import('./views/credit-form.js')])
-  : [];
+const usesClaude = () => getState().settings !== null && usesOption(getState().settings, 'claude');
+
+let claudeViews;
+
+async function loadClaudeViews() {
+  const views = await Promise.all([import('./views/claude.js'), import('./views/credit-form.js')]);
+  views.forEach((view) => view.start());
+  return views;
+}
+
+// El chat y su crédito solo se cargan si se usan. Si no, se corta la conexión con Anthropic.
+async function renderClaude() {
+  if (!usesClaude()) {
+    blockClaude();
+    return;
+  }
+  claudeViews ??= loadClaudeViews();
+  (await claudeViews).forEach((view) => view.render());
+}
+
+// Al añadir Claude, la conexión sigue cortada hasta recargar: se hace al entrar en el chat
+const connectClaude = () => {
+  if (location.hash === '#claude' && usesClaude()) unblockClaude();
+};
 
 function render() {
   renderSettings();
+  renderFirstSteps();
   renderBackup();
+  renderClaude();
   if (!getState().settings) return;
   renderHome();
   renderProfile();
@@ -38,7 +63,7 @@ function render() {
   renderCustomConcepts();
   renderFixedExpenses();
   renderPendingMoney();
-  claudeViews.forEach((view) => view.render());
+  renderOptions();
 }
 
 async function start() {
@@ -49,16 +74,17 @@ async function start() {
     startBudget();
     startConceptForm();
     startConcepts();
+    startFirstSteps();
     startFixedForm();
     startHome();
     startIncomeStyleForm();
     startMonthBudgetForm();
     startMonths();
+    startOptions();
     startPendingForm();
     startProfile();
     startSettings();
     startTransactionForm();
-    claudeViews.forEach((view) => view.start());
     onChange(() => {
       showCurrentView();
       render();
@@ -66,6 +92,7 @@ async function start() {
       recordFixedExpenses();
     });
     startRouter();
+    window.addEventListener('hashchange', connectClaude);
     render();
     if (await recordFixedExpenses() === 0) remindBackup();
   } catch (error) {

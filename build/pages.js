@@ -1,6 +1,5 @@
-// Genera las carpetas de las otras versiones a partir de los archivos de la raíz:
-// quita de index.html los bloques marcados, por ejemplo entre «solo-claude» y «/solo-claude»,
-// y ajusta las rutas a su carpeta.
+// Genera las carpetas de las otras direcciones a partir de los archivos de la raíz, con las rutas
+// ajustadas a su carpeta.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { EDITIONS } from './editions.js';
@@ -8,17 +7,12 @@ import { EDITIONS } from './editions.js';
 const ROOT = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, ROOT), 'utf8');
 
-function removeBlock(html, mark) {
-  const block = new RegExp(`[ \\t]*<!-- ${mark} -->[\\s\\S]*?<!-- /${mark} -->\\n?`, 'g');
-  return html.replace(block, '');
-}
-
-// Las otras versiones no usan la API, así que no se conectan con nadie
+// El chat de la demostración es de ejemplo, así que no se conecta con nadie
 const removeClaudeAccess = (html) => html.replace(" https://api.anthropic.com;", ';');
 
-function buildPage({ name, title = 'Hucha', removedBlocks }) {
-  return removeClaudeAccess(removedBlocks.reduce(removeBlock, read('index.html')))
-    .replace(/[ \t]*<!-- \/?solo-[a-z]+ -->\n?/g, '')
+function buildPage({ name, title = 'Hucha' }) {
+  const html = read('index.html');
+  return (name === 'demo' ? removeClaudeAccess(html) : html)
     .replace('<html lang="es">', `<!-- Generado con «npm run build». No se edita a mano. -->\n<html lang="es" data-edition="${name}">`)
     .replace('<title>Hucha</title>', `<title>${title}</title>`)
     .replace(/(href|src)="(assets|css|js)\//g, '$1="../$2/');

@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Política de seguridad: solo se ejecuta código de la app y solo se conecta con lo que está en connect-src -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' https://api.anthropic.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <!-- viewport-fit=cover permite usar las zonas seguras del iPhone (notch y barra inferior) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -102,7 +102,17 @@
           </fieldset></form>
         </section>
         <section id="income-styles" class="card"></section>
+        <a href="#options" class="card card-row"><span class="flex-1"><span class="block font-medium">Qué quieres en Hucha</span><span class="block text-sm text-muted">Coche, gastos fijos, dinero que te deben y Claude</span></span><span class="link">Cambiar</span></a>
         <a href="#settings" class="card card-row"><span class="flex-1 font-medium">Ajustes y copia de seguridad</span><span class="link">Abrir</span></a>
+      </div>
+    </section>
+
+    <!-- Opciones: añadir o quitar partes de la app -->
+    <section data-view="options" class="view" hidden>
+      <div class="view-body">
+        <header class="page-head"><a href="#profile" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 class="page-title">Qué quieres en Hucha</h1></header>
+        <p class="text-muted">Añade o quita lo que quieras. Lo que ya has apuntado no se borra.</p>
+        <section id="option-list" class="card"></section>
       </div>
     </section>
 
@@ -122,10 +132,20 @@
             <div class="card stat"><dt>Ingresos del mes</dt><dd id="month-income"></dd></div>
           </dl>
         </section>
-        <button type="button" id="edit-pending" class="card card-row">
+        <button type="button" id="edit-pending" class="card card-row" data-option="pending">
           <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span>
           <span class="flex-1"><span class="block font-medium">Te deben</span><span id="pending-status" class="text-sm text-muted tabular-nums"></span></span><span class="link">Ver y añadir</span>
         </button>
+        <section id="credit" class="card" data-option="claude" hidden>
+          <div class="flex items-center gap-3.5">
+            <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4.500 4v-4H4z"/></svg></span>
+            <div><h2 class="font-medium">Crédito de Claude</h2><p id="credit-status" class="text-sm text-muted"></p></div>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <button type="button" class="button button-small" id="edit-credit"></button>
+            <a href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener" class="button button-small">Recargar crédito</a>
+          </div>
+        </section>
         <section class="card">
           <h2 class="card-title">Últimos movimientos<a href="#months" class="link">Ver todos</a></h2>
           <div id="latest-transactions"></div>
@@ -177,19 +197,68 @@
       </div>
     </section>
 
+    <!-- Módulo Claude -->
+    <section data-view="claude" class="view" hidden>
+      <div class="view-body" id="claude-setup">
+        <header class="page-head"><h1 class="page-title">Claude</h1></header>
+        <section class="card">
+          <p>Cuéntame en qué gastas y lo apunto. También puedo ajustar tu plan de cada mes.</p>
+          <ol class="mt-4 list-decimal space-y-2 pl-5">
+            <li>Entra en <a class="underline underline-offset-4" href="https://platform.claude.com/" target="_blank" rel="noopener">platform.claude.com</a> y crea una cuenta.</li>
+            <li>Compra saldo en la página de facturación. El mínimo son 5 $.</li>
+            <li>Crea una clave de API, cópiala y pégala aquí.</li>
+          </ol>
+          <h2 class="mt-5 font-semibold">Protege tu clave</h2>
+          <ul class="mt-2 list-disc space-y-2 pl-5 text-sm text-muted">
+            <li>Se guarda sin cifrar en este dispositivo. Usa una clave solo para Hucha y no la compartas.</li>
+            <li>No actives la recarga automática: así, como mucho, se perdería el saldo que hayas comprado.</li>
+            <li>Si pierdes el móvil, bórrala en <a class="underline underline-offset-4" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">tus claves de API</a>.</li>
+          </ul>
+          <form id="api-key-form" class="mt-5 grid gap-3" novalidate>
+            <label class="field">Clave de API<input name="apiKey" class="input" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+            <p role="alert" class="text-danger empty:hidden"></p>
+            <button class="button-primary">Guardar clave</button>
+          </form>
+        </section>
+        <section class="card">
+          <h2 class="card-title">Qué se envía a Anthropic</h2>
+          <p id="sent-data" class="text-sm text-muted"></p>
+        </section>
+      </div>
+      <div class="chat" id="claude-chat">
+        <header class="page-head">
+          <h1 class="page-title mr-auto">Claude</h1>
+          <button type="button" class="button button-small" id="new-conversation">Empezar de nuevo</button>
+        </header>
+        <div id="chat-log" class="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain py-2" aria-live="polite"></div>
+        <form id="chat-form" class="flex items-end gap-2 py-2">
+          <textarea name="message" class="input h-12 resize-none py-3" rows="1" aria-label="Mensaje para Claude" placeholder="Ayer 12 € cenando"></textarea>
+          <button class="button-primary">Enviar</button>
+        </form>
+        <div class="flex justify-between gap-4 text-sm">
+          <a href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener" class="text-button">Recargar crédito</a>
+          <button type="button" class="text-button" id="delete-api-key">Quitar clave</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Ajustes -->
     <section data-view="settings" class="view" hidden>
       <div class="view-body">
-        <header class="page-head"><a href="#profile" id="settings-back" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 class="page-title">Ajustes</h1></header>
+        <header class="page-head"><a href="#profile" id="settings-back" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 id="settings-title" class="page-title mr-auto">Ajustes</h1><button type="button" id="change-first-options" class="button button-small" hidden>Cambiar opciones</button></header>
         <p id="settings-intro" class="text-muted">Tus datos se guardan solo en este dispositivo.</p>
-        <section id="first-restore" class="card flex items-center gap-3">
-          <div class="min-w-0 flex-1">
-            <h2 class="text-lg font-semibold">¿Ya usabas Hucha?</h2>
-            <p class="text-sm text-muted">Recupera tus datos con tu copia.</p>
-          </div>
-          <label class="button shrink-0 cursor-pointer">Restaurar<input type="file" id="first-import-backup" class="sr-only" accept=".json,application/json"></label>
-        </section>
+        <div id="first-options" class="grid gap-3" hidden>
+          <section class="card flex items-center gap-3">
+            <div class="min-w-0 flex-1">
+              <h2 class="text-lg font-semibold">¿Ya usabas Hucha?</h2>
+              <p class="text-sm text-muted">Recupera tus datos con tu copia.</p>
+            </div>
+            <label class="button shrink-0 cursor-pointer">Restaurar<input type="file" id="first-import-backup" class="sr-only" accept=".json,application/json"></label>
+          </section>
+          <section class="card"><h2 class="card-title">¿Qué quieres en tu Hucha?</h2><div id="first-option-list"></div></section>
+          <p class="text-center text-sm text-muted">Podrás cambiarlo cuando quieras en tu Perfil.</p>
+          <button type="button" id="confirm-first-options" class="button-primary">Continuar</button>
+        </div>
         <form id="settings-form" class="grid gap-3" novalidate>
           <fieldset class="card"><legend class="sr-only">Cuenta y meta</legend><h2 class="card-title">Cuenta y meta</h2>
             <div class="form-grid">
@@ -206,19 +275,22 @@
               <label class="field">Día de cobro<input name="salaryDay" class="input" inputmode="numeric" autocomplete="off"></label>
             </div>
           </fieldset>
-          <fieldset class="card"><legend class="sr-only">Combustible</legend><h2 class="card-title">Combustible</h2>
+          <fieldset class="card" data-option="vehicle"><legend class="sr-only">Combustible</legend><h2 class="card-title">Combustible</h2>
             <div class="form-grid">
               <label class="field">Coste de repostar (€)<input name="refuelCost" class="input" inputmode="decimal" autocomplete="off"></label>
               <label class="field">Días entre repostajes<input name="refuelEveryDays" class="input" inputmode="numeric" autocomplete="off" value="45"></label>
               <label class="field col-span-2">Último repostaje<input name="lastRefuelDate" class="input" type="date"></label>
             </div>
           </fieldset>
+          <fieldset class="card" data-option="claude"><legend class="sr-only">Claude</legend><h2 class="card-title">Claude</h2>
+            <label class="field">Gasto al mes (€)<input name="claudeMonthlyCost" class="input" inputmode="decimal" autocomplete="off" value="1,50"></label>
+          </fieldset>
           <p role="alert" class="card text-danger empty:hidden"></p>
           <button class="button-primary">Guardar</button>
         </form>
         <section id="backup-section" class="card">
           <h2 id="backup-title" class="card-title">Copia de seguridad</h2>
-          <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud. No va cifrado: quien tenga el archivo puede leer tus cuentas.</p>
+          <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud.<span data-option="claude"> No incluye la clave de API.</span> No va cifrado: quien tenga el archivo puede leer tus cuentas.</p>
           <div class="mt-4 grid grid-cols-2 gap-2">
             <button type="button" id="export-backup" class="button">Guardar copia</button>
             <label class="button cursor-pointer">Restaurar copia<input type="file" id="import-backup" class="sr-only" accept=".json,application/json"></label>
@@ -244,6 +316,7 @@
       <a href="#months" class="nav-link" data-nav><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/></svg>Meses</a>
       <a href="#budget" class="nav-link" data-nav><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>Presupuesto</a>
       <a href="#concepts" class="nav-link" data-nav><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h8l8.5 8.5-8 8L4 12z"/><circle cx="8.5" cy="8.5" r="1"/></svg>Conceptos</a>
+      <a href="#claude" class="nav-link" data-nav data-option="claude" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4.5 4v-4H4z"/></svg>Claude</a>
     </nav>
     <button type="button" id="add-transaction" class="add-button" aria-label="Añadir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
   </footer>
@@ -382,6 +455,44 @@
     </form>
   </dialog>
 
+  <dialog id="option-dialog" class="sheet" aria-labelledby="option-title">
+    <form class="grid gap-4" novalidate>
+      <h2 id="option-title" class="text-xl font-semibold"></h2>
+      <dl id="option-removal" class="grid gap-4 empty:hidden"></dl>
+      <div data-adding="vehicle" class="grid gap-4">
+        <p class="text-muted">Con esto, Hucha aparta dinero para repostar.</p>
+        <div class="form-grid">
+          <label class="field">Coste de repostar (€)<input name="refuelCost" class="input" inputmode="decimal" autocomplete="off"></label>
+          <label class="field">Días entre repostajes<input name="refuelEveryDays" class="input" inputmode="numeric" autocomplete="off"></label>
+          <label class="field col-span-2">Último repostaje (opcional)<input name="lastRefuelDate" class="input" type="date"></label>
+        </div>
+      </div>
+      <div data-adding="claude" class="grid gap-4">
+        <p class="text-muted">Es un chat que apunta tus gastos. Se paga aparte: después te digo cómo conseguir tu clave de API.</p>
+        <label class="field">Dinero que apartar al mes (€)<input name="claudeMonthlyCost" class="input" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <p role="alert" class="text-danger empty:hidden"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="cancel-option" class="button">Cancelar</button>
+        <button class="button-primary"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="credit-dialog" class="sheet" aria-labelledby="credit-title">
+    <form class="grid gap-4" novalidate>
+      <h2 id="credit-title" class="text-xl font-semibold">Crédito de la API</h2>
+      <p>Copia el saldo que aparece en <a class="underline underline-offset-4" href="https://platform.claude.com/spending/billing" target="_blank" rel="noopener">la página de facturación de Anthropic</a>. Hazlo también cada vez que recargues.</p>
+      <label class="field">Saldo actual ($)
+        <input name="balance" class="input h-16 text-3xl" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </label>
+      <p role="alert" class="text-danger"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="cancel-credit" class="button">Cancelar</button>
+        <button class="button-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
 
 </body>
 </html>

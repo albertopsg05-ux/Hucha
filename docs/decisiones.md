@@ -63,3 +63,7 @@
 | 28/12/2026 | Si el chat falla sin haber guardado nada, el mensaje vuelve al cuadro | Lo aprobó Alberto. Si ya había apuntado algo, no vuelve, para no repetirlo. |
 | 28/12/2026 | El chat enseña la lista de datos que se envían a Anthropic y la copia avisa de que no va cifrada | Lo aprobó Alberto. No se cifra con contraseña porque, al olvidarla, se perdería la copia. |
 | 28/12/2026 | Sin servidor propio ni cabeceras de seguridad HTTP | GitHub Pages no deja configurarlas y un servidor añade mantenimiento y posible coste. La política de contenido va en el HTML. |
+| 28/12/2026 | Una sola app con opciones, en lugar de tres versiones | Lo pidió Alberto: quien empezó sin coche no podía añadirlo después. Se eligen al empezar y se cambian desde Perfil. |
+| 28/12/2026 | `manual/` y `sin-coche/` siguen publicadas, con la misma app y sin redirigir | Los datos de cada app instalada van unidos a su dirección. Redirigir la abriría vacía. Quien ya la tenía conserva las opciones de su versión. |
+| 28/12/2026 | Quitar una opción la oculta y deja de contarla, sin borrar nada | Así se puede volver a añadir. Los gastos fijos siguen desde el día en que se añaden: los meses de en medio no se apuntan. |
+| 28/12/2026 | Sin Claude, la app corta ella misma la conexión con la API | Antes lo hacía la política de cada versión. Ahora se añade una segunda política al abrir la app y, para quitarla, hay que recargar. |

@@ -7,9 +7,8 @@ import { runSaving, showNotice } from './notice.js';
 
 const exportButton = document.querySelector('#export-backup');
 const backupSection = document.querySelector('#backup-section');
-// Al abrir la app por primera vez, restaurar va arriba, antes del formulario
-const firstRestore = document.querySelector('#first-restore');
 const reminder = document.querySelector('#backup-reminder');
+// La primera pantalla tiene su propio botón para restaurar
 const importInputs = document.querySelectorAll('#import-backup, #first-import-backup');
 
 function download(file) {
@@ -77,9 +76,7 @@ async function importBackup({ target }) {
 }
 
 export function renderBackup() {
-  const isFirstTime = getState().settings === null;
-  firstRestore.hidden = !isFirstTime;
-  backupSection.hidden = isFirstTime;
+  backupSection.hidden = getState().settings === null;
   reminder.hidden = !isBackupDue(getState(), toISODate(new Date()));
 }
 

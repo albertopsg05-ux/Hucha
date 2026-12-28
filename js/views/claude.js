@@ -15,7 +15,7 @@ const GREETING = 'Cuéntame qué has gastado o ingresado, aunque sean varias cos
 const SUGGESTIONS = ['Ayer 12 € cenando', '¿Cómo voy este mes?', '¿Me puedo permitir una cena de 25 €?', 'El mes que viene necesito 200 €'];
 
 // Lo mismo que reúne buildSnapshot en claude/prompt.js: si cambia allí, hay que cambiarlo aquí
-const SENT_DATA = 'Con cada mensaje envío a Anthropic lo que escribes, tu saldo, tu meta, tus ingresos y gastos fijos, tu presupuesto, lo gastado cada mes por concepto, tus últimos 30 movimientos con sus notas y quién te debe dinero. Tu nombre y tu foto no se envían.';
+const SENT_DATA = 'Con cada mensaje envío a Anthropic lo que escribes, las opciones que usas, tu saldo, tu meta, tus ingresos y gastos fijos, tu presupuesto, lo gastado cada mes por concepto, tus últimos 30 movimientos con sus notas y quién te debe dinero. Tu nombre y tu foto no se envían.';
 
 const setup = document.querySelector('#claude-setup');
 const chat = document.querySelector('#claude-chat');

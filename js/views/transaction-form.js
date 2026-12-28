@@ -24,8 +24,8 @@ let afterSaving = null;
 const showError = (text) => { error.textContent = text; };
 
 function renderConceptOptions(selectedId) {
-  const { concepts, transactions } = getState();
-  const available = sortByUse(availableConcepts(concepts, selectedId), transactions)
+  const state = getState();
+  const available = sortByUse(availableConcepts(state, selectedId), state.transactions)
     .filter(({ type }) => type === fields.type.value);
   // «Ver más» no compensa si solo escondería uno
   const showsAll = showsAllConcepts || available.length <= FREQUENT_COUNT + 1;

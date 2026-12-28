@@ -42,8 +42,7 @@ export function renderFixedExpenses() {
 
 // Sin gasto, el formulario queda listo para añadir uno nuevo
 function fillForm(expense) {
-  const { concepts } = getState();
-  const options = availableConcepts(concepts, expense?.conceptId)
+  const options = availableConcepts(getState(), expense?.conceptId)
     .filter(({ id, type }) => type === 'expense' && !RESERVED_CONCEPT_IDS.includes(id));
   editingId = expense?.id ?? null;
   form.reset();

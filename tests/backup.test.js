@@ -120,3 +120,11 @@ test('la copia guarda los iconos elegidos y rechaza los que no existen', () => {
   assert.throws(() => parseBackup(withStyles({ icon: 'nada' }, {})));
   assert.throws(() => parseBackup(withStyles({}, { food: { icon: 'star', color: 'gold' } })));
 });
+
+test('la copia guarda las opciones elegidas, y las antiguas sin ellas siguen valiendo', () => {
+  const options = { vehicle: false, fixed: true, pending: false, claude: true };
+  const withOptions = (value) => change(({ settings }) => { settings.options = value; });
+  assert.deepEqual(parseBackup(withOptions({ ...options, otra: true })).settings.options, options);
+  assert.equal(parseBackup(change(() => {})).settings.options, undefined);
+  [{ ...options, claude: 'sí' }, {}, null, 'x'].forEach((value) => assert.throws(() => parseBackup(withOptions(value))));
+});

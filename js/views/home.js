@@ -7,6 +7,7 @@ import { monthOf, toISODate } from '../logic/dates.js';
 import { upcomingCharges } from '../logic/fixed-expenses.js';
 import { iconStyle } from '../logic/icon-style.js';
 import { fixedIncomes, pendingIncomes } from '../logic/incomes.js';
+import { activePendingMoney } from '../logic/options.js';
 import { overspentDays, spendingLimit } from '../logic/spending-limit.js';
 import { groupExpensesByConcept, sortByNewest, totalAmount, totalExpenses } from '../logic/summary.js';
 import { calendarHtml } from './calendar.js';
@@ -31,7 +32,8 @@ const setHtml = (selector, html) => { view.querySelector(selector).innerHTML = h
 
 function renderBalance(state) {
   const balance = currentBalance(state);
-  const { goalAmount, goalDate, pendingMoney } = state.settings;
+  const { goalAmount, goalDate } = state.settings;
+  const pendingMoney = activePendingMoney(state.settings);
   setText('#home-balance', formatMoney(balance));
   setText('#home-pending', pendingMoney.length > 0 ? `Te deben ${formatMoney(totalAmount(pendingMoney))}` : '');
   setHtml('#home-coins', coins(balance, goalAmount));
