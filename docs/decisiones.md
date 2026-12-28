@@ -73,3 +73,4 @@
 | 28/12/2026 | La meta y el presupuesto cuentan el total, y pasar dinero entre cuentas no es un gasto | Recargar una tarjeta solo mueve el dinero. El gasto cuenta una vez, al pagar con ella. |
 | 28/12/2026 | La cuenta principal es lo que queda del total | Los datos guardados no se convierten: `startBalance` sigue siendo el total y los movimientos sin cuenta son de la principal. Al quitar una cuenta, su dinero vuelve a la principal y el total no cambia. |
 | 28/12/2026 | Las copias con cuentas o tarjetas llevan la versión 2 | Una app sin actualizar las rechaza, en lugar de restaurarlas sin la tarjeta. Las copias anteriores siguen sirviendo. |
+| 28/12/2026 | El vídeo de presentación acaba solo con el QR del entorno de pruebas | Lo pidió Alberto. Los pasos para instalar la app y su QR están en el vídeo de instalación. |
