@@ -228,6 +228,13 @@
       <div class="view-body">
         <header class="page-head"><a href="#profile" id="settings-back" class="round-button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 class="page-title">Ajustes</h1></header>
         <p id="settings-intro" class="text-muted">Tus datos se guardan solo en este dispositivo.</p>
+        <section id="first-restore" class="card flex items-center gap-3">
+          <div class="min-w-0 flex-1">
+            <h2 class="text-lg font-semibold">¿Ya usabas Hucha?</h2>
+            <p class="text-sm text-muted">Recupera tus datos con tu copia.</p>
+          </div>
+          <label class="button shrink-0 cursor-pointer">Restaurar<input type="file" id="first-import-backup" class="sr-only" accept=".json,application/json"></label>
+        </section>
         <form id="settings-form" class="grid gap-3" novalidate>
           <fieldset class="card"><legend class="sr-only">Cuenta y meta</legend><h2 class="card-title">Cuenta y meta</h2>
             <div class="form-grid">
@@ -261,7 +268,7 @@
           <p role="alert" class="card text-danger empty:hidden"></p>
           <button class="button-primary">Guardar</button>
         </form>
-        <section class="card">
+        <section id="backup-section" class="card">
           <h2 id="backup-title" class="card-title">Copia de seguridad</h2>
           <p id="backup-help" class="text-sm text-muted">Guarda tus datos en un archivo, por ejemplo en iCloud.<!-- solo-claude --> No incluye la clave de API.<!-- /solo-claude --></p>
           <div class="mt-4 grid grid-cols-2 gap-2">

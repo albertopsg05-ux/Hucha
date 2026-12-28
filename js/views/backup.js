@@ -6,8 +6,11 @@ import { toISODate } from '../logic/dates.js';
 import { runSaving, showNotice } from './notice.js';
 
 const exportButton = document.querySelector('#export-backup');
+const backupSection = document.querySelector('#backup-section');
+// Al abrir la app por primera vez, restaurar va arriba, antes del formulario
+const firstRestore = document.querySelector('#first-restore');
 const reminder = document.querySelector('#backup-reminder');
-const importInput = document.querySelector('#import-backup');
+const importInputs = document.querySelectorAll('#import-backup, #first-import-backup');
 
 function download(file) {
   const link = document.createElement('a');
@@ -45,8 +48,8 @@ async function saveBackup() {
   if (await exportBackup()) runSaving(() => saveLastBackup(toISODate(new Date())));
 }
 
-async function importBackup() {
-  const [file] = importInput.files;
+async function importBackup({ target }) {
+  const [file] = target.files;
   if (!file) return;
 
   let backup;
@@ -59,7 +62,7 @@ async function importBackup() {
     return;
   } finally {
     // Permite volver a elegir el mismo archivo
-    importInput.value = '';
+    target.value = '';
   }
 
   const count = backup.transactions.length;
@@ -74,7 +77,9 @@ async function importBackup() {
 }
 
 export function renderBackup() {
-  exportButton.hidden = getState().settings === null;
+  const isFirstTime = getState().settings === null;
+  firstRestore.hidden = !isFirstTime;
+  backupSection.hidden = isFirstTime;
   reminder.hidden = !isBackupDue(getState(), toISODate(new Date()));
 }
 
@@ -86,5 +91,5 @@ export function remindBackup() {
 export function startBackup() {
   exportButton.addEventListener('click', saveBackup);
   reminder.addEventListener('click', saveBackup);
-  importInput.addEventListener('change', importBackup);
+  importInputs.forEach((input) => input.addEventListener('change', importBackup));
 }
