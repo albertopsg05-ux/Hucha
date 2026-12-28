@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { DEFAULT_CONCEPTS } from '../js/data/default-concepts.js';
 import { createBackup, parseBackup } from '../js/data/backup.js';
 import { buildDemoData } from '../js/demo/data.js';
+import { accountsWithBalance, isTransfer } from '../js/logic/accounts.js';
 import { calculateBudget } from '../js/logic/budget.js';
 import { addDays, monthOf } from '../js/logic/dates.js';
 import { dueCharges } from '../js/logic/fixed-expenses.js';
@@ -26,8 +27,9 @@ test('la demostración tiene sentido todos los días', () => {
     assert.equal(plan.shortfall, 0, today);
     assert.ok(data.transactions.every(({ date }) => date <= today && date >= data.settings.startDate), today);
     if (Number(today.slice(8)) >= 10) assert.ok(overspentDays(state, monthOf(today), today).size > 0, today);
+    assert.ok(accountsWithBalance(state).every(({ balance }) => balance > 0), today);
     const conceptIds = [...DEFAULT_CONCEPTS, ...data.concepts].map(({ id }) => id);
-    assert.ok(data.transactions.every(({ conceptId }) => conceptIds.includes(conceptId)), today);
+    assert.ok(data.transactions.every((item) => isTransfer(item) || conceptIds.includes(item.conceptId)), today);
   });
 });
 

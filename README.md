@@ -3,6 +3,7 @@
 PWA personal para llevar mis gastos desde el iPhone. Los datos se guardan solo en el dispositivo.
 Se le puede añadir un chat con Claude que apunta gastos y ajusta el plan: necesita internet y una clave de API propia.
 En el iPhone, un atajo puede apuntar los pagos con Apple Pay en un archivo, y Hucha los importa desde Cuenta después de revisarlos.
+Puede llevar varias cuentas, o una cuenta y una tarjeta con su propio saldo: recargarla no cuenta como gasto.
 Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes. La copia no lleva la clave.
 
 ## Pruébala
@@ -16,7 +17,7 @@ Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes.
 ## Opciones y direcciones
 
 Hay una sola app: https://albertopsg05-ux.github.io/Hucha/. Al abrirla por primera vez, cada persona elige qué quiere usar
-(coche o moto, gastos fijos, dinero que le deben y Claude), y puede añadirlo o quitarlo después en Perfil, en «Qué quieres en Hucha».
+(coche o moto, gastos fijos, dinero que le deben, cuentas y tarjetas, y Claude), y puede añadirlo o quitarlo después en Perfil, en «Qué quieres en Hucha».
 Quitar algo lo oculta y deja de contarlo, pero no borra sus datos.
 
 | Dirección | Para qué |

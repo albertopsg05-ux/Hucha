@@ -1,6 +1,9 @@
 // Acciones que Claude puede hacer en la app. Todo se comprueba aquí antes de guardarlo.
 import { getState, saveMonthBudget, saveTransaction } from '../data/store.js';
 import { formatMoney, formatMonth } from '../format.js';
+import {
+  accountsWithBalance, MAIN_ACCOUNT_ID, overdrawnCard, withAccount,
+} from '../logic/accounts.js';
 import { addDays, monthOf, monthsBetween, toISODate } from '../logic/dates.js';
 import { exceedsMaxBalance, MAX_AMOUNT } from '../logic/limits.js';
 import { netTotal } from '../logic/summary.js';
@@ -27,10 +30,21 @@ function checkDate(date) {
   return date;
 }
 
-function toTransaction({ concept_id: conceptId, amount, date, note = '' }, index) {
+function checkAccount(accountId) {
+  const account = accountsWithBalance(getState()).find(({ id }) => id === accountId);
+  if (!account) throw new Error(`No existe la cuenta ${accountId}`);
+  return account.id;
+}
+
+function checkCards(transactions) {
+  const card = overdrawnCard(getState(), transactions);
+  if (card) throw new Error(`La tarjeta «${card.name}» solo tiene ${formatMoney(card.balance)}. Pregunta si la ha recargado antes`);
+}
+
+function toTransaction({ concept_id: conceptId, amount, date, note = '', account_id: accountId = MAIN_ACCOUNT_ID }, index) {
   const concept = getState().concepts.find(({ id }) => id === conceptId);
   if (!concept) throw new Error(`No existe el concepto ${conceptId}`);
-  return {
+  return withAccount({
     id: crypto.randomUUID(),
     type: concept.type,
     amount: toCents(amount, { allowZero: false }),
@@ -38,11 +52,15 @@ function toTransaction({ concept_id: conceptId, amount, date, note = '' }, index
     date: checkDate(date),
     note: String(note).trim().slice(0, 80),
     createdAt: Date.now() + index,
-  };
+  }, checkAccount(accountId));
 }
 
 // onTransactions y onPlanChange avisan a la pantalla de lo que se ha guardado
 export function buildTools(betaTool, { onTransactions, onPlanChange }) {
+  const hasSeveralAccounts = accountsWithBalance(getState()).length > 1;
+  const accountProperty = {
+    account_id: { type: 'string', description: 'id de una cuenta de la lista «cuentas». Sin él, la principal' },
+  };
   return [
     betaTool({
       name: 'add_transactions',
@@ -63,6 +81,7 @@ export function buildTools(betaTool, { onTransactions, onPlanChange }) {
                 amount: { type: 'number', description: 'Euros, siempre positivo' },
                 date: { type: 'string', description: 'AAAA-MM-DD, nunca futura' },
                 note: { type: 'string', description: 'Descripción corta, por ejemplo «Cena con amigos»' },
+                ...(hasSeveralAccounts && accountProperty),
               },
             },
           },
@@ -77,6 +96,7 @@ export function buildTools(betaTool, { onTransactions, onPlanChange }) {
         if (exceedsMaxBalance(getState(), { type: 'income', amount: netTotal(transactions) })) {
           throw new Error(`El saldo pasaría de ${formatMoney(MAX_AMOUNT)}, que es el máximo`);
         }
+        checkCards(transactions);
         for (const transaction of transactions) await saveTransaction(transaction);
         onTransactions(transactions.map(({ id }) => id));
         return buildSnapshot(today());
@@ -103,5 +123,37 @@ export function buildTools(betaTool, { onTransactions, onPlanChange }) {
         return buildSnapshot(today());
       },
     }),
+    ...(hasSeveralAccounts ? [betaTool({
+      name: 'transfer_money',
+      description: 'Apunta dinero que ya ha pasado de una cuenta o tarjeta suya a otra, como la recarga de una prepago. No es un gasto ni un ingreso. Devuelve los datos recalculados.',
+      inputSchema: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['from_id', 'to_id', 'amount', 'date'],
+        properties: {
+          from_id: { type: 'string', description: 'id de la cuenta de la que sale' },
+          to_id: { type: 'string', description: 'id de la cuenta a la que llega' },
+          amount: { type: 'number', description: 'Euros, siempre positivo' },
+          date: { type: 'string', description: 'AAAA-MM-DD, nunca futura' },
+        },
+      },
+      run: async ({ from_id: fromId, to_id: toId, amount, date }) => {
+        if (fromId === toId) throw new Error('Las dos cuentas son la misma');
+        const transfer = {
+          id: crypto.randomUUID(),
+          type: 'transfer',
+          amount: toCents(amount, { allowZero: false }),
+          fromId: checkAccount(fromId),
+          toId: checkAccount(toId),
+          date: checkDate(date),
+          note: '',
+          createdAt: Date.now(),
+        };
+        checkCards([transfer]);
+        await saveTransaction(transfer);
+        onTransactions([transfer.id]);
+        return buildSnapshot(today());
+      },
+    })] : []),
   ];
 }

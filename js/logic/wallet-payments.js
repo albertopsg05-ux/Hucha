@@ -1,5 +1,6 @@
 // Lee el archivo de texto que escribe el atajo del iPhone al pagar con Apple Pay.
 // Cada línea es un pago: fecha | importe | comercio. También vale fecha | comercio | importe.
+import { accountIdOf, accountsWithBalance, MAIN_ACCOUNT_ID } from './accounts.js';
 import { FIRST_DATE, LAST_DATE } from './dates.js';
 import { isPositiveAmount } from './limits.js';
 import { parseAmount } from './money.js';
@@ -93,4 +94,13 @@ export function suggestConcept(merchant, transactions, concepts) {
     .filter(({ type, note }) => type === 'expense' && name !== '' && note.toLowerCase() === name)
     .toSorted((a, b) => b.createdAt - a.createdAt)[0];
   return concepts.some(({ id }) => id === last?.conceptId) ? last.conceptId : DEFAULT_CONCEPT_ID;
+}
+
+// La cuenta o tarjeta de los últimos pagos importados: casi siempre se paga con la misma
+export function suggestAccount(transactions, settings) {
+  const last = transactions
+    .filter(({ id }) => id.startsWith('wallet-'))
+    .toSorted((a, b) => b.createdAt - a.createdAt)[0];
+  const lastId = accountIdOf(last ?? {});
+  return accountsWithBalance({ settings, transactions }).some(({ id }) => id === lastId) ? lastId : MAIN_ACCOUNT_ID;
 }

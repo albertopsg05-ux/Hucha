@@ -3,11 +3,13 @@ import { RESERVED_CONCEPT_IDS } from '../data/default-concepts.js';
 import { defaultIcon } from '../data/icon-options.js';
 import { getState, recordDueCharges, saveFixedExpenses } from '../data/store.js';
 import { escapeHtml, formatMoney } from '../format.js';
+import { accountIdOf, withAccount } from '../logic/accounts.js';
 import { availableConcepts } from '../logic/concepts.js';
 import { toISODate } from '../logic/dates.js';
 import { firstChargeMonth } from '../logic/fixed-expenses.js';
 import { isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
+import { fillAccountSelect } from './account-picker.js';
 import { conceptIcon } from './concept-icons.js';
 import { createIconPicker } from './icon-picker.js';
 import { runSaving, showNotice } from './notice.js';
@@ -49,6 +51,7 @@ function fillForm(expense) {
   showError('');
   fields.concept.innerHTML = options.map(({ id, name }) => `<option value="${id}">${escapeHtml(name)}</option>`).join('');
   fields.concept.value = expense?.conceptId ?? 'subscriptions';
+  fillAccountSelect(fields.account, accountIdOf(expense ?? {}));
   hasChosenIcon = expense?.icon !== undefined;
   pickerPanel.open = false;
   picker.setStyle({ icon: expense?.icon ?? defaultIcon(fields.concept.value), color: expense?.color });
@@ -90,7 +93,9 @@ async function submit() {
   // Al cambiar el día no se vuelve a apuntar un mes que ya lo está
   const first = firstChargeMonth(values.day, today());
   const nextMonth = previous && previous.nextMonth > first ? previous.nextMonth : first;
-  const saved = { id: previous?.id ?? crypto.randomUUID(), ...values, nextMonth };
+  // Con la opción quitada no hay cuenta que elegir: se queda la que tuviera
+  const accountId = fields.account.value || accountIdOf(previous ?? {});
+  const saved = withAccount({ id: previous?.id ?? crypto.randomUUID(), ...values, nextMonth }, accountId);
   await runSaving(async () => {
     await saveFixedExpenses(previous
       ? fixedExpenses.map((expense) => (expense.id === saved.id ? saved : expense))

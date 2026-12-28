@@ -65,8 +65,10 @@ export const replaceData = ({ transactions, concepts, settings }) => run(STORES,
   settings.forEach((record) => storeOf('settings').put(record));
 });
 
-export const putAll = ({ transactions, settings }) => run(['transactions', 'settings'], 'readwrite', (storeOf) => {
+// deletedIds: movimientos que se borran a la vez
+export const putAll = ({ transactions, settings, deletedIds = [] }) => run(['transactions', 'settings'], 'readwrite', (storeOf) => {
   transactions.forEach((item) => storeOf('transactions').put(item));
+  deletedIds.forEach((id) => storeOf('transactions').delete(id));
   storeOf('settings').put(settings);
 });
 

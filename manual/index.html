@@ -35,10 +35,11 @@
         </header>
         <a href="#account" class="hero area-account">
           <span class="min-w-0">
-            <span class="block text-muted">Tienes en la cuenta</span>
+            <span class="block text-muted" data-balance-label>Tienes en la cuenta</span>
             <span id="home-balance" class="big-figure"></span>
           </span>
           <span id="home-coins"></span>
+          <span id="home-accounts" class="account-tiles col-span-2" hidden></span>
           <span id="home-goal" class="col-span-2"></span>
           <span class="col-span-2 -mt-2 flex items-center justify-between gap-3"><span id="home-pending" class="tabular-nums"></span><span class="hero-link ml-auto">Ver cuenta<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.500 6 6 6-6 6"/></svg></span></span>
         </a>
@@ -103,7 +104,7 @@
           </fieldset></form>
         </section>
         <section id="income-styles" class="card"></section>
-        <a href="#options" class="card card-row"><span class="flex-1"><span class="block font-medium">Qué quieres en Hucha</span><span class="block text-sm text-muted">Coche, gastos fijos, dinero que te deben y Claude</span></span><span class="link">Cambiar</span></a>
+        <a href="#options" class="card card-row"><span class="flex-1"><span class="block font-medium">Qué quieres en Hucha</span><span class="block text-sm text-muted">Coche, gastos fijos, dinero que te deben, tarjetas y Claude</span></span><span class="link">Cambiar</span></a>
         <a href="#settings" class="card card-row"><span class="flex-1 font-medium">Ajustes y copia de seguridad</span><span class="link">Abrir</span></a>
       </div>
     </section>
@@ -122,10 +123,16 @@
       <div class="view-body">
         <header class="page-head"><a href="#home" class="round-button md:hidden" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.500 6-6 6 6 6"/></svg></a><h1 class="page-title mr-auto">Cuenta</h1><a href="#settings" class="round-button" aria-label="Ajustes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.1 5.3L10.4 2.7L13.6 2.7L13.9 5.3L15.5 5.9L17.4 4.3L19.7 6.6L18.1 8.5L18.7 10.1L21.3 10.4L21.3 13.6L18.7 13.9L18.1 15.5L19.7 17.4L17.4 19.7L15.5 18.1L13.9 18.7L13.6 21.3L10.4 21.3L10.1 18.7L8.5 18.1L6.6 19.7L4.3 17.4L5.9 15.5L5.3 13.9L2.7 13.6L2.7 10.4L5.3 10.1L5.9 8.5L4.3 6.6L6.6 4.3L8.5 5.9z"/><circle cx="12" cy="12" r="2.8"/></svg></a></header>
         <div class="hero">
-          <div class="min-w-0"><p class="text-muted">Tienes en la cuenta</p><p id="balance" class="big-figure"></p></div>
+          <div class="min-w-0"><p class="text-muted" data-balance-label>Tienes en la cuenta</p><p id="balance" class="big-figure"></p></div>
           <div id="goal-coins"></div>
           <p id="goal-status" class="col-span-2"></p>
         </div>
+        <section id="accounts" class="card" data-option="accounts" hidden>
+          <h2 class="card-title">Cuentas y tarjetas<button type="button" id="add-account" class="link">Añadir</button></h2>
+          <div id="account-list"></div>
+          <p id="accounts-help" class="mt-2 text-sm text-muted">Añade otra cuenta, o una tarjeta con su propio saldo, como una prepago.</p>
+          <button type="button" id="transfer-money" class="button mt-3 w-full" hidden>Pasar dinero entre ellas</button>
+        </section>
         <section>
           <h2 id="month-name" class="sr-only"></h2>
           <dl class="grid grid-cols-2 gap-3">
@@ -268,7 +275,7 @@
         <form id="settings-form" class="grid gap-3" novalidate>
           <fieldset class="card"><legend class="sr-only">Cuenta y meta</legend><h2 class="card-title">Cuenta y meta</h2>
             <div class="form-grid">
-              <label class="field col-span-2">Saldo actual de la cuenta (€)<input name="balance" class="input" inputmode="text" autocomplete="off"></label>
+              <label class="field col-span-2"><span id="balance-label">Saldo actual de la cuenta (€)</span><input name="balance" class="input" inputmode="text" autocomplete="off"></label>
               <label class="field">Meta de ahorro (€)<input name="goalAmount" class="input" inputmode="decimal" autocomplete="off"></label>
               <label class="field">Fecha de la meta<input name="goalDate" class="input" type="date"></label>
             </div>
@@ -340,6 +347,10 @@
       <label class="field">Importe (€)
         <input name="amount" class="input h-14 text-3xl" inputmode="decimal" autocomplete="off" placeholder="0,00">
       </label>
+      <fieldset id="transaction-account">
+        <legend class="mb-2"></legend>
+        <div id="account-options" class="flex flex-wrap gap-1.5"></div>
+      </fieldset>
       <fieldset>
         <legend class="mb-2">Concepto</legend>
         <div id="concept-options" class="flex flex-wrap gap-1.5"></div>
@@ -403,6 +414,7 @@
         <label class="field">Día del cobro<input name="day" class="input" inputmode="numeric" autocomplete="off"></label>
       </div>
       <label class="field">Concepto<select name="concept" class="input"></select></label>
+      <label class="field">Se paga con<select name="account" class="input"></select></label>
       <details class="icon-panel">
         <summary><span data-icon-preview></span><span class="flex-1 font-medium">Icono y color</span><span class="link">Elegir</span></summary>
         <div data-icon-picker class="pt-2"></div>
@@ -453,10 +465,62 @@
       <h2 id="import-title" class="text-xl font-semibold">Pagos nuevos</h2>
       <p class="text-sm text-muted">Elige el concepto de cada uno. Los que ya has revisado no vuelven a salir.</p>
       <p id="import-warning" class="text-sm text-muted empty:hidden"></p>
+      <label class="field">Pagados con<select name="account" class="input"></select></label>
       <ul id="import-list" class="divide-y divide-raised"></ul>
       <p role="alert" class="text-danger empty:hidden"></p>
       <div class="flex justify-end gap-3">
         <button type="button" id="cancel-import" class="button">Cancelar</button>
+        <button class="button-primary">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="account-dialog" class="sheet" aria-labelledby="account-title">
+    <form class="grid gap-3" novalidate>
+      <h2 id="account-title" class="text-xl font-semibold"></h2>
+      <fieldset id="account-kind"><legend class="sr-only">Tipo</legend>
+        <div class="segmented">
+          <label><input type="radio" name="kind" value="card" class="sr-only">Tarjeta</label>
+          <label><input type="radio" name="kind" value="account" class="sr-only">Cuenta</label>
+        </div>
+      </fieldset>
+      <label class="field">Nombre<input name="name" class="input" maxlength="30" autocomplete="off" placeholder="Prepago"></label>
+      <label class="field" id="account-balance">Cuánto tiene ahora (€)<input name="balance" class="input" inputmode="text" autocomplete="off"></label>
+      <label class="card-row min-h-11 cursor-pointer" id="account-counted">
+        <span class="min-w-0 flex-1"><span id="account-counted-text" class="block font-medium"></span><span class="block text-sm text-muted">Actívalo para no contarlo dos veces</span></span>
+        <input type="checkbox" role="switch" class="switch" name="isCounted">
+      </label>
+      <p id="main-account-help" class="text-sm text-muted">Su saldo se corrige en Ajustes.</p>
+      <details class="icon-panel">
+        <summary><span data-icon-preview></span><span class="flex-1 font-medium">Icono y color</span><span class="link">Elegir</span></summary>
+        <div data-icon-picker class="pt-2"></div>
+      </details>
+      <p role="alert" class="text-danger empty:hidden"></p>
+      <div class="flex items-center gap-3">
+        <button type="button" id="delete-account" class="text-button mr-auto">Quitar</button>
+        <button type="button" id="cancel-account" class="button ml-auto">Cancelar</button>
+        <button class="button-primary"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="transfer-dialog" class="sheet" aria-labelledby="transfer-title">
+    <form class="grid gap-3" novalidate>
+      <h2 id="transfer-title" class="text-xl font-semibold"></h2>
+      <label class="field">Importe (€)
+        <input name="amount" class="input h-14 text-3xl" inputmode="decimal" autocomplete="off" placeholder="0,00">
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="field">Desde<select name="fromId" class="input"></select></label>
+        <label class="field">Hacia<select name="toId" class="input"></select></label>
+      </div>
+      <label class="field">Fecha<input name="date" class="input" type="date"></label>
+      <dl id="transfer-preview" class="grid gap-1.5 empty:hidden" aria-live="polite"></dl>
+      <p class="text-sm text-muted">No cuenta como gasto: tu total, tu meta y tu presupuesto no cambian.</p>
+      <p role="alert" class="text-danger empty:hidden"></p>
+      <div class="flex items-center gap-3">
+        <button type="button" id="delete-transfer" class="text-button mr-auto">Borrar</button>
+        <button type="button" id="cancel-transfer" class="button ml-auto">Cancelar</button>
         <button class="button-primary">Guardar</button>
       </div>
     </form>

@@ -48,6 +48,11 @@ const REMOVALS = {
     changed: 'Deja de verse en Inicio y en Cuenta. Tu saldo no cambia.',
     back: 'La lista vuelve como estaba.',
   }),
+  accounts: () => ({
+    kept: 'Tus cuentas y tarjetas, y todos los movimientos.',
+    changed: 'Se ve solo el total, que es el mismo, y dejas de elegir con qué pagas.',
+    back: 'Vuelven con su saldo. Lo que apuntes mientras tanto cuenta en la principal.',
+  }),
   claude: (plan) => ({
     kept: 'Lo que ya apuntó y tu clave, en este dispositivo. Si no vas a volver a usarla, quítala antes con «Quitar clave».',
     changed: `La app deja de poder conectarse con Anthropic. ${releasedText(plan?.claudeReserve)}`,
@@ -88,6 +93,7 @@ const ADDITIONS = {
   vehicle: () => readRefuels(fields),
   fixed: () => ({ fixedExpenses: resumeCharges(getState().settings.fixedExpenses, today()) }),
   pending: () => ({}),
+  accounts: () => ({}),
   claude: () => ({ claudeMonthlyCost: parseAmount(fields.claudeMonthlyCost.value) }),
 };
 
@@ -108,8 +114,9 @@ function addOption(name, showProblem) {
     await saveOption(name, true, values);
     dialog.close();
     showNotice(`Añadido: ${titleOf(name)}.`);
-    // Lo siguiente es pegar la clave
+    // Lo siguiente es pegar la clave o añadir la primera tarjeta
     if (name === 'claude') location.hash = '#claude';
+    if (name === 'accounts') location.hash = '#account';
   }, showProblem);
 }
 
@@ -123,7 +130,7 @@ function changeOption({ target }) {
   const { name, checked: isAdding } = target;
   // El interruptor no se mueve hasta que se guarda
   target.checked = !isAdding;
-  const needsNothing = isAdding && (name === 'fixed' || name === 'pending');
+  const needsNothing = isAdding && ['fixed', 'pending', 'accounts'].includes(name);
   if (needsNothing) addOption(name, showNotice);
   else openDialog(name, isAdding);
 }

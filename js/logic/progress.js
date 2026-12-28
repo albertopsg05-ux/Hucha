@@ -1,4 +1,5 @@
 // Cifras del Perfil: cómo ha ido desde que se empezó a usar la app.
+import { isTransfer } from './accounts.js';
 import { currentBalance } from './budget.js';
 import { addDays, addMonths, daysBetween, LAST_DATE, monthOf, monthsBetween } from './dates.js';
 import { groupExpensesByConcept, netTotal, totalExpenses } from './summary.js';
@@ -12,7 +13,7 @@ export function progressSummary({ settings, transactions }, today) {
     saved: netTotal(transactions),
     monthlyAverage: Math.round(totalExpenses(transactions) / Math.max(1, months)),
     topConceptId: groupExpensesByConcept(transactions)[0]?.conceptId ?? null,
-    count: transactions.length,
+    count: transactions.filter((transaction) => !isTransfer(transaction)).length,
   };
 }
 

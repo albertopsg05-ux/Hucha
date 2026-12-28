@@ -1,9 +1,9 @@
 // Lo que cada persona elige usar en la app. Quitar una opción solo la oculta y deja de contarla:
 // sus datos siguen guardados por si se vuelve a añadir.
-export const OPTION_NAMES = ['vehicle', 'fixed', 'pending', 'claude'];
+export const OPTION_NAMES = ['vehicle', 'fixed', 'pending', 'accounts', 'claude'];
 
 // Lo que viene marcado la primera vez que se abre la app
-export const FIRST_OPTIONS = { vehicle: false, fixed: true, pending: true, claude: false };
+export const FIRST_OPTIONS = { vehicle: false, fixed: true, pending: true, accounts: false, claude: false };
 
 export const usesOption = (settings, name) => settings.options?.[name] !== false;
 

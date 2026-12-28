@@ -1,6 +1,7 @@
 // Trozos de HTML que comparten varias pantallas.
 import { findConcept, getState } from '../data/store.js';
 import { escapeHtml, formatDate, formatLongDate, formatMoney } from '../format.js';
+import { accountsWithBalance, isTransfer } from '../logic/accounts.js';
 import { addDays, toISODate } from '../logic/dates.js';
 import { iconStyle } from '../logic/icon-style.js';
 import { conceptIcon } from './concept-icons.js';
@@ -17,14 +18,34 @@ function relativeDate(date, format) {
   return date === addDays(today, -1) ? 'Ayer' : format(date);
 }
 
-function rowHtml({ id, type, amount, conceptId, note, fixedId }, details) {
+// Con varias cuentas se dice cuál es, salvo si es la principal
+function accountText(accountId) {
+  const account = accountId && accountsWithBalance(getState()).find(({ id }) => id === accountId);
+  return account ? ` · ${account.name}` : '';
+}
+
+function transferRow({ id, amount, fromId, toId }, details) {
+  const { accounts, mainAccount } = getState().settings;
+  const nameOf = (accountId) => (accounts.find((account) => account.id === accountId) ?? mainAccount).name;
+  return `
+    <button type="button" class="list-row" data-transaction-id="${id}">
+      ${conceptIcon('transfer')}
+      <span class="min-w-0 flex-1">
+        <span class="block truncate font-medium">${escapeHtml(`De ${nameOf(fromId)} a ${nameOf(toId)}`)}</span>
+        <span class="block truncate text-sm text-muted">${details}</span>
+      </span>
+      <span class="font-semibold whitespace-nowrap text-muted tabular-nums">${formatMoney(amount)}</span>
+    </button>`;
+}
+
+function rowHtml({ id, type, amount, conceptId, note, fixedId, accountId }, details) {
   const sign = type === 'expense' ? '−' : '+';
   return `
     <button type="button" class="list-row" data-transaction-id="${id}">
       ${conceptIcon(conceptId, iconStyle(getState().settings, { fixedId, conceptId }))}
       <span class="min-w-0 flex-1">
         <span class="block truncate font-medium">${escapeHtml(note || findConcept(conceptId).name)}</span>
-        <span class="block truncate text-sm text-muted">${escapeHtml(details)}</span>
+        <span class="block truncate text-sm text-muted">${escapeHtml(details + accountText(accountId))}</span>
       </span>
       <span class="font-semibold whitespace-nowrap tabular-nums ${type === 'income' ? 'text-accent' : ''}">${sign}${formatMoney(amount)}</span>
     </button>`;
@@ -32,6 +53,7 @@ function rowHtml({ id, type, amount, conceptId, note, fixedId }, details) {
 
 export const transactionList = (transactions) => transactions.map((transaction) => {
   const date = relativeDate(transaction.date, formatDate);
+  if (isTransfer(transaction)) return transferRow(transaction, `Traspaso, ${date.toLowerCase()}`);
   return rowHtml(transaction, transaction.note ? `${findConcept(transaction.conceptId).name}, ${date.toLowerCase()}` : date);
 }).join('');
 
@@ -40,7 +62,7 @@ export function transactionsByDay(transactions) {
   const days = Map.groupBy(transactions, ({ date }) => date);
   return [...days].map(([date, items]) => `
     <h3 class="day-title">${relativeDate(date, formatLongDate)}</h3>${items.map((item) => (
-    rowHtml(item, item.note ? findConcept(item.conceptId).name : (item.type === 'expense' ? 'Gasto' : 'Ingreso'))
+    isTransfer(item) ? transferRow(item, 'Traspaso') : rowHtml(item, item.note ? findConcept(item.conceptId).name : (item.type === 'expense' ? 'Gasto' : 'Ingreso'))
   )).join('')}`).join('');
 }
 

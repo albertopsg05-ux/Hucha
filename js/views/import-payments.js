@@ -1,9 +1,11 @@
 // Importa los pagos con Apple Pay que ha apuntado el atajo. No se guarda nada sin revisarlo antes.
 import { getState, saveImportedPayments } from '../data/store.js';
 import { escapeHtml, formatDate, formatMoney } from '../format.js';
+import { withAccount } from '../logic/accounts.js';
 import { availableConcepts, sortByUse } from '../logic/concepts.js';
 import { toISODate } from '../logic/dates.js';
-import { MAX_PAYMENTS_BYTES, newPayments, parsePayments, suggestConcept } from '../logic/wallet-payments.js';
+import { MAX_PAYMENTS_BYTES, newPayments, parsePayments, suggestAccount, suggestConcept } from '../logic/wallet-payments.js';
+import { fillAccountSelect, overdrawnText } from './account-picker.js';
 import { runSaving, showNotice } from './notice.js';
 import { submitOnce } from './submit-once.js';
 
@@ -45,6 +47,7 @@ function openReview(payments, unreadCount) {
   showError('');
   warning.textContent = unreadText(unreadCount);
   list.innerHTML = payments.map((payment) => paymentRow(payment, expenses, transactions)).join('');
+  fillAccountSelect(form.elements.account, suggestAccount(transactions, getState().settings));
   dialog.showModal();
 }
 
@@ -75,7 +78,10 @@ async function submit() {
     .map(({ id, date, amount, merchant }, index) => ({
       id, type: 'expense', amount, conceptId: form.elements[id].value, date, note: merchant, createdAt: now + index,
     }))
-    .filter(({ conceptId }) => conceptId !== SKIP);
+    .filter(({ conceptId }) => conceptId !== SKIP)
+    .map((transaction) => withAccount(transaction, form.elements.account.value));
+  showError(overdrawnText(transactions));
+  if (error.textContent) return;
   await runSaving(async () => {
     await saveImportedPayments(transactions, pending.map(({ id }) => id));
     dialog.close();

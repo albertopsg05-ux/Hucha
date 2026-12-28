@@ -1,5 +1,6 @@
 // Datos inventados de la versión de demostración. Las fechas se calculan desde hoy, para que
 // siempre haya algo que ver en el mes actual y en los anteriores.
+import { MAIN_ACCOUNT_ID } from '../logic/accounts.js';
 import { addDays, addMonths, dateInMonth, firstDayOf, lastDayOf, monthOf, monthsBetween } from '../logic/dates.js';
 
 const MONTHS_OF_USE = 4;
@@ -27,6 +28,9 @@ const RECENT_EXPENSES = [
 ];
 // La misma lista se repite hacia atrás para llenar los meses anteriores
 const CYCLE_DAYS = 28;
+
+const CARD_ID = 'demo-card';
+const PAID_WITH_CARD = ['Bocadillo', 'Cine'];
 
 const FIXED_EXPENSES = [
   { id: 'demo-gym', name: 'Gimnasio', amount: 2500, conceptId: 'sport', day: 1, icon: 'sport', color: 'orange' },
@@ -57,12 +61,17 @@ export function buildDemoData(today) {
     ...pastMonths.map((month) => ({ type: 'income', conceptId: 'job', amount: SALARY, note: '', date: dateInMonth(month, salaryDay) })),
     { type: 'income', conceptId: 'gifts-received', amount: 3000, note: 'Abuelos', date: addDays(today, -20) },
   ];
-  const transactions = [...pastExpenses(startDate, today), ...incomes]
+  // Una prepago recargada hace una semana, con la que después se han pagado el cine y un bocadillo
+  const recharge = { type: 'transfer', fromId: MAIN_ACCOUNT_ID, toId: CARD_ID, amount: 5000, note: '', date: addDays(today, -7) };
+  const expenses = pastExpenses(startDate, today).map((expense) => (
+    PAID_WITH_CARD.includes(expense.note) && expense.date > recharge.date ? { ...expense, accountId: CARD_ID } : expense
+  ));
+  const transactions = [...expenses, ...incomes, recharge]
     .map((transaction, index) => ({ id: `demo-${index}`, createdAt: index, ...transaction }));
 
   return {
     settings: {
-      options: { vehicle: true, fixed: true, pending: true, claude: true },
+      options: { vehicle: true, fixed: true, pending: true, accounts: true, claude: true },
       startBalance: 60000,
       startDate,
       goalAmount: 300000,
@@ -82,6 +91,7 @@ export function buildDemoData(today) {
       // Con el mes anterior sin apuntar se ve cómo se apuntan solos al abrir la app
       fixedExpenses: FIXED_EXPENSES.map((expense) => ({ ...expense, nextMonth: addMonths(currentMonth, -1) })),
       incomeStyles: { pay: { icon: 'pay', color: 'green' } },
+      accounts: [{ id: CARD_ID, name: 'Prepago', kind: 'card', startBalance: 2690, icon: 'card', color: 'gold' }],
       pendingMoney: [
         { id: 'demo-friend', name: 'Lucía, por la cena', amount: 1450 },
         { id: 'demo-bizum', name: 'Bizum de Pablo', amount: 800 },

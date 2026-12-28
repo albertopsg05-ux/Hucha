@@ -1,9 +1,10 @@
-// Iconos y colores que se pueden elegir para los gastos fijos, la paga y el sueldo.
+// Iconos y colores que se pueden elegir para los gastos fijos, la paga, el sueldo y las cuentas.
 // El dibujo de cada icono está en views/concept-icons.js y los colores, en css/input.css.
 export const ICON_OPTIONS = [
   { id: 'pay', name: 'Billete' },
   { id: 'job', name: 'Maletín' },
   { id: 'bank', name: 'Banco' },
+  { id: 'card', name: 'Tarjeta' },
   { id: 'subscriptions', name: 'Suscripción' },
   { id: 'music', name: 'Música' },
   { id: 'tv', name: 'Televisión' },

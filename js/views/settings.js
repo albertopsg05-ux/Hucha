@@ -1,6 +1,7 @@
 // Ajustes: saldo, meta, paga, sueldo y combustible. También es la primera pantalla al estrenar la app.
 import { getState, saveSettings } from '../data/store.js';
 import { formatDate, formatMoney } from '../format.js';
+import { accountsWithBalance } from '../logic/accounts.js';
 import { currentBalance, defaultFirstPayMonth } from '../logic/budget.js';
 import { toISODate } from '../logic/dates.js';
 import { firstSalaryMonth } from '../logic/incomes.js';
@@ -27,7 +28,10 @@ export function renderSettings() {
   fields.goalDate.max = lastGoalDate(toISODate(new Date()));
   if (!settings) return;
 
-  fields.balance.value = toInputValue(currentBalance(state));
+  // Con varias cuentas, aquí se corrige solo la principal
+  const [main, ...others] = accountsWithBalance(state);
+  document.querySelector('#balance-label').textContent = `Saldo actual de ${others.length > 0 ? `«${main.name}»` : 'la cuenta'} (€)`;
+  fields.balance.value = toInputValue(main.balance);
   fields.goalAmount.value = toInputValue(settings.goalAmount);
   fields.goalDate.value = settings.goalDate;
   fields.monthlyPay.value = toInputValue(settings.monthlyPay);
@@ -86,12 +90,20 @@ function findGoalError(state, previous, today) {
 
 function submit(event) {
   event.preventDefault();
-  const { settings, transactions } = getState();
+  const state = getState();
+  const { settings, transactions } = state;
   const today = toISODate(new Date());
   const options = settings?.options ?? getFirstOptions();
   const { balance, ...values } = readForm(options);
   error.textContent = findError({ balance, ...values }, options, today);
   if (error.textContent) return;
+
+  // Lo que cambia la cuenta principal lo cambia el total. Las demás se quedan como estaban.
+  const totalBalance = settings ? currentBalance(state) + balance - accountsWithBalance(state)[0].balance : balance;
+  if (!isBalanceInRange(totalBalance)) {
+    error.textContent = `Entre todas tus cuentas pasarías de ${formatMoney(MAX_AMOUNT)}, que es el máximo.`;
+    return;
+  }
 
   const isFirstTime = settings === null;
   const hadSalary = settings?.monthlySalary > 0;
@@ -105,7 +117,7 @@ function submit(event) {
     firstSalaryMonth: hadSalary ? settings.firstSalaryMonth : firstSalaryMonth(values.salaryDay, today),
     ...values,
     // Se corrige el saldo inicial para que, con los movimientos, dé el saldo escrito
-    startBalance: balance - netTotal(transactions),
+    startBalance: totalBalance - netTotal(transactions),
   };
   error.textContent = findGoalError({ settings: newSettings, transactions }, settings, today);
   if (error.textContent) return;

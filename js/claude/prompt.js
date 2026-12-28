@@ -1,5 +1,6 @@
 // Lo que Claude necesita saber: cómo comportarse y cómo están las cuentas.
 import { getState } from '../data/store.js';
+import { accountIdOf, accountsWithBalance, CARD, isTransfer } from '../logic/accounts.js';
 import { calculateBudget, currentBalance } from '../logic/budget.js';
 import { availableConcepts } from '../logic/concepts.js';
 import { upcomingCharges } from '../logic/fixed-expenses.js';
@@ -17,6 +18,7 @@ Cómo funciona la app:
 - El presupuesto de un mes es lo que puede gastar sin contar gastos fijos, combustible ni Claude, que tienen dinero apartado.
 - Los gastos fijos se apuntan solos el día que toca. No los apuntes tú.
 - El límite de gasto puede ser por mes, semana o día. Si es por semana o día, sale de repartir lo que queda del mes.
+- Si tiene varias cuentas o tarjetas, están en «cuentas». El saldo, la meta y el presupuesto cuentan el total de todas. Pasar dinero de una a otra no es un gasto ni un ingreso.
 - El dinero que le deben no está en el saldo ni en el presupuesto.
 - La app reparte lo disponible entre los meses y lo recalcula tras cada movimiento. Los meses fijados mantienen su importe y los demás se adaptan.
 - Cada mensaje trae los datos actuales de la app en <datos>. Los últimos son los que valen.
@@ -24,6 +26,7 @@ Cómo funciona la app:
 Reglas:
 - Responde en español, tuteando, breve y con cifras concretas en euros. Texto plano, sin Markdown.
 - Si cuenta un gasto o un ingreso ya hecho, apúntalo con add_transactions sin pedir confirmación. Si falta el importe, pregúntalo.
+- Con varias cuentas, usa la que diga y, si no dice ninguna, la principal. Si recarga una tarjeta o mueve dinero entre sus cuentas, usa transfer_money, no add_transactions.
 - No apuntes dos veces algo que ya esté en los datos. Si dudas, pregunta.
 - No apuntes dinero que todavía no ha recibido o gastado.
 - Si pide ajustar un mes o anuncia uno especial, usa set_month_budget solo en los meses necesarios. Si entonces falta dinero para la meta, dilo y propón cómo compensarlo.
@@ -42,6 +45,10 @@ export function buildSnapshot(today) {
   const pending = pendingIncomes(state, today);
   const nameOf = (id) => concepts.find((concept) => concept.id === id).name;
 
+  const accounts = accountsWithBalance(state);
+  const hasSeveral = accounts.length > 1;
+  const accountNameOf = (id) => accounts.find((account) => account.id === id)?.name;
+
   const limit = plan && spendingLimit(state, plan, today);
   const periodNames = { month: 'mes', week: 'semana', day: 'día' };
 
@@ -52,6 +59,11 @@ export function buildSnapshot(today) {
       coche: usesOption(settings, 'vehicle'), gastos_fijos: usesOption(settings, 'fixed'), le_deben: usesOption(settings, 'pending'),
     },
     saldo: euros(currentBalance(state)),
+    ...(hasSeveral && {
+      cuentas: accounts.map(({ id, name, kind, balance }, index) => ({
+        id, nombre: name, tipo: kind === CARD ? 'tarjeta con saldo propio' : 'cuenta', saldo: euros(balance), principal: index === 0,
+      })),
+    }),
     meta: { importe: euros(settings.goalAmount), fecha: settings.goalDate },
     ingresos_fijos: fixedIncomes(settings).map(({ conceptId, amount, day }) => ({
       concepto: nameOf(conceptId),
@@ -77,8 +89,15 @@ export function buildSnapshot(today) {
       mes: month,
       conceptos: Object.fromEntries(groupExpensesByConcept(items).map(({ conceptId, total }) => [nameOf(conceptId), euros(total)])),
     })),
-    ultimos_movimientos: sortByNewest(transactions).slice(0, RECENT_TRANSACTIONS).map(({ type, amount, conceptId, date, note }) => ({
-      tipo: type, importe: euros(amount), concepto: nameOf(conceptId), fecha: date, nota: note,
-    })),
+    ultimos_movimientos: sortByNewest(transactions).slice(0, RECENT_TRANSACTIONS).map((transaction) => {
+      const { type, amount, conceptId, date, note, fromId, toId } = transaction;
+      if (isTransfer(transaction)) {
+        return { tipo: 'traspaso', importe: euros(amount), de: accountNameOf(fromId), a: accountNameOf(toId), fecha: date };
+      }
+      return {
+        tipo: type, importe: euros(amount), concepto: nameOf(conceptId), fecha: date, nota: note,
+        ...(hasSeveral && { cuenta: accountNameOf(accountIdOf(transaction)) }),
+      };
+    }),
   });
 }

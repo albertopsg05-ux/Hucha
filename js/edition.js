@@ -13,6 +13,8 @@ export const PREVIOUS_OPTIONS = {
   vehicle: edition !== 'sin-coche',
   fixed: true,
   pending: true,
+  // Es de la 0.23.0: quien ya usaba la app la ve igual hasta que la añada
+  accounts: false,
   claude: edition === 'completa' || IS_DEMO,
 };
 

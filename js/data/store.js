@@ -2,6 +2,7 @@
 // y después se avisa a las pantallas para que se vuelvan a dibujar.
 import { getAll, put, putAll, remove, replaceData } from './database.js';
 import { DEFAULT_CONCEPTS } from './default-concepts.js';
+import { DEFAULT_MAIN_ACCOUNT, mergeIntoMain } from '../logic/accounts.js';
 import { dueCharges } from '../logic/fixed-expenses.js';
 import { activeFixedExpenses, optionsOfOldBackup } from '../logic/options.js';
 import { PREVIOUS_OPTIONS } from '../edition.js';
@@ -20,6 +21,7 @@ const EMPTY_PROFILE = { name: '', photo: null };
 const SETTINGS_DEFAULTS = {
   claudeMonthlyCost: 150, monthBudgets: {}, monthlySalary: 0, salaryDay: 1, firstSalaryMonth: '',
   limitPeriod: 'month', fixedExpenses: [], incomeStyles: {}, pendingMoney: [],
+  accounts: [], mainAccount: DEFAULT_MAIN_ACCOUNT,
 };
 
 const completeSettings = (settings) => ({
@@ -128,6 +130,17 @@ export const saveIncomeStyle = (conceptId, style) => saveSettings({
 });
 
 export const savePendingMoney = (pendingMoney) => saveSettings({ ...state.settings, pendingMoney });
+
+// changes: { accounts, startBalance } al añadir o cambiar una cuenta, o { mainAccount }
+export const saveAccounts = (changes) => saveSettings({ ...state.settings, ...changes });
+
+export async function deleteAccount(id) {
+  const { settings, changed, deletedIds } = mergeIntoMain(state, id);
+  await putAll({ transactions: changed, settings, deletedIds });
+  state.settings = settings;
+  state.transactions = changed.reduce(replaceById, state.transactions.filter((item) => !deletedIds.includes(item.id)));
+  notify();
+}
 
 // Apunta los gastos fijos que hayan vencido y los devuelve
 export async function recordDueCharges(today) {

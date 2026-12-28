@@ -10,9 +10,9 @@ export function firstChargeMonth(day, today) {
 }
 
 // Pagos que faltan desde nextMonth hasta una fecha, incluida
-const chargesUntil = (lastDate) => ({ id, name, amount, conceptId, day, nextMonth: start }) => (
+const chargesUntil = (lastDate) => ({ id, name, amount, conceptId, accountId, day, nextMonth: start }) => (
   monthsBetween(start, monthOf(lastDate))
-    .map((month) => ({ id, name, amount, conceptId, month, date: dateInMonth(month, day) }))
+    .map((month) => ({ id, name, amount, conceptId, month, date: dateInMonth(month, day), ...(accountId && { accountId }) }))
     .filter(({ date }) => date <= lastDate)
 );
 
@@ -38,6 +38,7 @@ export function dueCharges(fixedExpenses, today, createdAt) {
     note: charge.name,
     createdAt: createdAt + index,
     fixedId: charge.id,
+    ...(charge.accountId && { accountId: charge.accountId }),
   }));
   const updated = fixedExpenses.map((expense) => {
     const charged = chargesUntil(today)(expense).at(-1);

@@ -20,6 +20,8 @@ const PATHS = {
   pay: 'M3 7h18v10H3zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   job: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   'other-income': 'M12 5v14M5 12h14',
+  card: 'M3 6h18v12H3zM3 10h18M7 14.500h3',
+  transfer: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
   bank: 'M3 9l9-5 9 5zM5 9v8M10 9v8M14 9v8M19 9v8M3 20h18',
   music: 'M9 18V6l11-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM20 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',
   tv: 'M3 6h18v11H3zM8 21h8M12 17v4',

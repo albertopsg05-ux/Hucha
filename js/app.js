@@ -5,7 +5,9 @@ import { usesOption } from './logic/options.js';
 import { startOffline } from './offline.js';
 import { showCurrentView, startRouter } from './router.js';
 import { blockClaude, isEmbedded, unblockClaude } from './security.js';
+import { startAccountForm } from './views/account-form.js';
 import { renderAccount } from './views/account.js';
+import { renderAccounts, startAccounts } from './views/accounts.js';
 import { remindBackup, renderBackup, startBackup } from './views/backup.js';
 import { renderBudget, startBudget } from './views/budget.js';
 import { renderCustomConcepts, startConceptForm } from './views/concept-form.js';
@@ -23,6 +25,7 @@ import { renderPendingMoney, startPendingForm } from './views/pending-form.js';
 import { renderProfile, startProfile } from './views/profile.js';
 import { renderSettings, startSettings } from './views/settings.js';
 import { startTransactionForm } from './views/transaction-form.js';
+import { startTransferForm } from './views/transfer-form.js';
 
 const usesClaude = () => getState().settings !== null && usesOption(getState().settings, 'claude');
 
@@ -58,6 +61,7 @@ function render() {
   renderHome();
   renderProfile();
   renderAccount();
+  renderAccounts();
   renderMonths();
   renderBudget();
   renderConcepts();
@@ -71,6 +75,8 @@ async function start() {
   try {
     await loadState();
     if (IS_DEMO) await (await import('./demo/start.js')).startDemo();
+    startAccountForm();
+    startAccounts();
     startBackup();
     startBudget();
     startConceptForm();
@@ -87,6 +93,7 @@ async function start() {
     startProfile();
     startSettings();
     startTransactionForm();
+    startTransferForm();
     onChange(() => {
       showCurrentView();
       render();

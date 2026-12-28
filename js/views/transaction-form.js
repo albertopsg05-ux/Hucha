@@ -1,12 +1,15 @@
 // Formulario para añadir, editar y borrar movimientos.
 import { deleteTransaction, getState, saveTransaction } from '../data/store.js';
 import { escapeHtml, formatDate, formatMoney } from '../format.js';
+import { accountIdOf, accountsWithBalance, isTransfer, withAccount } from '../logic/accounts.js';
 import { availableConcepts, sortByUse } from '../logic/concepts.js';
 import { toISODate } from '../logic/dates.js';
 import { exceedsMaxBalance, isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
+import { overdrawnText } from './account-picker.js';
 import { runSaving, showNotice } from './notice.js';
 import { submitOnce } from './submit-once.js';
+import { openTransferForm } from './transfer-form.js';
 
 const dialog = document.querySelector('#transaction-dialog');
 const form = dialog.querySelector('form');
@@ -38,6 +41,18 @@ function renderConceptOptions(selectedId) {
   fields.concept.value = options.some(({ id }) => id === selectedId) ? selectedId : options[0].id;
 }
 
+// Con una sola cuenta no se pregunta
+function renderAccountOptions(selectedId) {
+  const accounts = accountsWithBalance(getState());
+  form.querySelector('#transaction-account').hidden = accounts.length < 2;
+  form.querySelector('#account-options').innerHTML = accounts.map(({ id, name, balance }) => `
+    <label class="chip chip-small"><input type="radio" name="account" value="${id}" class="sr-only" ${id === selectedId ? 'checked' : ''}>${escapeHtml(name)} · ${formatMoney(balance)}</label>`).join('');
+}
+
+function renderAccountLabel() {
+  form.querySelector('#transaction-account legend').textContent = fields.type.value === 'expense' ? 'Pagado con' : 'Ingresado en';
+}
+
 // Recibe un movimiento guardado para editarlo, o valores iniciales sin id para uno nuevo.
 // onSaved se llama después de guardarlo.
 export function openTransactionForm(initial = {}, onSaved = null) {
@@ -53,6 +68,8 @@ export function openTransactionForm(initial = {}, onSaved = null) {
 
   fields.type.value = initial.type ?? 'expense';
   renderConceptOptions(initial.conceptId);
+  renderAccountOptions(accountIdOf(initial));
+  renderAccountLabel();
   fields.amount.value = initial.amount ? toInputValue(initial.amount) : '';
   fields.date.min = getState().settings.startDate;
   fields.date.max = today;
@@ -61,34 +78,35 @@ export function openTransactionForm(initial = {}, onSaved = null) {
   dialog.showModal();
 }
 
-function findError(amount, date) {
+function findError(transaction) {
+  const { amount, date } = transaction;
   if (!isPositiveAmount(amount)) return `Escribe un importe mayor que cero y de ${formatMoney(MAX_AMOUNT)} como máximo.`;
   if (!date || date < fields.date.min || date > fields.date.max) {
     return `La fecha tiene que estar entre el ${formatDate(fields.date.min)} y hoy.`;
   }
-  if (exceedsMaxBalance(getState(), { type: fields.type.value, amount }, editing)) {
+  if (exceedsMaxBalance(getState(), transaction, editing)) {
     return `Con ese ingreso, el saldo pasaría de ${formatMoney(MAX_AMOUNT)}, que es el máximo.`;
   }
-  return '';
+  return overdrawnText([transaction], editing);
 }
 
 async function submit() {
-  const amount = parseAmount(fields.amount.value);
-  const date = fields.date.value;
-  const problem = findError(amount, date);
-  showError(problem);
-  if (problem) return;
-
-  const transaction = {
+  // Con la opción quitada no hay ninguna marcada: un movimiento de una tarjeta la conserva
+  const accountId = new FormData(form).get('account') ?? accountIdOf(editing ?? {});
+  const transaction = withAccount({
     ...editing,
     id: editing?.id ?? crypto.randomUUID(),
     type: fields.type.value,
-    amount,
+    amount: parseAmount(fields.amount.value),
     conceptId: fields.concept.value,
-    date,
+    date: fields.date.value,
     note: fields.note.value.trim(),
     createdAt: editing?.createdAt ?? Date.now(),
-  };
+  }, accountId);
+  const problem = findError(transaction);
+  showError(problem);
+  if (problem) return;
+
   await runSaving(async () => {
     await saveTransaction(transaction);
     await afterSaving?.();
@@ -109,7 +127,10 @@ function confirmDelete() {
 export function startTransactionForm() {
   submitOnce(form, submit);
   form.addEventListener('change', ({ target }) => {
-    if (target.name === 'type') renderConceptOptions();
+    if (target.name === 'type') {
+      renderConceptOptions();
+      renderAccountLabel();
+    }
   });
   form.querySelector('#concept-options').addEventListener('click', ({ target }) => {
     if (target.id !== 'more-concepts') return;
@@ -123,6 +144,9 @@ export function startTransactionForm() {
   // Cualquier fila de movimiento, esté en la pantalla que esté, abre su edición
   document.querySelector('main').addEventListener('click', ({ target }) => {
     const id = target.closest('[data-transaction-id]')?.dataset.transactionId;
-    if (id) openTransactionForm(getState().transactions.find((transaction) => transaction.id === id));
+    if (!id) return;
+    const saved = getState().transactions.find((transaction) => transaction.id === id);
+    if (isTransfer(saved)) openTransferForm(saved);
+    else openTransactionForm(saved);
   });
 }

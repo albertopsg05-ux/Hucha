@@ -232,6 +232,24 @@
     stroke-linecap: round;
   }
 
+  /* Lo que hay en cada cuenta, dentro del saldo de Inicio */
+  .account-tiles {
+    @apply grid grid-cols-2 gap-2;
+  }
+
+  .account-tiles-three {
+    @apply grid-cols-3;
+  }
+
+  .account-tile {
+    @apply min-w-0 rounded-[0.875rem] bg-white/12 px-3 py-2;
+  }
+
+  .account-tiles-three .account-tile {
+    @apply px-2.5 text-[0.9375rem];
+    font-stretch: 88%;
+  }
+
   /* Dice adónde lleva la tarjeta del saldo */
   .hero-link {
     @apply flex min-h-9 shrink-0 items-center rounded-full bg-white/15 pr-2.5 pl-3.5 text-sm font-semibold whitespace-nowrap;
