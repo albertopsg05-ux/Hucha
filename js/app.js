@@ -14,6 +14,7 @@ import { renderFirstSteps, startFirstSteps } from './views/first-steps.js';
 import { recordFixedExpenses, renderFixedExpenses, startFixedForm } from './views/fixed-form.js';
 import { renderHome, startHome } from './views/home.js';
 import { startIncomeStyleForm } from './views/income-style-form.js';
+import { startImportPayments } from './views/import-payments.js';
 import { renderMonths, startMonths } from './views/months.js';
 import { startMonthBudgetForm } from './views/month-budget-form.js';
 import { showNotice } from './views/notice.js';
@@ -77,6 +78,7 @@ async function start() {
     startFirstSteps();
     startFixedForm();
     startHome();
+    startImportPayments();
     startIncomeStyleForm();
     startMonthBudgetForm();
     startMonths();

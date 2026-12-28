@@ -136,6 +136,11 @@
           <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span>
           <span class="flex-1"><span class="block font-medium">Te deben</span><span id="pending-status" class="text-sm text-muted tabular-nums"></span></span><span class="link">Ver y añadir</span>
         </button>
+        <label class="card card-row cursor-pointer">
+          <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 8v7M9 12l3 3 3-3"/></svg></span>
+          <span class="flex-1"><span class="block font-medium">Pagos con Apple Pay</span><span class="text-sm text-muted">Los que apunta tu atajo</span></span><span class="link">Importar</span>
+          <input type="file" id="import-payments" class="sr-only" accept=".txt,text/plain">
+        </label>
         <section id="credit" class="card" data-option="claude" hidden>
           <div class="flex items-center gap-3.5">
             <span class="icon-tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4.500 4v-4H4z"/></svg></span>
@@ -438,6 +443,20 @@
       <div class="flex justify-end gap-3">
         <button type="button" id="close-pending" class="button">Cerrar</button>
         <button class="button-primary">Añadir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="import-dialog" class="sheet" aria-labelledby="import-title">
+    <form class="grid gap-3" novalidate>
+      <h2 id="import-title" class="text-xl font-semibold">Pagos nuevos</h2>
+      <p class="text-sm text-muted">Elige el concepto de cada uno. Los que ya has revisado no vuelven a salir.</p>
+      <p id="import-warning" class="text-sm text-muted empty:hidden"></p>
+      <ul id="import-list" class="divide-y divide-raised"></ul>
+      <p role="alert" class="text-danger empty:hidden"></p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="cancel-import" class="button">Cancelar</button>
+        <button class="button-primary">Guardar</button>
       </div>
     </form>
   </dialog>

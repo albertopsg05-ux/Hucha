@@ -12,6 +12,7 @@ const API_KEY_ID = 'claude-api-key';
 const CREDIT_ID = 'claude-credit';
 const PROFILE_ID = 'profile';
 const LAST_BACKUP_ID = 'last-backup';
+const IMPORTED_PAYMENTS_ID = 'imported-payments';
 
 const EMPTY_PROFILE = { name: '', photo: null };
 
@@ -30,8 +31,10 @@ const completeSettings = (settings) => ({
 
 // credit: { balance, spent, replies }, con los importes en millonésimas de dólar
 // lastBackup: fecha de la última copia, o null
+// importedPayments: id de los pagos con Apple Pay ya revisados, también los que no se apuntaron
 const state = {
   transactions: [], concepts: DEFAULT_CONCEPTS, settings: null, profile: EMPTY_PROFILE, lastBackup: null, apiKey: null, credit: null,
+  importedPayments: [],
 };
 const listeners = [];
 
@@ -59,11 +62,21 @@ export async function loadState() {
   state.credit = records.find(({ id }) => id === CREDIT_ID) ?? null;
   state.profile = records.find(({ id }) => id === PROFILE_ID) ?? EMPTY_PROFILE;
   state.lastBackup = records.find(({ id }) => id === LAST_BACKUP_ID)?.value ?? null;
+  state.importedPayments = records.find(({ id }) => id === IMPORTED_PAYMENTS_ID)?.value ?? [];
 }
 
 export async function saveTransaction(transaction) {
   await put('transactions', transaction);
   state.transactions = replaceById(state.transactions, transaction);
+  notify();
+}
+
+// Guarda a la vez los pagos y cuáles se han revisado, para no volver a ofrecerlos
+export async function saveImportedPayments(transactions, reviewedIds) {
+  const importedPayments = [...new Set([...state.importedPayments, ...reviewedIds])];
+  await putAll({ transactions, settings: { id: IMPORTED_PAYMENTS_ID, value: importedPayments } });
+  state.importedPayments = importedPayments;
+  state.transactions = transactions.reduce(replaceById, state.transactions);
   notify();
 }
 
@@ -174,7 +187,8 @@ export async function addCreditUse(cost) {
 export async function clearData() {
   await replaceData({ settings: [], concepts: [], transactions: [] });
   await remove('settings', SETTINGS_ID);
-  Object.assign(state, { settings: null, concepts: DEFAULT_CONCEPTS, transactions: [] });
+  await remove('settings', IMPORTED_PAYMENTS_ID);
+  Object.assign(state, { settings: null, concepts: DEFAULT_CONCEPTS, transactions: [], importedPayments: [] });
   notify();
 }
 
@@ -183,10 +197,13 @@ export async function restoreData({ settings, concepts, transactions, profile })
   const options = settings.options ?? optionsOfOldBackup(settings, state.settings?.options);
   const savedSettings = completeSettings({ ...settings, options });
   const savedProfile = profile ? { ...profile, id: PROFILE_ID } : state.profile;
-  const records = profile ? [savedSettings, savedProfile] : [savedSettings];
+  // Una copia antigua no tiene los últimos pagos: se olvida que se revisaron para poder importarlos otra vez
+  const noImportedPayments = { id: IMPORTED_PAYMENTS_ID, value: [] };
+  const records = [savedSettings, noImportedPayments, ...(profile ? [savedProfile] : [])];
   await replaceData({ settings: records, concepts, transactions });
   Object.assign(state, {
     settings: savedSettings, concepts: [...DEFAULT_CONCEPTS, ...concepts], transactions, profile: savedProfile,
+    importedPayments: [],
   });
   notify();
 }
