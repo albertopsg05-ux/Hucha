@@ -24,7 +24,8 @@
   --color-surface: light-dark(#ffffff, #2a384b);
   --color-raised: light-dark(#eceff4, #3a4a60);
   --color-ink: light-dark(#18243a, #f4f6f9);
-  --color-muted: light-dark(#5a6577, #b1bbc8);
+  --text-sm: 0.9375rem;
+  --color-muted: light-dark(#4f5a6b, #c0c9d5);
   --color-danger: light-dark(#b3261e, #f2b8af);
   --color-danger-soft: light-dark(#fbe1de, #573741);
   --color-brand: light-dark(#2f415a, #587194);
@@ -152,7 +153,7 @@
   .notice,
   .dock nav {
     --color-ink: light-dark(#18243a, #f4f6f9);
-    --color-muted: light-dark(#5a6577, #b1bbc8);
+    --color-muted: light-dark(#4f5a6b, #c0c9d5);
     @apply bg-surface text-ink;
   }
 
@@ -325,7 +326,7 @@
   }
 
   .calendar-amount {
-    @apply text-xs font-semibold whitespace-nowrap text-brand-ink tabular-nums;
+    @apply text-[0.8125rem] font-semibold whitespace-nowrap text-brand-ink tabular-nums;
   }
 
   .calendar-day-spent {
@@ -541,7 +542,7 @@
 
   .chat .input {
     --color-ink: light-dark(#18243a, #f4f6f9);
-    --color-muted: light-dark(#5a6577, #b1bbc8);
+    --color-muted: light-dark(#4f5a6b, #c0c9d5);
     @apply rounded-3xl bg-surface text-ink;
   }
 

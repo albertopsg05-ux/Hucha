@@ -155,7 +155,10 @@
           <div class="card stat"><dt>Gastos</dt><dd id="month-spent"></dd></div>
           <div class="card stat"><dt>Ingresos</dt><dd id="month-received"></dd></div>
         </dl>
-        <div id="month-calendar" class="card"></div>
+        <div class="card">
+          <div id="month-calendar"></div>
+          <p id="overspent-legend" class="mt-3 flex items-center gap-2 text-sm text-muted" hidden><span class="size-3.5 rounded bg-danger-soft" aria-hidden="true"></span>Días en los que te pasaste del límite</p>
+        </div>
         <section class="card">
           <h2 class="card-title"><span id="month-list-title"></span><button type="button" id="clear-date" class="link" hidden>Ver todo el mes</button></h2>
           <div id="month-transactions"></div>

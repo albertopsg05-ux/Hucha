@@ -11,6 +11,9 @@ const { resetConversation, sendMessage } = await import(IS_DEMO ? '../demo/chat.
 const KEY_PREFIX = 'sk-ant-';
 const GREETING = 'Cuéntame qué has gastado o ingresado, aunque sean varias cosas a la vez, o avísame si viene un mes especial.';
 
+// Al tocar una se escribe en el cuadro, sin enviarla: así se puede cambiar y no gasta crédito
+const SUGGESTIONS = ['Ayer 12 € cenando', '¿Cómo voy este mes?', '¿Me puedo permitir una cena de 25 €?', 'El mes que viene necesito 200 €'];
+
 const setup = document.querySelector('#claude-setup');
 const chat = document.querySelector('#claude-chat');
 const log = document.querySelector('#chat-log');
@@ -32,6 +35,9 @@ function entryHtml({ kind, text, ids }) {
   return `<p class="chat-message ${styles[kind]}">${escapeHtml(text)}</p>`;
 }
 
+const suggestionsHtml = () => `<div class="flex flex-wrap gap-2">${SUGGESTIONS.map((text) => `
+    <button type="button" class="chip chip-small" data-suggestion>${text}</button>`).join('')}</div>`;
+
 function scrollToEnd() {
   log.scrollTop = log.scrollHeight;
 }
@@ -44,6 +50,7 @@ export function render() {
 
   const visible = entries.length > 0 ? entries : [{ kind: 'claude', text: GREETING }];
   log.innerHTML = visible.map(entryHtml).join('')
+    + (entries.length === 0 && !IS_DEMO ? suggestionsHtml() : '')
     + (isWaiting ? '<p class="text-muted">Pensando…</p>' : '');
 }
 
@@ -98,6 +105,11 @@ function startOver() {
 export function start() {
   keyForm.addEventListener('submit', submitKey);
   chatForm.addEventListener('submit', submitMessage);
+  log.addEventListener('click', ({ target }) => {
+    if (!target.matches('[data-suggestion]')) return;
+    chatForm.elements.message.value = target.textContent;
+    chatForm.elements.message.focus();
+  });
   // Intro envía y Mayúsculas + Intro hace un salto de línea
   chatForm.elements.message.addEventListener('keydown', (event) => {
     if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;

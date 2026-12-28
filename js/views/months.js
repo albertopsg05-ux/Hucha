@@ -15,6 +15,7 @@ const calendar = view.querySelector('#month-calendar');
 const list = view.querySelector('#month-transactions');
 const previousButton = view.querySelector('#previous-month');
 const nextButton = view.querySelector('#next-month');
+const legend = view.querySelector('#overspent-legend');
 
 // Lo que se está mirando. Sin mes elegido se enseña el actual.
 let selectedMonth = null;
@@ -40,8 +41,10 @@ export function renderMonths() {
   view.querySelector('#month-received').textContent = formatMoney(totalIncome(monthTransactions));
   previousButton.disabled = month <= monthOf(settings.startDate) || month <= addMonths(currentMonth, -PREVIOUS_MONTHS);
   nextButton.disabled = month >= currentMonth;
+  const overspent = overspentDays(getState(), month, today);
+  legend.hidden = overspent.size === 0;
   calendar.innerHTML = calendarHtml({
-    month, transactions: monthTransactions, overspent: overspentDays(getState(), month, today), today, selectedDate, isInteractive: true,
+    month, transactions: monthTransactions, overspent, today, selectedDate, isInteractive: true,
   });
   renderList(monthTransactions);
 }

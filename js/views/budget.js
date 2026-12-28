@@ -25,10 +25,6 @@ function fuelText({ refuels }) {
   return `Para ${count}. El próximo, el ${formatDate(refuels[0])}`;
 }
 
-// Lo que tiene su propia reserva y no cuenta en el presupuesto del mes
-const RESERVED_NAMES = ['gastos fijos', HAS_VEHICLE && 'combustible', HAS_CLAUDE && 'Claude'].filter(Boolean);
-const EXCEPTION_TEXT = `sin contar ${new Intl.ListFormat('es', { type: 'disjunction' }).format(RESERVED_NAMES).replace(' o ', ' ni ')}`;
-
 const reserveRow = (conceptId, name, details, amount) => `
   <div class="list-row">${conceptIcon(conceptId)}
     <span class="min-w-0 flex-1"><span class="block font-medium">${name}</span><span class="block text-sm text-muted">${details}</span></span>
@@ -39,7 +35,7 @@ function reservesHtml(plan, { fixedExpenses }) {
   const rows = [reserveRow('subscriptions', 'Gastos fijos', fixedExpenses.length > 0 ? 'Cada mes. Se apuntan solos' : 'Por ejemplo, una suscripción', totalAmount(fixedExpenses))];
   if (HAS_VEHICLE) rows.push(reserveRow('fuel', 'Combustible', fuelText(plan), plan.fuelReserve));
   if (HAS_CLAUDE) rows.push(reserveRow('claude', 'Claude', 'Hasta la meta', plan.claudeReserve));
-  return `<section class="card"><h2 class="card-title">Dinero apartado<button type="button" class="link" id="edit-fixed">Gastos fijos</button></h2>${rows.join('')}</section>`;
+  return `<section class="card"><h2 class="card-title">Dinero apartado<button type="button" class="link" id="edit-fixed">Gastos fijos</button></h2><p class="-mt-2 mb-2 text-sm text-muted">No cuenta en lo que te queda para gastar.</p>${rows.join('')}</section>`;
 }
 
 function upcomingMonthsGrid(months) {
@@ -56,12 +52,13 @@ const PERIOD_NAMES = { week: 'esta semana', day: 'hoy' };
 function limitHtml({ period, limit, spent, remaining }, plan) {
   const monthName = formatMonth(plan.month).toLowerCase();
   const isMonthly = period === 'month';
-  const monthText = `En ${monthName} te quedan ${formatMoney(Math.max(0, plan.remaining))} de ${formatMoney(plan.budget)}.`;
+  const monthText = `Este mes te quedan ${formatMoney(Math.max(0, plan.remaining))} de ${formatMoney(plan.budget)}.`;
   return `
     <section class="card"><p class="text-muted">${remaining < 0 ? 'Te has pasado' : 'Te quedan'} ${isMonthly ? `en ${monthName}` : PERIOD_NAMES[period]}</p>
-    <p class="big-figure">${formatMoney(Math.abs(remaining))}</p>
+    <p class="flex items-end justify-between gap-3"><span class="big-figure">${formatMoney(Math.abs(remaining))}</span>
+      <span class="pb-1 text-sm text-muted tabular-nums">${formatMoney(spent)} de ${formatMoney(limit)}</span></p>
     <div class="text-progress">${bar(spent, limit)}</div>
-    <p class="mt-3 text-sm text-muted">Has gastado ${formatMoney(spent)} de ${formatMoney(limit)}, ${EXCEPTION_TEXT}.${isMonthly ? '' : ` ${monthText}`}</p>`;
+    ${isMonthly ? '' : `<p class="mt-3 text-muted">${monthText}</p>`}`;
 }
 
 export function renderBudget() {

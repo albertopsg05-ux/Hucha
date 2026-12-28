@@ -55,3 +55,6 @@
 | 28/12/2026 | La primera pantalla empieza por «¿Ya usabas Hucha?», para restaurar la copia | Lo aprobó Alberto. Antes estaba debajo del formulario y era fácil rellenarlo sin verlo. |
 | 28/12/2026 | Se rechazan las copias con identificadores repetidos y una restauración que falla se cancela entera | Lo aprobó Alberto tras una auditoría de seguridad. Con un movimiento repetido, el saldo cambiaba al reabrir la app. |
 | 28/12/2026 | Consejos para proteger la clave de API antes de pegarla | Lo aprobó Alberto. Sin servidor, la clave tiene que estar en el dispositivo: lo que se puede hacer es limitar el daño si alguien la consigue. |
+| 28/12/2026 | Letra secundaria mayor y más clara, y textos del Presupuesto más cortos | Lo aprobó Alberto tras una auditoría de diseño. La letra del menú no crece, porque «Presupuesto» y «Conceptos» se juntarían. |
+| 28/12/2026 | Meses explica qué significa el rojo | Lo aprobó Alberto. Solo sale si hay algún día por encima del límite. |
+| 28/12/2026 | El chat empieza con sugerencias que rellenan el cuadro, sin enviarlas | Lo aprobó Alberto. Así se pueden cambiar antes y no gastan crédito por error. |
