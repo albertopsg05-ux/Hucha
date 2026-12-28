@@ -22,28 +22,20 @@ function openDatabase() {
   return toPromise(request);
 }
 
-// Ejecuta una operación y espera a que quede guardada de verdad
-async function run(storeName, mode, operation) {
-  connection ??= openDatabase();
-  const database = await connection;
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(storeName, mode);
-    const request = operation(transaction.objectStore(storeName));
-    transaction.oncomplete = () => resolve(request.result);
-    transaction.onabort = () => reject(transaction.error);
-  });
-}
+// iOS puede cortar la conexión mientras la app está en segundo plano
+const isConnectionLost = (error) => ['InvalidStateError', 'UnknownError'].includes(error?.name);
 
-// Escribe en varios almacenes a la vez: o se guarda todo o nada
-async function runTogether(storeNames, operation) {
+// Hace la operación y espera a que quede guardada de verdad: o se guarda todo o nada
+async function runTransaction(storeNames, mode, operation) {
   connection ??= openDatabase();
   const database = await connection;
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(storeNames, 'readwrite');
-    transaction.oncomplete = () => resolve();
+    const transaction = database.transaction(storeNames, mode);
+    let request;
+    transaction.oncomplete = () => resolve(request?.result);
     transaction.onabort = () => reject(transaction.error);
     try {
-      operation((name) => transaction.objectStore(name));
+      request = operation((name) => transaction.objectStore(name));
     } catch (error) {
       // Sin cancelarla, se guardaría lo que se hubiera hecho antes del error
       transaction.abort();
@@ -52,8 +44,20 @@ async function runTogether(storeNames, operation) {
   });
 }
 
+// Si se ha cortado la conexión, abre otra y lo intenta una vez más. Repetirlo no duplica nada,
+// porque cada registro se guarda con su id.
+async function run(storeNames, mode, operation) {
+  try {
+    return await runTransaction(storeNames, mode, operation);
+  } catch (error) {
+    if (!isConnectionLost(error)) throw error;
+    connection = undefined;
+    return runTransaction(storeNames, mode, operation);
+  }
+}
+
 // Sustituye los datos sin tocar la clave ni el crédito: si algo falla, se queda lo que había
-export const replaceData = ({ transactions, concepts, settings }) => runTogether(STORES, (storeOf) => {
+export const replaceData = ({ transactions, concepts, settings }) => run(STORES, 'readwrite', (storeOf) => {
   [['transactions', transactions], ['concepts', concepts]].forEach(([name, items]) => {
     storeOf(name).clear();
     items.forEach((item) => storeOf(name).put(item));
@@ -61,11 +65,11 @@ export const replaceData = ({ transactions, concepts, settings }) => runTogether
   settings.forEach((record) => storeOf('settings').put(record));
 });
 
-export const putAll = ({ transactions, settings }) => runTogether(['transactions', 'settings'], (storeOf) => {
+export const putAll = ({ transactions, settings }) => run(['transactions', 'settings'], 'readwrite', (storeOf) => {
   transactions.forEach((item) => storeOf('transactions').put(item));
   storeOf('settings').put(settings);
 });
 
-export const getAll = (storeName) => run(storeName, 'readonly', (store) => store.getAll());
-export const put = (storeName, item) => run(storeName, 'readwrite', (store) => store.put(item));
-export const remove = (storeName, id) => run(storeName, 'readwrite', (store) => store.delete(id));
+export const getAll = (storeName) => run(storeName, 'readonly', (storeOf) => storeOf(storeName).getAll());
+export const put = (storeName, item) => run(storeName, 'readwrite', (storeOf) => storeOf(storeName).put(item));
+export const remove = (storeName, id) => run(storeName, 'readwrite', (storeOf) => storeOf(storeName).delete(id));

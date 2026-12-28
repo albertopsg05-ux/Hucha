@@ -3,6 +3,7 @@ import { deleteConcept, getState, saveConcept } from '../data/store.js';
 import { DEFAULT_CONCEPTS } from '../data/default-concepts.js';
 import { escapeHtml } from '../format.js';
 import { runSaving } from './notice.js';
+import { submitOnce } from './submit-once.js';
 
 const dialog = document.querySelector('#concept-dialog');
 const form = dialog.querySelector('form');
@@ -23,8 +24,7 @@ export function renderCustomConcepts() {
   }).join('');
 }
 
-function addConcept(event) {
-  event.preventDefault();
+async function addConcept() {
   const name = form.elements.name.value.trim();
   const isRepeated = getState().concepts.some((concept) => concept.name.toLowerCase() === name.toLowerCase());
 
@@ -33,7 +33,7 @@ function addConcept(event) {
   else if (isRepeated) showError('Ya existe un concepto con ese nombre.');
   if (error.textContent) return;
 
-  runSaving(async () => {
+  await runSaving(async () => {
     await saveConcept({ id: crypto.randomUUID(), name, type: 'expense' });
     form.reset();
   }, showError);
@@ -45,7 +45,7 @@ export function startConceptForm() {
     showError('');
     dialog.showModal();
   });
-  form.addEventListener('submit', addConcept);
+  submitOnce(form, addConcept);
   form.querySelector('#close-concepts').addEventListener('click', () => dialog.close());
   customList.addEventListener('click', ({ target }) => {
     const id = target.dataset.deleteConcept;

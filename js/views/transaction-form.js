@@ -6,6 +6,7 @@ import { toISODate } from '../logic/dates.js';
 import { exceedsMaxBalance, isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount, toInputValue } from '../logic/money.js';
 import { runSaving, showNotice } from './notice.js';
+import { submitOnce } from './submit-once.js';
 
 const dialog = document.querySelector('#transaction-dialog');
 const form = dialog.querySelector('form');
@@ -71,8 +72,7 @@ function findError(amount, date) {
   return '';
 }
 
-function submit(event) {
-  event.preventDefault();
+async function submit() {
   const amount = parseAmount(fields.amount.value);
   const date = fields.date.value;
   const problem = findError(amount, date);
@@ -89,7 +89,7 @@ function submit(event) {
     note: fields.note.value.trim(),
     createdAt: editing?.createdAt ?? Date.now(),
   };
-  runSaving(async () => {
+  await runSaving(async () => {
     await saveTransaction(transaction);
     await afterSaving?.();
     dialog.close();
@@ -107,7 +107,7 @@ function confirmDelete() {
 }
 
 export function startTransactionForm() {
-  form.addEventListener('submit', submit);
+  submitOnce(form, submit);
   form.addEventListener('change', ({ target }) => {
     if (target.name === 'type') renderConceptOptions();
   });

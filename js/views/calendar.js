@@ -1,5 +1,4 @@
 // Calendario de un mes con lo gastado cada día. Lo usan Inicio y Meses.
-import { formatDate, formatMoney } from '../format.js';
 import { daysOf, weekdayOf } from '../logic/dates.js';
 import { expensesByDay } from '../logic/summary.js';
 
@@ -19,11 +18,16 @@ function dayHtml(date, { spent, isOverspent, today, selectedDate, isInteractive 
   if (date === today) styles.push('calendar-day-today');
   if (date === selectedDate) styles.push('calendar-day-selected');
 
-  const content = `<span>${Number(date.slice(8))}</span>${spent ? `<span class="calendar-amount">${shortAmount(spent)}</span>` : ''}`;
-  if (!isInteractive) return `<li class="${styles.join(' ')}">${content}</li>`;
-  const label = `${formatDate(date)}, ${spent ? formatMoney(spent) : 'sin gastos'}${isOverspent ? ', por encima del límite' : ''}`;
-  return `<li class="flex min-w-0"><button type="button" class="${styles.join(' ')} w-full" data-date="${date}"
-    aria-label="${label}" aria-pressed="${date === selectedDate}">${content}</button></li>`;
+  const day = `<span>${Number(date.slice(8))}</span>`;
+  const amount = spent ? `<span class="calendar-amount">${shortAmount(spent)}</span>` : '';
+  if (!isInteractive) return `<li class="${styles.join(' ')}">${day}${amount}</li>`;
+  // Lo que dice un lector de pantalla: «9, gastado 15 €, por encima del límite» o «10, sin gastos»
+  const hint = (text) => `<span class="sr-only">${text}</span>`;
+  const content = spent
+    ? `${day}${hint(', gastado ')}${amount}${isOverspent ? hint(', por encima del límite') : ''}`
+    : `${day}${hint(', sin gastos')}`;
+  return `<li class="flex min-w-0"><button type="button" class="${styles.join(' ')} relative w-full" data-date="${date}"
+    aria-pressed="${date === selectedDate}">${content}</button></li>`;
 }
 
 // overspent: días en los que se superó el límite diario

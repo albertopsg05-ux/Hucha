@@ -5,6 +5,7 @@ import { isPositiveAmount, MAX_AMOUNT } from '../logic/limits.js';
 import { parseAmount } from '../logic/money.js';
 import { totalAmount } from '../logic/summary.js';
 import { runSaving } from './notice.js';
+import { submitOnce } from './submit-once.js';
 import { openTransactionForm } from './transaction-form.js';
 
 const dialog = document.querySelector('#pending-dialog');
@@ -29,8 +30,7 @@ export function renderPendingMoney() {
     </li>`).join('');
 }
 
-function submit(event) {
-  event.preventDefault();
+async function submit() {
   const name = form.elements.name.value.trim();
   const amount = parseAmount(form.elements.amount.value);
   showError('');
@@ -38,7 +38,7 @@ function submit(event) {
   else if (!isPositiveAmount(amount)) showError(`Escribe un importe mayor que cero y de ${formatMoney(MAX_AMOUNT)} como máximo.`);
   if (error.textContent) return;
 
-  runSaving(async () => {
+  await runSaving(async () => {
     await savePendingMoney([...getState().settings.pendingMoney, { id: crypto.randomUUID(), name, amount }]);
     form.reset();
   }, showError);
@@ -57,7 +57,7 @@ export function startPendingForm() {
     showError('');
     dialog.showModal();
   });
-  form.addEventListener('submit', submit);
+  submitOnce(form, submit);
   form.querySelector('#close-pending').addEventListener('click', () => dialog.close());
   list.addEventListener('click', ({ target }) => {
     const { deletePending, receivePending } = target.dataset;

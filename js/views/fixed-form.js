@@ -11,6 +11,7 @@ import { parseAmount, toInputValue } from '../logic/money.js';
 import { conceptIcon } from './concept-icons.js';
 import { createIconPicker } from './icon-picker.js';
 import { runSaving, showNotice } from './notice.js';
+import { submitOnce } from './submit-once.js';
 
 const dialog = document.querySelector('#fixed-dialog');
 const form = dialog.querySelector('form');
@@ -74,8 +75,7 @@ function findError({ name, amount, day }) {
   return '';
 }
 
-function submit(event) {
-  event.preventDefault();
+async function submit() {
   const { fixedExpenses } = getState().settings;
   const previous = fixedExpenses.find(({ id }) => id === editingId);
   const values = {
@@ -92,7 +92,7 @@ function submit(event) {
   const first = firstChargeMonth(values.day, today());
   const nextMonth = previous && previous.nextMonth > first ? previous.nextMonth : first;
   const saved = { id: previous?.id ?? crypto.randomUUID(), ...values, nextMonth };
-  runSaving(async () => {
+  await runSaving(async () => {
     await saveFixedExpenses(previous
       ? fixedExpenses.map((expense) => (expense.id === saved.id ? saved : expense))
       : [...fixedExpenses, saved]);
@@ -120,7 +120,7 @@ export async function recordFixedExpenses() {
 }
 
 export function startFixedForm() {
-  form.addEventListener('submit', submit);
+  submitOnce(form, submit);
   deleteButton.addEventListener('click', confirmDelete);
   form.querySelector('#close-fixed').addEventListener('click', () => dialog.close());
   list.addEventListener('click', ({ target }) => {

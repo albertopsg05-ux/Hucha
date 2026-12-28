@@ -59,3 +59,7 @@
 | 28/12/2026 | Meses explica qué significa el rojo | Lo aprobó Alberto. Solo sale si hay algún día por encima del límite. |
 | 28/12/2026 | El chat empieza con sugerencias que rellenan el cuadro, sin enviarlas | Lo aprobó Alberto. Así se pueden cambiar antes y no gastan crédito por error. |
 | 28/12/2026 | El número de versión se ve al final de Ajustes | Lo pidió Alberto, para saber si la app ya se ha actualizado. Sale de `package.json`, así que no hay que escribirlo dos veces. |
+| 28/12/2026 | Si iOS corta la conexión con los datos, la app abre otra y repite el guardado | Lo aprobó Alberto tras la auditoría de ChatGPT. Es un fallo conocido de Safari: sin esto no se podía guardar nada hasta cerrar la app. |
+| 28/12/2026 | Si el chat falla sin haber guardado nada, el mensaje vuelve al cuadro | Lo aprobó Alberto. Si ya había apuntado algo, no vuelve, para no repetirlo. |
+| 28/12/2026 | El chat enseña la lista de datos que se envían a Anthropic y la copia avisa de que no va cifrada | Lo aprobó Alberto. No se cifra con contraseña porque, al olvidarla, se perdería la copia. |
+| 28/12/2026 | Sin servidor propio ni cabeceras de seguridad HTTP | GitHub Pages no deja configurarlas y un servidor añade mantenimiento y posible coste. La política de contenido va en el HTML. |

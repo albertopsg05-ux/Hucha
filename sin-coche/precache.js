@@ -1,7 +1,7 @@
 // Generado con «npm run build». No se edita a mano.
 self.PRECACHE = {
   "cachePrefix": "sin-coche-hucha-",
-  "version": "fe07b892b4e6",
+  "version": "244b5c54edd0",
   "files": [
     "./",
     "../assets/fonts/archivo.woff2",
@@ -55,6 +55,7 @@ self.PRECACHE = {
     "../js/views/pending-form.js",
     "../js/views/profile.js",
     "../js/views/settings.js",
+    "../js/views/submit-once.js",
     "../js/views/transaction-form.js",
     "index.html",
     "manifest.webmanifest"
