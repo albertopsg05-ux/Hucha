@@ -4,6 +4,8 @@ import { usesOption } from './logic/options.js';
 
 const DEFAULT_VIEW = 'home';
 const SETTINGS_VIEW = 'settings';
+// Pantallas con acceso a Ajustes: su flecha vuelve a la que se tocó
+const SETTINGS_ORIGINS = ['home', 'account', 'profile'];
 
 const views = document.querySelectorAll('[data-view]');
 const settingsBack = document.querySelector('#settings-back');
@@ -39,9 +41,9 @@ export function showCurrentView() {
 export function startRouter() {
   window.addEventListener('hashchange', ({ oldURL }) => {
     showCurrentView();
-    // A Ajustes se entra desde dos sitios: la flecha vuelve al que tocó
     if (currentViewName() === SETTINGS_VIEW) {
-      settingsBack.hash = new URL(oldURL).hash === '#account' ? 'account' : 'profile';
+      const origin = new URL(oldURL).hash.slice(1);
+      settingsBack.hash = SETTINGS_ORIGINS.includes(origin) ? origin : DEFAULT_VIEW;
     }
     // Cada pantalla se abre desde arriba, aunque antes se hubiera bajado
     document.querySelector('.view:not([hidden]) .view-body')?.scrollTo(0, 0);
