@@ -6,7 +6,8 @@ node_modules/
 # Notas personales del proyecto: solo en local
 CLAUDE.md
 
-# De la presentación solo se suben el vídeo y su portada. El manual en PDF se queda en local
+# De la presentación solo se suben los dos vídeos y la portada. El manual en PDF se queda en local
 presentacion/*
 !presentacion/hucha-presentacion.mp4
+!presentacion/hucha-instalacion.mp4
 !presentacion/hucha-portada.jpg
