@@ -2,6 +2,7 @@
 
 PWA personal para llevar mis gastos desde el iPhone. Los datos se guardan solo en el dispositivo.
 Se le puede añadir un chat con Claude que apunta gastos y ajusta el plan: necesita internet y una clave de API propia.
+En el iPhone, un atajo puede apuntar los pagos con Apple Pay en un archivo, y Hucha los importa desde Cuenta después de revisarlos.
 Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes. La copia no lleva la clave.
 
 ## Pruébala
@@ -9,7 +10,7 @@ Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes.
 [![Ver el vídeo de presentación de Hucha](presentacion/hucha-portada.jpg)](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)
 
 - **[Vídeo de presentación](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)**: todas las funciones, cómo elegir lo que quieres usar y cómo instalarla, en dos minutos y medio.
-- **[Cómo se instala](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-instalacion.mp4)**: los pasos en iPhone y en Android, en minuto y medio.
+- **[Cómo se instala](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-instalacion.mp4)**: los pasos en iPhone y en Android y, desde el minuto 1:15, cómo apuntar los pagos con Apple Pay con un atajo. Tres minutos.
 - **[Entorno de pruebas](https://albertopsg05-ux.github.io/Hucha/demo/)**: la app con datos inventados, sin instalar nada.
 
 ## Opciones y direcciones
