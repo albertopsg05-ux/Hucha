@@ -10,7 +10,7 @@ Los datos se pueden guardar en una copia de seguridad y restaurar desde Ajustes.
 
 [![Ver el vídeo de presentación de Hucha](presentacion/hucha-portada.jpg)](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)
 
-- **[Vídeo de presentación](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)**: todas las funciones, cómo elegir lo que quieres usar y cómo instalarla, en dos minutos y medio.
+- **[Vídeo de presentación](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-presentacion.mp4)**: todas las funciones, cómo elegir lo que quieres usar y cómo instalarla, en tres minutos.
 - **[Cómo se instala](https://albertopsg05-ux.github.io/Hucha/presentacion/hucha-instalacion.mp4)**: los pasos en iPhone y en Android y, desde el minuto 1:15, cómo apuntar los pagos con Apple Pay con un atajo. Tres minutos.
 - **[Entorno de pruebas](https://albertopsg05-ux.github.io/Hucha/demo/)**: la app con datos inventados, sin instalar nada.
 
