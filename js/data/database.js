@@ -34,35 +34,37 @@ async function run(storeName, mode, operation) {
   });
 }
 
-// Sustituye los datos de una vez, sin tocar la clave ni el crédito: si algo falla, se queda lo que había
-export async function replaceData({ transactions, concepts, settings }) {
+// Escribe en varios almacenes a la vez: o se guarda todo o nada
+async function runTogether(storeNames, operation) {
   connection ??= openDatabase();
   const database = await connection;
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction(STORES, 'readwrite');
-    [['transactions', transactions], ['concepts', concepts]].forEach(([name, items]) => {
-      const store = transaction.objectStore(name);
-      store.clear();
-      items.forEach((item) => store.put(item));
-    });
-    settings.forEach((record) => transaction.objectStore('settings').put(record));
+    const transaction = database.transaction(storeNames, 'readwrite');
     transaction.oncomplete = () => resolve();
     transaction.onabort = () => reject(transaction.error);
+    try {
+      operation((name) => transaction.objectStore(name));
+    } catch (error) {
+      // Sin cancelarla, se guardaría lo que se hubiera hecho antes del error
+      transaction.abort();
+      reject(error);
+    }
   });
 }
 
-// Guarda varios registros de una vez: o todos o ninguno
-export async function putAll({ transactions, settings }) {
-  connection ??= openDatabase();
-  const database = await connection;
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(['transactions', 'settings'], 'readwrite');
-    transactions.forEach((item) => transaction.objectStore('transactions').put(item));
-    transaction.objectStore('settings').put(settings);
-    transaction.oncomplete = () => resolve();
-    transaction.onabort = () => reject(transaction.error);
+// Sustituye los datos sin tocar la clave ni el crédito: si algo falla, se queda lo que había
+export const replaceData = ({ transactions, concepts, settings }) => runTogether(STORES, (storeOf) => {
+  [['transactions', transactions], ['concepts', concepts]].forEach(([name, items]) => {
+    storeOf(name).clear();
+    items.forEach((item) => storeOf(name).put(item));
   });
-}
+  settings.forEach((record) => storeOf('settings').put(record));
+});
+
+export const putAll = ({ transactions, settings }) => runTogether(['transactions', 'settings'], (storeOf) => {
+  transactions.forEach((item) => storeOf('transactions').put(item));
+  storeOf('settings').put(settings);
+});
 
 export const getAll = (storeName) => run(storeName, 'readonly', (store) => store.getAll());
 export const put = (storeName, item) => run(storeName, 'readwrite', (store) => store.put(item));

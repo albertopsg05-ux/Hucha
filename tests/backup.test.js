@@ -71,6 +71,16 @@ test('rechaza archivos que no son una copia válida', () => {
   ].forEach((text) => assert.throws(() => parseBackup(text)));
 });
 
+test('rechaza las copias con identificadores repetidos', () => {
+  const twice = (list) => list.push({ ...list[0] });
+  const pending = { id: 'p1', name: 'Ana', amount: 500 };
+  [
+    change(({ transactions }) => twice(transactions)),
+    change(({ concepts }) => concepts.push({ id: 'food', name: 'Otra comida', type: 'expense' })),
+    change(({ settings }) => { settings.pendingMoney = [pending, pending]; }),
+  ].forEach((text) => assert.throws(() => parseBackup(text), /datos incorrectos/));
+});
+
 test('descarta los campos que no conoce', () => {
   const { settings, transactions } = parseBackup(change((backup) => {
     backup.settings.value = 'clave-ajena';

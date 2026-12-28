@@ -53,3 +53,5 @@
 | 28/12/2026 | Un aviso ofrece la versión nueva con el botón «Actualizar» | Lo pidió Alberto. La versión nueva se descarga entera antes de avisar y solo entra al pulsar el botón o al cerrar la app, para no recargarla a mitad de un formulario. |
 | 28/12/2026 | Los avisos se quitan deslizándolos hacia arriba | Lo pidió Alberto. El de versión nueva se queda hasta quitarlo o actualizar; los demás se van solos a los 5 segundos. |
 | 28/12/2026 | La primera pantalla empieza por «¿Ya usabas Hucha?», para restaurar la copia | Lo aprobó Alberto. Antes estaba debajo del formulario y era fácil rellenarlo sin verlo. |
+| 28/12/2026 | Se rechazan las copias con identificadores repetidos y una restauración que falla se cancela entera | Lo aprobó Alberto tras una auditoría de seguridad. Con un movimiento repetido, el saldo cambiaba al reabrir la app. |
+| 28/12/2026 | Consejos para proteger la clave de API antes de pegarla | Lo aprobó Alberto. Sin servidor, la clave tiene que estar en el dispositivo: lo que se puede hacer es limitar el daño si alguien la consigue. |

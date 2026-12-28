@@ -25,6 +25,9 @@ const isMonth = (value) => isText(value, 7) && isDate(`${value}-01`);
 const isId = (value) => isText(value, 64) && /^[\w-]+$/.test(value);
 const isWholeBetween = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
+// Con un id repetido, la base de datos guardaría un solo registro y el saldo cambiaría al reabrir la app
+const hasUniqueIds = (items) => new Set(items.map(({ id }) => id)).size === items.length;
+
 // Se queda solo con los campos conocidos
 const pick = (source, names) => Object.fromEntries(
   names.filter((name) => Object.hasOwn(source, name)).map((name) => [name, source[name]]),
@@ -83,6 +86,7 @@ const areIncomeStylesValid = ({ incomeStyles = {} }) => Object.entries(incomeSty
 function areListsValid({ startDate, limitPeriod = 'month', fixedExpenses = [], pendingMoney = [] }, concepts) {
   return LIMIT_PERIODS.includes(limitPeriod)
     && [fixedExpenses, pendingMoney].every((list) => Array.isArray(list) && list.length <= MAX_LIST)
+    && [fixedExpenses, pendingMoney].every(hasUniqueIds)
     && fixedExpenses.every((expense) => isFixedExpenseValid(expense, concepts, startDate))
     && pendingMoney.every(isPendingValid);
 }
@@ -131,6 +135,7 @@ export function parseBackup(text) {
     && areListsValid(settings, allConcepts)
     && (profile === null || isProfileValid(profile))
     && concepts.every(isConceptValid)
+    && [allConcepts, transactions].every(hasUniqueIds)
     && transactions.every((transaction) => isTransactionValid(transaction, allConcepts));
   if (!isValid) throw new Error('La copia tiene datos incorrectos');
   return {
